@@ -1,0 +1,75 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "discovery",
+    "name": "Work Discovery",
+    "mission": "Finds where people lose time (from metadata only, team-level) and proposes the next automation as a pre-filled request.",
+    "lane": "platform",
+    "phase": 2,
+    "owner": "Mohammed",
+    "icon": "radar",
+    "color": "#6A4CE2"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "Monthly",
+      "Mochi question patterns"
+    ],
+    "reads": [
+      "TDRF, JIRA and IT portal metadata",
+      "Mochi question counts",
+      "Monthly two-question check-in"
+    ],
+    "writes": [
+      "Heat map",
+      "Top-10 opportunities with hours and ₹"
+    ],
+    "handsTo": [
+      "Department owners (confirm or drop)"
+    ],
+    "never": [
+      "Rates individuals",
+      "Reads screens or keystrokes"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "dup-finder",
+      "plain-writer",
+      "pii-shield"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Request history",
+    "Feature catalogue"
+  ],
+  "commands": [
+    "draft_doc"
+  ],
+  "budget": {
+    "dailyCeiling": 500,
+    "perJobCap": 60
+  },
+  "readback": {
+    "inputs": [
+      "TDRF, JIRA and IT portal metadata",
+      "Mochi question counts",
+      "Monthly two-question check-in"
+    ],
+    "outputs": [
+      "Heat map",
+      "Top-10 opportunities with hours and ₹"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

@@ -1,0 +1,134 @@
+import { FastForward, FlaskConical, Hammer, PartyPopper, Pause, Play, Terminal, Timer } from 'lucide-react';
+import { NeedRole } from '../../../components/RoleHints';
+import { primaryAgentId } from '../../../domain/engine/steps';
+import { stepById } from '../../../domain/pipeline';
+import { fmtDuration, MINUTE } from '../../../domain/time';
+import type { Agent, RequestItem } from '../../../domain/types';
+import { useActions, useCan, useNames } from '../../../store/hooks';
+import { useStore } from '../../../store/useStore';
+import { AgentAvatar, PersonAvatar } from '../../../ui/Avatar';
+import { Button } from '../../../ui/Button';
+import { laneVar } from '../../../ui/colors';
+import { ProgressBar } from '../../../ui/Meters';
+import { TimeAgo } from '../../../ui/Layout';
+import { lastMessage, personName, stepProgress } from '../shared/requestHelpers';
+
+/** An agent (or the developer, Way A) is working on the current step. */
+export function AgentWorking({ request }: { request: RequestItem }) {
+  const step = stepById(request.stepId);
+  const names = useNames();
+  const allAgents = useStore((s) => s.sim.agents);
+  const { nudge } = useActions();
+  const agentId = primaryAgentId(request);
+  const agents = (step.agentIds ?? []).map((id) => allAgents.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a) && a?.status !== 'planned');
+  const lead = agents.find((a) => a.id === agentId);
+  const progress = stepProgress(request);
+  const beat = lastMessage(request, 'WORKING');
+  const paused = lead && (lead.status === 'paused' || lead.status === 'resting');
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {agentId ? (
+          <span className="flex -space-x-2">
+            {agents.map((a) => (
+              <AgentAvatar key={a.id} agent={a} size="lg" working={!paused} status={a.status} />
+            ))}
+          </span>
+        ) : (
+          <PersonAvatar id={request.builderId ?? 'kabir'} size="lg" />
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-bold text-ink">
+            {agentId ? `${agents.map((a) => a.name).join(' + ')} ${agents.length > 1 ? 'are' : 'is'} on it` : `${personName(request.builderId)} is building it (Way A)`}
+          </div>
+          <div className="text-[13px] text-muted">{step.plain}</div>
+        </div>
+      </div>
+      <ProgressBar value={progress} color={laneVar(step.lane)} height={10} label="Step progress" striped={!paused} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-muted">
+        <span className="flex items-center gap-1">
+          <Timer size={13} aria-hidden="true" /> about {fmtDuration(Math.max(1, request.workLeft) * MINUTE)} of {agentId ? 'agent' : 'office'} time left
+        </span>
+        {beat && (
+          <span>
+            Last heartbeat <TimeAgo at={beat.at} /> from {names[beat.from] ?? beat.from}
+          </span>
+        )}
+        {paused && <span className="font-semibold text-warn-ink">{lead?.name} agent is {lead?.status}: its jobs wait where they are.</span>}
+        {!agentId && <span>The developer works in office hours (9–6). Agents work around the clock.</span>}
+      </div>
+      {agentId && (
+        <Button size="sm" variant="ghost" icon={<FastForward size={14} />} onClick={() => nudge(request.id)} title="Presenter shortcut: finish this agent step now">
+          Skip ahead (presenter)
+        </Button>
+      )}
+    </div>
+  );
+}
+
+const TEST_STEPS = ['test', 'h5', 'h6', 'release', 'h4'];
+
+/** QA (or a developer) can ask the Testing agent for a run any time after dev. */
+export function TestCommands({ request }: { request: RequestItem }) {
+  const can = useCan('cmd.test');
+  const { agentTest } = useActions();
+  if (!TEST_STEPS.includes(request.stepId)) return null;
+  return (
+    <div className="rounded-2xl border border-line bg-surface-2 p-3">
+      <div className="mb-2 flex items-center gap-2 text-[13px] font-bold text-ink-2">
+        <FlaskConical size={15} className="text-test" aria-hidden="true" />
+        Ask the Testing agent
+      </div>
+      {can ? (
+        <div className="flex flex-wrap gap-2">
+          {(['smoke', 'all', 'load'] as const).map((s) => (
+            <Button key={s} size="sm" variant="secondary" icon={<Terminal size={13} />} onClick={() => agentTest(request.id, s)}>
+              /agent test {s}
+            </Button>
+          ))}
+        </div>
+      ) : (
+        <NeedRole permission="cmd.test" why="Only QA, developers and tech leads command the Testing agent." />
+      )}
+    </div>
+  );
+}
+
+/** On hold: a person's /hold, a budget rule or an approval it waits for. */
+export function HoldPanel({ request }: { request: RequestItem }) {
+  const canHold = useCan('request.hold');
+  const { resume } = useActions();
+  const reason = request.holdReason ?? 'On hold';
+  const manual = reason.startsWith('Held by');
+  const budget = /budget|ceiling|cap of/i.test(reason);
+  const approval = /approval/i.test(reason);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-start gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--warn)_55%,transparent)] bg-[color-mix(in_srgb,var(--warn)_10%,var(--surface))] p-3">
+        <Pause size={18} className="mt-0.5 shrink-0 text-warn-ink" aria-hidden="true" />
+        <div>
+          <div className="text-[14.5px] font-bold text-ink">{reason}</div>
+          <div className="text-[12.5px] text-muted">
+            {budget && 'Budget holds clear by themselves after a top-up, or at midnight for agent ceilings. Nothing is lost.'}
+            {approval && 'It moves on the moment the approval is given. Find it in the Approvals list.'}
+            {manual && 'Flight Control resumes it from exactly where it stopped.'}
+          </div>
+        </div>
+      </div>
+      {manual && (canHold ? <Button variant="primary" icon={<Play size={15} />} onClick={() => resume(request.id)}>Resume</Button> : <NeedRole permission="request.hold" />)}
+    </div>
+  );
+}
+
+export function ClosedPanel({ request }: { request: RequestItem }) {
+  const released = request.outcome === 'Released and closed';
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--good)_45%,transparent)] bg-[color-mix(in_srgb,var(--good)_8%,var(--surface))] p-4">
+      {released ? <PartyPopper size={22} className="text-good" aria-hidden="true" /> : <Hammer size={20} className="text-muted" aria-hidden="true" />}
+      <div>
+        <div className="font-display text-[18px] font-extrabold text-ink">{request.outcome ?? 'Closed'}</div>
+        <div className="text-[13px] text-muted">{released ? 'The requester heard it is live, in the channel they first used. The project graph added the feature to the catalogue.' : 'The requester was told why, in the channel they used.'}</div>
+      </div>
+    </div>
+  );
+}

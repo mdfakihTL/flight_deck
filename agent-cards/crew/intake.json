@@ -1,0 +1,91 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "intake",
+    "name": "Intake",
+    "pitchName": "Requirement Finder",
+    "mission": "Turns any message into clear, separate, checked requests, bugs or answers.",
+    "lane": "business",
+    "phase": 1,
+    "owner": "Nikhil",
+    "icon": "inbox",
+    "color": "#257DE0"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Haiku 5.5",
+    "tier": "fast"
+  },
+  "work": {
+    "starts": [
+      "A message by email, Google Chat, the Request app or Mochi, 24×7",
+      "New meeting notes"
+    ],
+    "reads": [
+      "The message and attachments, after the PII Shield",
+      "Feature catalogue",
+      "Open TDRF items and JIRA bugs"
+    ],
+    "writes": [
+      "Candidate list with a tag and evidence each",
+      "JIRA bugs",
+      "Answers to questions",
+      "Questions to the requester",
+      "Case file"
+    ],
+    "handsTo": [
+      "Requester (H0)",
+      "Requirements agent",
+      "Testing agent (bugs)"
+    ],
+    "never": [
+      "Files a change the requester has not confirmed",
+      "Keeps personal data that the PII Shield removed"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "dup-finder",
+      "kg-navigator",
+      "plain-writer",
+      "notifier",
+      "cost-meter"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Feature catalogue",
+    "Glossary",
+    "Open TDRF items and JIRA bugs",
+    "Project registry"
+  ],
+  "commands": [
+    "read_code",
+    "draft_doc",
+    "file_jira_bug"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 40
+  },
+  "readback": {
+    "inputs": [
+      "The message and attachments, after the PII Shield",
+      "Feature catalogue",
+      "Open TDRF items and JIRA bugs"
+    ],
+    "outputs": [
+      "Candidate list with a tag and evidence each",
+      "JIRA bugs",
+      "Answers to questions",
+      "Questions to the requester",
+      "Case file"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.97,
+    "firstPass": 0.93,
+    "pastRequestsReplayed": 412
+  }
+}

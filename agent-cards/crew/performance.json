@@ -1,0 +1,69 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "performance",
+    "name": "Performance",
+    "mission": "Load-tests every UAT release off-hours: p95 within 20% of the baseline at twice normal traffic, errors under 1%.",
+    "lane": "test",
+    "phase": 2,
+    "owner": "Raj",
+    "icon": "gauge",
+    "color": "#00B894"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "A UAT release, off-hours"
+    ],
+    "reads": [
+      "Load baselines",
+      "Key paths"
+    ],
+    "writes": [
+      "Load report"
+    ],
+    "handsTo": [
+      "QA"
+    ],
+    "never": [
+      "Load-tests production"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "test-runner",
+      "pii-shield",
+      "cost-meter"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Load baselines"
+  ],
+  "commands": [
+    "load_test_uat",
+    "sandbox_request"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 80
+  },
+  "readback": {
+    "inputs": [
+      "Load baselines",
+      "Key paths"
+    ],
+    "outputs": [
+      "Load report"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

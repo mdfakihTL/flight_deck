@@ -1,0 +1,50 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "a11y-checker",
+    "name": "Accessibility Checker",
+    "mission": "Checks every changed screen with a keyboard and a screen reader, and files a JIRA bug for anything that fails.",
+    "lane": "test",
+    "phase": 3,
+    "owner": "Your name (bot whisperer)",
+    "icon": "accessibility",
+    "color": "#10B981",
+    "artifactUrl": "https://claude.ai/artifact/your-agent-page"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Haiku 5.5",
+    "tier": "fast",
+    "note": "Checker: different model from the builders"
+  },
+  "work": {
+    "starts": ["A deploy reaches dev and the change touches a screen"],
+    "reads": ["Approved mockup", "Changed screens in dev", "Accessibility rules (WCAG 2.2 AA)"],
+    "writes": ["Accessibility report with evidence", "JIRA bugs for failures", "Case file note"],
+    "handsTo": ["The builder (bugs)", "QA (H5 evidence)"],
+    "never": ["Writes product code", "Marks a screen accessible with a skipped check"]
+  },
+  "crew": {
+    "uses": ["pii-shield", "plain-writer", "kg-navigator"],
+    "brings": [
+      {
+        "id": "axe-runner",
+        "name": "Axe Runner",
+        "purpose": "Runs axe and keyboard-only walkthroughs on each changed screen and keeps screenshots as evidence.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": ["axe-core", "Playwright"],
+        "icon": "scan-eye"
+      }
+    ]
+  },
+  "contextPack": ["Approved mockup", "Screens changed (from the code map)", "Past accessibility bugs"],
+  "commands": ["run_sandbox_tests", "file_jira_bug"],
+  "budget": { "dailyCeiling": 300, "perJobCap": 25 },
+  "readback": {
+    "inputs": ["build id", "screens changed", "mockup version"],
+    "outputs": ["report v1", "bugs filed"]
+  },
+  "evals": { "readbackMatch": 0.92, "firstPass": 0.86, "pastRequestsReplayed": 25 }
+}

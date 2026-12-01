@@ -1,0 +1,95 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "specs",
+    "name": "Specs & Architect",
+    "pitchName": "Tech Spec Writer",
+    "mission": "Writes everything a developer and a tester need before any code: BRD, tech spec per component, tests to write first and the test plan.",
+    "lane": "build",
+    "phase": 1,
+    "owner": "Yash",
+    "icon": "drafting-compass",
+    "color": "#F47230"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Opus 5.5",
+    "tier": "deep"
+  },
+  "work": {
+    "starts": [
+      "A TDRF item is Open",
+      "A story is filed straight in JIRA"
+    ],
+    "reads": [
+      "TDRF item (exact version)",
+      "File-level code map",
+      "DevOps standards",
+      "Rules and fence",
+      "Past specs and decisions"
+    ],
+    "writes": [
+      "BRD/PRD",
+      "Tech spec for ui/ and api/",
+      "Unit tests to write first",
+      "Acceptance criteria (Given/When/Then)",
+      "JIRA stories after approval"
+    ],
+    "handsTo": [
+      "Product owner and tech lead (H2)",
+      "AWS DevOps agent"
+    ],
+    "never": [
+      "Designs past the fence: no new tables, columns, repos or projects"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "kg-navigator",
+      "code-mapper",
+      "sql-reader",
+      "brd-check",
+      "cost-meter"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "File-level code map of impacted projects",
+    "APIs",
+    "DevOps standards",
+    "Rules & fence",
+    "Past specs and decisions",
+    "Table cards"
+  ],
+  "commands": [
+    "read_code",
+    "draft_doc",
+    "push_jira"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 150
+  },
+  "readback": {
+    "inputs": [
+      "TDRF item (exact version)",
+      "File-level code map",
+      "DevOps standards",
+      "Rules and fence",
+      "Past specs and decisions"
+    ],
+    "outputs": [
+      "BRD/PRD",
+      "Tech spec for ui/ and api/",
+      "Unit tests to write first",
+      "Acceptance criteria (Given/When/Then)",
+      "JIRA stories after approval"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.91,
+    "firstPass": 0.84,
+    "pastRequestsReplayed": 141
+  }
+}

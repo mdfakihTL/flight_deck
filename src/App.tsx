@@ -1,0 +1,54 @@
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { ApprovalsPage } from './features/approvals/ApprovalsPage';
+import { AuditPage } from './features/audit/AuditPage';
+import { BudgetsPage } from './features/budgets/BudgetsPage';
+import { ControlsPage } from './features/controls/ControlsPage';
+import { AgentDetailPage } from './features/crew/AgentDetailPage';
+import { CrewPage } from './features/crew/CrewPage';
+import { SubagentsPage } from './features/crew/SubagentsPage';
+import { TeamPage } from './features/team/TeamPage';
+import { HangarPage } from './features/hangar/HangarPage';
+import { ImportCardPage } from './features/hangar/ImportCardPage';
+import { HomePage } from './features/home/HomePage';
+import { MemoryPage } from './features/memory/MemoryPage';
+import { NotFoundPage } from './features/PageStub';
+import { NewRequestPage } from './features/requests/NewRequestPage';
+import { RequestDetailPage } from './features/requests/RequestDetailPage';
+import { RequestsPage } from './features/requests/RequestsPage';
+import { RoadmapPage } from './features/roadmap/RoadmapPage';
+import { RulesPage } from './features/rules/RulesPage';
+import { ScoreboardPage } from './features/scoreboard/ScoreboardPage';
+import { WelcomePage } from './features/welcome/WelcomePage';
+import { AppShell } from './layout/AppShell';
+
+/** Hash routing, so the single-file build works from a double-clicked file or any static folder. */
+export function App() {
+  return (
+    <HashRouter>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/welcome" element={<WelcomePage />} />
+          <Route path="/requests" element={<RequestsPage />} />
+          <Route path="/requests/new" element={<NewRequestPage />} />
+          <Route path="/requests/:id" element={<RequestDetailPage />} />
+          <Route path="/approvals" element={<ApprovalsPage />} />
+          <Route path="/crew" element={<CrewPage />} />
+          <Route path="/crew/agents/:id" element={<AgentDetailPage />} />
+          <Route path="/crew/subagents" element={<SubagentsPage />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/hangar" element={<HangarPage />} />
+          <Route path="/hangar/import" element={<ImportCardPage />} />
+          <Route path="/rules" element={<RulesPage />} />
+          <Route path="/memory" element={<MemoryPage />} />
+          <Route path="/budgets" element={<BudgetsPage />} />
+          <Route path="/controls" element={<ControlsPage />} />
+          <Route path="/audit" element={<AuditPage />} />
+          <Route path="/scoreboard" element={<ScoreboardPage />} />
+          <Route path="/roadmap" element={<RoadmapPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AppShell>
+    </HashRouter>
+  );
+}

@@ -1,0 +1,94 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "uxui",
+    "name": "UX/UI",
+    "mission": "Turns an approved BRD into a clickable mockup by the next morning, so the business sees the thing on day one.",
+    "lane": "business",
+    "phase": 1,
+    "owner": "Hrithik",
+    "icon": "palette",
+    "color": "#257DE0"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "A BRD passes the readiness check (8 of 10)",
+      "Comments on a mockup"
+    ],
+    "reads": [
+      "BRD (exact version)",
+      "Screens and components of the existing app",
+      "Design rules"
+    ],
+    "writes": [
+      "Clickable HTML mockup with empty, error and mobile states",
+      "Revision notes"
+    ],
+    "handsTo": [
+      "Product owner and requester (H2)",
+      "Testing agent (compares built screens with the mockup)"
+    ],
+    "never": [
+      "Starts before the BRD passes the readiness check",
+      "Invents data fields the catalog doesn’t have"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "brd-check",
+      "kg-navigator",
+      "plain-writer",
+      "cost-meter"
+    ],
+    "brings": [
+      {
+        "id": "mockup-maker",
+        "name": "Mockup Maker",
+        "purpose": "Builds clickable HTML mockups of the key screens, including empty, error and mobile states, on a preview link.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Preview links",
+          "Component library"
+        ],
+        "icon": "layout-template"
+      }
+    ]
+  },
+  "contextPack": [
+    "Approved BRD",
+    "Existing screens and components",
+    "Feature catalogue"
+  ],
+  "commands": [
+    "read_code",
+    "draft_doc"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 120
+  },
+  "readback": {
+    "inputs": [
+      "BRD (exact version)",
+      "Screens and components of the existing app",
+      "Design rules"
+    ],
+    "outputs": [
+      "Clickable HTML mockup with empty, error and mobile states",
+      "Revision notes"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.9,
+    "firstPass": 0.79,
+    "pastRequestsReplayed": 54
+  }
+}

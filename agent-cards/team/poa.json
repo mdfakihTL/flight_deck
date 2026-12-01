@@ -1,0 +1,176 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "poa",
+    "name": "POA",
+    "pitchName": "Parsing & Orchestration Agent (built by the team)",
+    "mission": "Turns a requirement in any format into a verified plan of work, routes each task to an agent and checks every result itself.",
+    "lane": "platform",
+    "phase": 1,
+    "owner": "Team (POA)",
+    "icon": "workflow",
+    "color": "#6A4CE2"
+  },
+  "brain": {
+    "provider": "ai-api",
+    "model": "OpenAI gpt-4.1-mini (hosted today)",
+    "tier": "balanced",
+    "note": "Has an Anthropic backend too. FlightDeck routes it through ask_ai() to Claude on Bedrock India."
+  },
+  "work": {
+    "starts": [
+      "A request passes H0 (or is filed in TDRF)",
+      "A requester answers a clarification"
+    ],
+    "reads": [
+      "Requirements in any format",
+      "The code (read-only scan: files, symbols, routes, SQL)",
+      "Agent manifests"
+    ],
+    "writes": [
+      "Requirements with verbatim quotes",
+      "Gap and impact analysis with file:line evidence",
+      "Task graph and versioned task contracts",
+      "Verification results V1–V4"
+    ],
+    "handsTo": [
+      "Flight Control (every task and result)",
+      "Product owner and tech lead (H2)"
+    ],
+    "never": [
+      "Lets a model override a failed deterministic check",
+      "Hands work to another agent outside Flight Control",
+      "Reuses unverified facts as knowledge"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "cost-meter"
+    ],
+    "brings": [
+      {
+        "id": "poa-parsers",
+        "name": "Format Parsers",
+        "purpose": "One parser per format (BRD, PDF, DOCX, transcripts, e-mail, sheets, JSON, images) turns files into anchored segments; the parse verifier checks coverage, fidelity and injection.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Parse verifier"
+        ],
+        "icon": "file-search"
+      },
+      {
+        "id": "poa-analyst",
+        "name": "Requirement Analyst",
+        "purpose": "Requirements with acceptance criteria, rules, edge cases and verbatim source quotes. Stops at Gate A on contradictions or missing information.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Quote verifier",
+          "Coverage check"
+        ],
+        "icon": "list-checks"
+      },
+      {
+        "id": "poa-gap",
+        "name": "Gap & Impact Analyst",
+        "purpose": "Classifies each requirement against the code as EXISTING, REUSE, EXTEND, NEW, CONFLICT or UNKNOWN, with file:line@revision evidence that must resolve.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Project scanner (read-only)",
+          "Evidence validator"
+        ],
+        "icon": "git-compare"
+      },
+      {
+        "id": "poa-planner",
+        "name": "Planner",
+        "purpose": "Solution design and a task graph. The DAG validator rejects cycles and missing coverage; a design task must come before any UI build.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "DAG validator",
+          "Design-phase rules"
+        ],
+        "icon": "route"
+      },
+      {
+        "id": "poa-router",
+        "name": "Agent Router",
+        "purpose": "Picks the agent for each task by capability, measured reliability, cost and latency, from the agents registered with manifests.",
+        "kind": "rules",
+        "scope": "exclusive",
+        "wallSafe": true,
+        "tools": [
+          "Agent manifests",
+          "Policy engine"
+        ],
+        "icon": "waypoints"
+      },
+      {
+        "id": "poa-verifier",
+        "name": "Task Verifier (V1–V4)",
+        "purpose": "V1 runs the tests and compares the real diff with the claimed one; V2 checks evidence per criterion; V3 an independent model review; V4 a person. (POA calls these L1–L4.)",
+        "kind": "rules",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Isolated git worktrees",
+          "Test runner"
+        ],
+        "icon": "file-check-2"
+      },
+      {
+        "id": "poa-liaison",
+        "name": "Requester Liaison",
+        "purpose": "Turns waiting points into typed questions for requesters and other teams’ apps, reads answers, and sends signed webhooks (HMAC-SHA256).",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": true,
+        "tools": [
+          "Requester API /v1",
+          "Webhook dispatcher"
+        ],
+        "icon": "messages-square"
+      }
+    ]
+  },
+  "contextPack": [
+    "Requirement sources (anchored segments)",
+    "Project scan",
+    "Approved designs (version hashes)",
+    "Agent registry"
+  ],
+  "commands": [
+    "read_code",
+    "draft_doc"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 150
+  },
+  "readback": {
+    "inputs": [
+      "Requirements in any format",
+      "The code (read-only scan: files, symbols, routes, SQL)",
+      "Agent manifests"
+    ],
+    "outputs": [
+      "Requirements with verbatim quotes",
+      "Gap and impact analysis with file:line evidence",
+      "Task graph and versioned task contracts",
+      "Verification results V1–V4"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.9,
+    "firstPass": 0.81,
+    "pastRequestsReplayed": 31
+  }
+}

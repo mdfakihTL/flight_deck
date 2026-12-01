@@ -1,0 +1,64 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "batch-preparer",
+    "name": "Batch Preparer",
+    "mission": "Prepares the university submission batch; a person submits it (L3, personal data leaves TLE).",
+    "lane": "build",
+    "phase": 3,
+    "owner": "Rani",
+    "icon": "package-check",
+    "color": "#F47230"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Haiku 5.5",
+    "tier": "fast"
+  },
+  "work": {
+    "starts": [
+      "An approved set of files"
+    ],
+    "reads": [
+      "Checked files"
+    ],
+    "writes": [
+      "Submission batch"
+    ],
+    "handsTo": [
+      "Ops executive (submits)"
+    ],
+    "never": [
+      "Sends personal data outside TLE"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "University portal formats"
+  ],
+  "commands": [
+    "touch_personal_data"
+  ],
+  "budget": {
+    "dailyCeiling": 400,
+    "perJobCap": 20
+  },
+  "readback": {
+    "inputs": [
+      "Checked files"
+    ],
+    "outputs": [
+      "Submission batch"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

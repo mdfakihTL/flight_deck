@@ -1,0 +1,328 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------------------------
+   FlightDeck design tokens. Day and Night are full themes; every colour is a CSS variable so
+   charts, SVG maps and canvas drawings can read the same values (getComputedStyle).
+   Semantic colours: lanes (business, build, test, uat, platform), Flight Control (cyan),
+   memory (violet), money (green → amber → red), levels L0–L4, walls (rose).
+--------------------------------------------------------------------------------------------- */
+
+@custom-variant dark (&:where([data-theme='night'], [data-theme='night'] *));
+
+:root,
+[data-theme='day'] {
+  color-scheme: light;
+  --bg: #f2f5f9;
+  --bg-2: #e9eef5;
+  --surface: #ffffff;
+  --surface-2: #f7f9fc;
+  --surface-3: #eef2f7;
+  --ink: #0d1726;
+  --ink-2: #2b3a50;
+  --muted: #5a6b82;
+  --faint: #8796ab;
+  --line: #e1e7ef;
+  --line-2: #c9d3e0;
+  --shadow: 0 1px 2px rgb(13 23 38 / 0.05), 0 8px 24px -12px rgb(13 23 38 / 0.12);
+  --shadow-lg: 0 2px 4px rgb(13 23 38 / 0.06), 0 24px 48px -20px rgb(13 23 38 / 0.25);
+  --glow: 0 0 0 0 transparent;
+
+  --accent: #0891b2;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f6fb;
+  --primary: #0d1726;
+  --primary-ink: #ffffff;
+
+  /* Lanes and departments use the validated categorical order (dataviz check: CVD-safe, both themes). */
+  --business: #257de0;
+  --build: #f47230;
+  --test: #00b894;
+  --uat: #f2a600;
+  --platform: #6a4ce2;
+  --dept-tech: #257de0;
+  --dept-ops: #f47230;
+  --dept-finance: #00b894;
+  --dept-admissions: #f2a600;
+  --dept-support: #ee7fac;
+  --dept-hr: #008a17;
+  --fc: #0891b2;
+  --memory: #db2777;
+  --agent: #0891b2;
+  --person: #2563eb;
+
+  /* Status: fixed steps, always shown with an icon and a word. *-ink variants are for text. */
+  --good: #0aac23;
+  --warn: #fbb315;
+  --serious: #f18a59;
+  --bad: #dc3c3d;
+  --good-ink: #006c10;
+  --warn-ink: #8a5a00;
+  --bad-ink: #b42318;
+  --wall: #e11d48;
+
+  --l0: #7c8a9e;
+  --l1: #0aac23;
+  --l2: #257de0;
+  --l3: #f18a59;
+  --l4: #dc3c3d;
+
+  --hl: #fff6d8;
+  --grid: rgb(13 23 38 / 0.05);
+}
+
+[data-theme='night'] {
+  color-scheme: dark;
+  --bg: #050a13;
+  --bg-2: #08101d;
+  --surface: #0c1422;
+  --surface-2: #101a2b;
+  --surface-3: #152238;
+  --ink: #e7eef8;
+  --ink-2: #c4d1e3;
+  --muted: #8fa2bd;
+  --faint: #60728d;
+  --line: #1b2a40;
+  --line-2: #2a3d59;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 30px 60px -24px rgb(0 0 0 / 0.75);
+  --glow: 0 0 24px -6px rgb(34 211 238 / 0.45);
+
+  --accent: #22d3ee;
+  --accent-ink: #04121a;
+  --accent-soft: rgb(34 211 238 / 0.12);
+  --primary: #22d3ee;
+  --primary-ink: #04121a;
+
+  --business: #338ced;
+  --build: #e76624;
+  --test: #00a888;
+  --uat: #d28e05;
+  --platform: #9887ef;
+  --dept-tech: #338ced;
+  --dept-ops: #e76624;
+  --dept-finance: #00a888;
+  --dept-admissions: #d28e05;
+  --dept-support: #e24d8b;
+  --dept-hr: #0aac23;
+  --fc: #22d3ee;
+  --memory: #f472b6;
+  --agent: #22d3ee;
+  --person: #60a5fa;
+
+  --good: #0aac23;
+  --warn: #fbb315;
+  --serious: #f18a59;
+  --bad: #dc3c3d;
+  --good-ink: #53c556;
+  --warn-ink: #fbbf24;
+  --bad-ink: #f87171;
+  --wall: #fb7185;
+
+  --l0: #94a3b8;
+  --l1: #0aac23;
+  --l2: #338ced;
+  --l3: #f18a59;
+  --l4: #eb6263;
+
+  --hl: rgb(251 191 36 / 0.12);
+  --grid: rgb(148 163 184 / 0.07);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-business: var(--business);
+  --color-build: var(--build);
+  --color-test: var(--test);
+  --color-uat: var(--uat);
+  --color-platform: var(--platform);
+  --color-fc: var(--fc);
+  --color-memory: var(--memory);
+  --color-agent: var(--agent);
+  --color-person: var(--person);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-serious: var(--serious);
+  --color-bad: var(--bad);
+  --color-good-ink: var(--good-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-wall: var(--wall);
+  --color-l0: var(--l0);
+  --color-l1: var(--l1);
+  --color-l2: var(--l2);
+  --color-l3: var(--l3);
+  --color-l4: var(--l4);
+  --color-hl: var(--hl);
+
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
+  --shadow-glow: var(--glow);
+
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-sweep: sweep 4s linear infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.92); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Draw an SVG path in (set pathLength="1" on the path). */
+.fd-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ambient backdrop: a soft dawn in Day, a deep aurora with stars in Night. */
+.fd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(8 145 178 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgb(124 58 237 / 0.06), transparent 60%),
+    var(--bg);
+}
+[data-theme='night'] .fd-backdrop {
+  background:
+    radial-gradient(1100px 600px at 80% -15%, rgb(34 211 238 / 0.14), transparent 60%),
+    radial-gradient(900px 600px at -10% 0%, rgb(167 139 250 / 0.12), transparent 60%),
+    radial-gradient(800px 500px at 50% 120%, rgb(251 191 36 / 0.05), transparent 60%),
+    var(--bg);
+}
+[data-theme='night'] .fd-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.7), transparent 50%),
+    radial-gradient(1px 1px at 72% 12%, rgb(255 255 255 / 0.5), transparent 50%),
+    radial-gradient(1.5px 1.5px at 38% 62%, rgb(255 255 255 / 0.45), transparent 50%),
+    radial-gradient(1px 1px at 88% 48%, rgb(255 255 255 / 0.6), transparent 50%),
+    radial-gradient(1px 1px at 22% 82%, rgb(255 255 255 / 0.4), transparent 50%),
+    radial-gradient(1px 1px at 58% 32%, rgb(255 255 255 / 0.35), transparent 50%),
+    radial-gradient(1.5px 1.5px at 92% 86%, rgb(255 255 255 / 0.4), transparent 50%),
+    radial-gradient(1px 1px at 6% 52%, rgb(255 255 255 / 0.5), transparent 50%);
+}
+
+/* Subtle engineering grid for hero areas and maps. */
+.fd-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.fd-glass {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.fd-shimmer {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 18%, transparent), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2.2s linear infinite;
+}
+
+.fd-dash {
+  stroke-dasharray: 6 6;
+  animation: dash 1.2s linear infinite;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Thin, quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

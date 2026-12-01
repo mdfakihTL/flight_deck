@@ -1,0 +1,113 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "testing",
+    "name": "Testing",
+    "pitchName": "Tester · Smoke Test · Test Scenario",
+    "mission": "Proves the change works and nothing else broke: hidden acceptance tests written from the BRD before code, then evidence for every run.",
+    "lane": "test",
+    "phase": 1,
+    "owner": "Raj",
+    "icon": "flask-conical",
+    "color": "#00B894"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Opus 5.5",
+    "tier": "deep",
+    "note": "Checker: a different model and strict settings from the builders, so they don’t share blind spots."
+  },
+  "work": {
+    "starts": [
+      "A BRD is approved (writes hidden tests)",
+      "A deploy reaches dev or UAT",
+      "QA types /agent test",
+      "A bug lands in JIRA"
+    ],
+    "reads": [
+      "Test plan",
+      "Acceptance criteria",
+      "Test knowledge",
+      "Files changed",
+      "Bug reports"
+    ],
+    "writes": [
+      "Hidden acceptance tests (QA-owned)",
+      "Test runs and evidence",
+      "JIRA bugs",
+      "“How to check it” UAT guide"
+    ],
+    "handsTo": [
+      "The builder (bugs)",
+      "QA and requester (H5)"
+    ],
+    "never": [
+      "Marks a build ready with a failing or skipped test",
+      "Shares hidden tests with the build lane",
+      "Writes product code"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "test-runner",
+      "bug-repro",
+      "uat-guide",
+      "kg-navigator",
+      "code-mapper",
+      "cost-meter"
+    ],
+    "brings": [
+      {
+        "id": "hidden-test-writer",
+        "name": "Hidden Test Writer",
+        "purpose": "Writes acceptance tests from the approved BRD before any code exists. They live in tests/acceptance/, owned by QA; builders never see them.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "tests/acceptance (CODEOWNERS: QA)"
+        ],
+        "icon": "eye-off"
+      }
+    ]
+  },
+  "contextPack": [
+    "Test plan",
+    "Acceptance scenarios",
+    "Test suites",
+    "Flaky-test list",
+    "Load baselines",
+    "Past bugs in this area"
+  ],
+  "commands": [
+    "run_sandbox_tests",
+    "rerun_failed_tests",
+    "file_jira_bug",
+    "load_test_uat"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 110
+  },
+  "readback": {
+    "inputs": [
+      "Test plan",
+      "Acceptance criteria",
+      "Test knowledge",
+      "Files changed",
+      "Bug reports"
+    ],
+    "outputs": [
+      "Hidden acceptance tests (QA-owned)",
+      "Test runs and evidence",
+      "JIRA bugs",
+      "“How to check it” UAT guide"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.95,
+    "firstPass": 0.87,
+    "pastRequestsReplayed": 233
+  }
+}

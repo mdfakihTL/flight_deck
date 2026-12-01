@@ -1,0 +1,67 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "ledger-matcher",
+    "name": "Ledger Matcher",
+    "mission": "Matches every gateway settlement and bank credit to the student ledger after midnight.",
+    "lane": "build",
+    "phase": 3,
+    "owner": "Dharmesh",
+    "icon": "scale",
+    "color": "#F47230"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "Settlement files arrive"
+    ],
+    "reads": [
+      "Settlements",
+      "Ledger"
+    ],
+    "writes": [
+      "Matches and mismatches"
+    ],
+    "handsTo": [
+      "Accounts executive"
+    ],
+    "never": [
+      "Posts an entry without approval"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "plain-writer"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Ledger rules"
+  ],
+  "commands": [
+    "read_code"
+  ],
+  "budget": {
+    "dailyCeiling": 600,
+    "perJobCap": 25
+  },
+  "readback": {
+    "inputs": [
+      "Settlements",
+      "Ledger"
+    ],
+    "outputs": [
+      "Matches and mismatches"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

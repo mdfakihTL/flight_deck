@@ -1,0 +1,69 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "doc-checker",
+    "name": "Document Checker",
+    "mission": "Reads each enrolment upload overnight and ticks it against that university’s and course’s checklist.",
+    "lane": "test",
+    "phase": 3,
+    "owner": "Rani",
+    "icon": "scan-text",
+    "color": "#00B894"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "A student uploads documents"
+    ],
+    "reads": [
+      "University checklists",
+      "Uploaded documents (masked)"
+    ],
+    "writes": [
+      "Checklist result per file",
+      "Missing or blurred items"
+    ],
+    "handsTo": [
+      "Ops executive (exceptions only)"
+    ],
+    "never": [
+      "Submits to the university itself"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "plain-writer"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "University and course checklists"
+  ],
+  "commands": [
+    "read_code"
+  ],
+  "budget": {
+    "dailyCeiling": 800,
+    "perJobCap": 15
+  },
+  "readback": {
+    "inputs": [
+      "University checklists",
+      "Uploaded documents (masked)"
+    ],
+    "outputs": [
+      "Checklist result per file",
+      "Missing or blurred items"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

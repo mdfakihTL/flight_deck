@@ -1,0 +1,67 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "mochi-bridge",
+    "name": "Mochi Bridge",
+    "mission": "Hands change requests from Mochi to Intake with the conversation summary, and answers “where is my request?”.",
+    "lane": "business",
+    "phase": 3,
+    "owner": "Rani",
+    "icon": "sparkles",
+    "color": "#257DE0"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Haiku 5.5",
+    "tier": "fast"
+  },
+  "work": {
+    "starts": [
+      "A Mochi question turns out to be a change request"
+    ],
+    "reads": [
+      "Mochi summary"
+    ],
+    "writes": [
+      "Intake hand-off",
+      "Status replies"
+    ],
+    "handsTo": [
+      "Intake"
+    ],
+    "never": [
+      "Files without a readback"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "notifier"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Request status"
+  ],
+  "commands": [
+    "read_code"
+  ],
+  "budget": {
+    "dailyCeiling": 200,
+    "perJobCap": 5
+  },
+  "readback": {
+    "inputs": [
+      "Mochi summary"
+    ],
+    "outputs": [
+      "Intake hand-off",
+      "Status replies"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

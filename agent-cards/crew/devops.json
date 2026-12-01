@@ -1,0 +1,162 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "devops",
+    "name": "AWS DevOps",
+    "mission": "Owns branches, spec packs, scan summaries, releases and the watch, and keeps the project graph fresh.",
+    "lane": "build",
+    "phase": 1,
+    "owner": "Sachin",
+    "icon": "server-cog",
+    "color": "#F47230"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "A new JIRA story or hand-made branch",
+      "Every merge, scan report and deploy",
+      "Every production alarm",
+      "Nightly"
+    ],
+    "reads": [
+      "JIRA story",
+      "Spec pack",
+      "Repo settings",
+      "Scan reports",
+      "CI/CD status",
+      "ECR tags",
+      "CloudWatch alarms"
+    ],
+    "writes": [
+      "Branches and the spec pack (and its removal)",
+      "Scan summaries and fix drafts",
+      "IT portal requests",
+      "Image retags",
+      "Release notes",
+      "Graph index"
+    ],
+    "handsTo": [
+      "Developer or Coding agent",
+      "Testing agent",
+      "Developer and QA"
+    ],
+    "never": [
+      "Approves a pull request or a scan gate",
+      "Changes environments, secrets or pipelines outside the IT portal"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "kg-navigator",
+      "scan-explainer",
+      "code-mapper",
+      "notifier",
+      "cost-meter"
+    ],
+    "brings": [
+      {
+        "id": "branch-keeper",
+        "name": "Branch Keeper",
+        "purpose": "Creates feature/ and fix/ branches from dev, commits the spec pack into .pipeline/<key>/ and removes it in a hygiene commit before the PR.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "CodeCommit"
+        ],
+        "icon": "git-branch"
+      },
+      {
+        "id": "release-scribe",
+        "name": "Release Scribe",
+        "purpose": "Writes the release ledger row (keys, commit, image digest, migration, flags) and the release notes.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Release ledger"
+        ],
+        "icon": "scroll-text"
+      },
+      {
+        "id": "rollback-keeper",
+        "name": "Rollback Keeper",
+        "purpose": "Retags the running production image before every master deploy (ECR keeps 5), archives the last 10 releases, runs the rollback drill in UAT.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "ECR",
+          "Archive repository"
+        ],
+        "icon": "history"
+      },
+      {
+        "id": "portal-filer",
+        "name": "IT Portal Filer",
+        "purpose": "Fills, raises (after a readback and /confirm) and tracks IT portal requests: sandboxes, environment and secret changes.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "IT portal"
+        ],
+        "icon": "ticket"
+      }
+    ]
+  },
+  "contextPack": [
+    "DevOps standards",
+    "Repo registry",
+    "Branch rules",
+    "CI/CD setup",
+    "Base-image end-of-life dates",
+    "ECR tags",
+    "Runbooks and switches",
+    "Alarm history"
+  ],
+  "commands": [
+    "create_branch",
+    "read_code",
+    "redeploy_dev",
+    "restart_dev_service",
+    "merge_to_dev",
+    "promote_uat",
+    "prod_release",
+    "prod_rollback",
+    "sandbox_request"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 60
+  },
+  "readback": {
+    "inputs": [
+      "JIRA story",
+      "Spec pack",
+      "Repo settings",
+      "Scan reports",
+      "CI/CD status",
+      "ECR tags",
+      "CloudWatch alarms"
+    ],
+    "outputs": [
+      "Branches and the spec pack (and its removal)",
+      "Scan summaries and fix drafts",
+      "IT portal requests",
+      "Image retags",
+      "Release notes",
+      "Graph index"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.96,
+    "firstPass": 0.9,
+    "pastRequestsReplayed": 296
+  }
+}

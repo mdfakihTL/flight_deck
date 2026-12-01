@@ -1,0 +1,80 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "security",
+    "name": "Security",
+    "mission": "Looks for what nobody asked for: extra routes, look-alike packages, hard-coded secrets, logic backdoors.",
+    "lane": "test",
+    "phase": 2,
+    "owner": "Raj",
+    "icon": "shield-alert",
+    "color": "#00B894"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Opus 5.5",
+    "tier": "deep",
+    "note": "Checker: a different model and strict settings from the builders, so they don’t share blind spots."
+  },
+  "work": {
+    "starts": [
+      "Every pull request",
+      "Every UAT release"
+    ],
+    "reads": [
+      "Code diff",
+      "Spec",
+      "Package allow-list",
+      "Scan reports"
+    ],
+    "writes": [
+      "Findings, HIGH and CRITICAL first"
+    ],
+    "handsTo": [
+      "Security lead",
+      "Developer"
+    ],
+    "never": [
+      "Approves anything",
+      "Writes product code"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "spec-vs-code",
+      "scan-explainer",
+      "code-mapper",
+      "pii-shield"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Spec",
+    "Allow-list",
+    "Sensitive paths"
+  ],
+  "commands": [
+    "read_code",
+    "dast_scan_uat"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 90
+  },
+  "readback": {
+    "inputs": [
+      "Code diff",
+      "Spec",
+      "Package allow-list",
+      "Scan reports"
+    ],
+    "outputs": [
+      "Findings, HIGH and CRITICAL first"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "requirements",
+    "name": "Requirements",
+    "pitchName": "Spec Writer (TDRF agent)",
+    "mission": "Builds a request people can decide on in one read: problem, research, owner, size and every impacted project.",
+    "lane": "business",
+    "phase": 1,
+    "owner": "Swen",
+    "icon": "file-search",
+    "color": "#257DE0"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "The requester submits picked items",
+      "Someone files straight into TDRF"
+    ],
+    "reads": [
+      "Project registry",
+      "Project-level code map",
+      "Similar past requests",
+      "Owners list",
+      "Document library"
+    ],
+    "writes": [
+      "TDRF item in TBD, or Agent notes below a person’s words",
+      "Research and documents",
+      "Rough mock-up when a screen changes",
+      "Impacted projects with the reason"
+    ],
+    "handsTo": [
+      "Stakeholders and product owner (H1)",
+      "Specs & Architect agent once Open"
+    ],
+    "never": [
+      "Moves an item to Open or Closed",
+      "Rewrites what a person wrote"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "dup-finder",
+      "kg-navigator",
+      "brd-check",
+      "plain-writer",
+      "notifier",
+      "cost-meter"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Project registry",
+    "Project-level code map",
+    "Similar past requests",
+    "Owners list",
+    "Document library"
+  ],
+  "commands": [
+    "read_code",
+    "draft_doc"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 90
+  },
+  "readback": {
+    "inputs": [
+      "Project registry",
+      "Project-level code map",
+      "Similar past requests",
+      "Owners list",
+      "Document library"
+    ],
+    "outputs": [
+      "TDRF item in TBD, or Agent notes below a person’s words",
+      "Research and documents",
+      "Rough mock-up when a screen changes",
+      "Impacted projects with the reason"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.94,
+    "firstPass": 0.88,
+    "pastRequestsReplayed": 188
+  }
+}

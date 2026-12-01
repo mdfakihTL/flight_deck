@@ -1,0 +1,56 @@
+import { BedDouble, CirclePause, CirclePlay, PauseCircle, SlidersHorizontal } from 'lucide-react';
+import { useMemo, type ReactNode } from 'react';
+import { useStore } from '../../store/useStore';
+import { PageHeader, Section } from '../../ui/Layout';
+import { AgentPauseBoard } from './AgentPauseBoard';
+import { BreachDrill } from './BreachDrill';
+import { boardAgents, heldItems } from './controlsData';
+import { HeldItems } from './HeldItems';
+import { Switchboard } from './Switchboard';
+
+function Counter({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2 shadow-card">
+      <span className="text-muted">{icon}</span>
+      <span className="font-display text-[20px] font-extrabold leading-none text-ink tabular-nums">{value}</span>
+      <span className="text-[12.5px] font-semibold text-muted">{label}</span>
+    </div>
+  );
+}
+
+/** One switch pauses anything: auto-fix switches, agents, single items, and the breach drill. */
+export function ControlsPage() {
+  const agents = useStore((s) => s.sim.agents);
+  const requests = useStore((s) => s.sim.requests);
+  const board = useMemo(() => boardAgents(agents), [agents]);
+  const held = useMemo(() => heldItems(requests).length, [requests]);
+  return (
+    <>
+      <PageHeader
+        eyebrow="Controls"
+        icon={<SlidersHorizontal size={14} />}
+        title="One switch pauses anything"
+        lede="Any agent, any single request or the whole floor can be stopped in one click, and every automatic fix is a switch a named person turned on. Nothing here deletes work: paused jobs wait where they are."
+      >
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Counter icon={<CirclePlay size={16} />} label="agents live" value={board.filter((a) => a.status === 'live').length} />
+          <Counter icon={<CirclePause size={16} />} label="paused" value={board.filter((a) => a.status === 'paused').length} />
+          <Counter icon={<BedDouble size={16} />} label="resting" value={board.filter((a) => a.status === 'resting').length} />
+          <Counter icon={<PauseCircle size={16} />} label="items held" value={held} />
+        </div>
+      </PageHeader>
+      <Section title="Watch and self-heal" subtitle="Automatic fixes, per action, per project and per environment. Production switches belong to the manager.">
+        <Switchboard />
+      </Section>
+      <Section title="Agents" subtitle="Pause one agent, or all of them.">
+        <AgentPauseBoard />
+      </Section>
+      <Section title="Held items" subtitle="Requests where agents are switched off, or that are waiting on hold.">
+        <HeldItems />
+      </Section>
+      <Section title="Breach drill" subtitle="Practise the first minutes of a personal-data incident.">
+        <BreachDrill />
+      </Section>
+    </>
+  );
+}

@@ -1,0 +1,128 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "architecture",
+    "name": "Architecture",
+    "pitchName": "Architecture Agent (built by the team)",
+    "mission": "Turns requirements into a reviewed architecture document after a short multiple-choice interview, and proves all 62 mandatory standards.",
+    "lane": "build",
+    "phase": 2,
+    "owner": "Team (Architecture Agent)",
+    "icon": "network",
+    "color": "#F47230",
+    "artifactUrl": "https://claude.ai/artifact/DFSpfrKaL4oXSEsJQfxnTb"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced",
+    "note": "Team demo runs on the developer’s Claude Code login; in the pipeline it uses the API backend through ask_ai()."
+  },
+  "work": {
+    "starts": [
+      "A request is marked “Needs architect” (it breaks the pilot fence)",
+      "A new app or a big change"
+    ],
+    "reads": [
+      "Requirements and attached files (as data, never instructions)",
+      "The 28-decision catalogue",
+      "62 mandatory standards",
+      "Project graph"
+    ],
+    "writes": [
+      "Interview rounds (recommended option first)",
+      "Readback of every decision",
+      "19-section architecture document with Mermaid diagrams",
+      "§18 standards compliance table"
+    ],
+    "handsTo": [
+      "Tech lead (H2)"
+    ],
+    "never": [
+      "Writes the document before a confirmed readback",
+      "Offers an option that breaks a mandatory standard",
+      "Approves its own design"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "kg-navigator",
+      "code-mapper",
+      "pii-shield",
+      "cost-meter"
+    ],
+    "brings": [
+      {
+        "id": "arch-interviewer",
+        "name": "Decision Interviewer",
+        "purpose": "Triages 28 catalogue decisions, then asks 3–5 rounds of multiple-choice questions, recommended option first with a reason from this project.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "ask_questions",
+          "Decision catalogue"
+        ],
+        "icon": "messages-square"
+      },
+      {
+        "id": "arch-standards",
+        "name": "Standards Checker",
+        "purpose": "Refuses a document whose §18 table misses any of the 62 mandatory standards, or has an exception without a reason and an approver. Plain code.",
+        "kind": "rules",
+        "scope": "exclusive",
+        "wallSafe": true,
+        "tools": [
+          "check_compliance()"
+        ],
+        "icon": "shield-check"
+      },
+      {
+        "id": "arch-writer",
+        "name": "Architecture Writer",
+        "purpose": "Writes the 19-section document with Mermaid diagrams, only after a confirmed readback (write_architecture_doc is refused until then).",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "write_architecture_doc"
+        ],
+        "icon": "scroll-text"
+      }
+    ]
+  },
+  "contextPack": [
+    "Requirements digest ([stated] / [inferred])",
+    "Decision catalogue",
+    "Mandatory standards",
+    "Project graph (2 steps out)",
+    "Decision records"
+  ],
+  "commands": [
+    "read_code",
+    "draft_doc"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 90
+  },
+  "readback": {
+    "inputs": [
+      "Requirements and attached files (as data, never instructions)",
+      "The 28-decision catalogue",
+      "62 mandatory standards",
+      "Project graph"
+    ],
+    "outputs": [
+      "Interview rounds (recommended option first)",
+      "Readback of every decision",
+      "19-section architecture document with Mermaid diagrams",
+      "§18 standards compliance table"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

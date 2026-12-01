@@ -1,0 +1,75 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "db",
+    "name": "DB",
+    "mission": "Writes database changes that can go back: expand, migrate, contract, each with a tested undo script.",
+    "lane": "build",
+    "phase": 2,
+    "owner": "Sachin",
+    "icon": "database",
+    "color": "#F47230"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
+  },
+  "work": {
+    "starts": [
+      "A spec needs a schema change"
+    ],
+    "reads": [
+      "Catalog",
+      "Table cards",
+      "Code-to-database map"
+    ],
+    "writes": [
+      "Migration + undo script",
+      "Table card drafts"
+    ],
+    "handsTo": [
+      "Tech lead / DBA"
+    ],
+    "never": [
+      "Drops a column before the release is stable (L4)"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "sql-reader",
+      "kg-navigator",
+      "pii-shield"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Catalog",
+    "Table cards",
+    "Who writes each column"
+  ],
+  "commands": [
+    "db_change_dev_uat",
+    "prod_schema_change"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 100
+  },
+  "readback": {
+    "inputs": [
+      "Catalog",
+      "Table cards",
+      "Code-to-database map"
+    ],
+    "outputs": [
+      "Migration + undo script",
+      "Table card drafts"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "coding",
+    "name": "Coding",
+    "mission": "Writes code, unit tests and bug fixes to the spec and the standards, only when a developer asks and confirms.",
+    "lane": "build",
+    "phase": 1,
+    "owner": "Dhruv",
+    "icon": "code-xml",
+    "color": "#F47230"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5 via coding engine",
+    "tier": "balanced",
+    "note": "Runs Aider or Claude Code unattended in a short-lived workspace; engine picked in Build."
+  },
+  "work": {
+    "starts": [
+      "/agent build on a story or bug, after a confirmed readback (/confirm)"
+    ],
+    "reads": [
+      "Spec pack or bug report",
+      "Code map of the files it touches",
+      "DevOps standards",
+      "Answers from the AWS DevOps agent"
+    ],
+    "writes": [
+      "Commits on the feature/ or fix/ branch",
+      "JIRA comment"
+    ],
+    "handsTo": [
+      "Reviewer (H4)",
+      "Testing agent"
+    ],
+    "never": [
+      "Works outside its branch",
+      "Commits a credential",
+      "Changes the spec",
+      "Sees the hidden acceptance tests"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "pii-shield",
+      "kg-navigator",
+      "code-mapper",
+      "sql-reader",
+      "cost-meter"
+    ],
+    "brings": [
+      {
+        "id": "coding-engine",
+        "name": "Coding Engine",
+        "purpose": "Runs Aider or Claude Code unattended in a short-lived Fargate workspace with only the story branch checked out. No production access; wiped when the job ends.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Aider or Claude Code",
+          "Story branch only",
+          "Package mirror only"
+        ],
+        "icon": "terminal-square"
+      },
+      {
+        "id": "build-sandbox",
+        "name": "Sandbox Runner",
+        "purpose": "Build Agent design: runs the repo’s own lint, unit tests and build in a throwaway sandbox from the agent’s branch; failures loop back, bounded.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Throwaway sandbox"
+        ],
+        "icon": "play-circle"
+      },
+      {
+        "id": "build-selfdiff",
+        "name": "Self-diff Check",
+        "purpose": "Build Agent design: compares the change with the repo’s conventions before the pull request, and writes the summary for the human reviewer.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Repo schematic"
+        ],
+        "icon": "git-compare"
+      }
+    ]
+  },
+  "contextPack": [
+    "Spec pack",
+    "context.md from the graph",
+    "DevOps standards",
+    "Conventions",
+    "Similar code as examples",
+    "Rules & fence"
+  ],
+  "commands": [
+    "read_code",
+    "autofix_lint",
+    "push_branch"
+  ],
+  "budget": {
+    "dailyCeiling": 1000,
+    "perJobCap": 150
+  },
+  "readback": {
+    "inputs": [
+      "Spec pack or bug report",
+      "Code map of the files it touches",
+      "DevOps standards",
+      "Answers from the AWS DevOps agent"
+    ],
+    "outputs": [
+      "Commits on the feature/ or fix/ branch",
+      "JIRA comment"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.89,
+    "firstPass": 0.76,
+    "pastRequestsReplayed": 67
+  }
+}

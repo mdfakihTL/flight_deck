@@ -1,0 +1,57 @@
+import {
+  Bot, ClipboardList, Fuel, Gauge, Hammer, Home, Inbox, KeyRound, Map, Network, ScrollText, SlidersHorizontal, Trophy, Warehouse, type LucideIcon,
+} from 'lucide-react';
+
+export interface NavItem {
+  to: string;
+  label: string;
+  /** A few plain words under the label in the wide sidebar. */
+  hint: string;
+  icon: LucideIcon;
+  badge?: 'inbox';
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+export const NAV: NavGroup[] = [
+  {
+    label: 'Work',
+    items: [
+      { to: '/', label: 'Home', hint: 'Your day at a glance', icon: Home },
+      { to: '/requests', label: 'Requests', hint: 'Every ask, start to finish', icon: ClipboardList },
+      { to: '/approvals', label: 'Approvals', hint: 'Waiting for your yes', icon: Inbox, badge: 'inbox' },
+    ],
+  },
+  {
+    label: 'Agents',
+    items: [
+      { to: '/crew', label: 'Crew', hint: 'Agents in harmony', icon: Bot },
+      { to: '/team', label: 'Team agents', hint: 'What our developers built', icon: Hammer },
+      { to: '/hangar', label: 'Hangar', hint: 'Build and import agents', icon: Warehouse },
+      { to: '/memory', label: 'Memory', hint: 'The project graph', icon: Network },
+    ],
+  },
+  {
+    label: 'Control',
+    items: [
+      { to: '/budgets', label: 'Budgets', hint: 'AI fuel per department', icon: Fuel },
+      { to: '/rules', label: 'Rules', hint: 'Roles, walls, L0–L4', icon: KeyRound },
+      { to: '/controls', label: 'Controls', hint: 'Switches and pauses', icon: SlidersHorizontal },
+      { to: '/audit', label: 'Black box', hint: 'Every action, recorded', icon: ScrollText },
+    ],
+  },
+  {
+    label: 'Big picture',
+    items: [
+      { to: '/scoreboard', label: 'Scoreboard', hint: 'Value, speed, quality', icon: Trophy },
+      { to: '/roadmap', label: 'Roadmap', hint: 'From pilot to one app', icon: Map },
+    ],
+  },
+];
+
+export const ALL_NAV: NavItem[] = NAV.flatMap((g) => g.items);
+
+export const WELCOME_ICON = Gauge;

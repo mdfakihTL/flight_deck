@@ -1,0 +1,75 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "cloudcost",
+    "name": "Cloud & Cost",
+    "mission": "Watches cloud and AI spend against every budget and suggests savings before money runs out.",
+    "lane": "platform",
+    "phase": 2,
+    "owner": "Dharmesh",
+    "icon": "cloud-cog",
+    "color": "#6A4CE2"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Haiku 5.5",
+    "tier": "fast"
+  },
+  "work": {
+    "starts": [
+      "Hourly",
+      "A budget alert"
+    ],
+    "reads": [
+      "Cost reports",
+      "Budgets",
+      "Agent spend"
+    ],
+    "writes": [
+      "Spend forecast",
+      "Saving suggestions"
+    ],
+    "handsTo": [
+      "Finance",
+      "Pipeline owner"
+    ],
+    "never": [
+      "Changes infrastructure itself"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "cost-meter",
+      "plain-writer",
+      "notifier"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Budgets",
+    "Cost history"
+  ],
+  "commands": [
+    "read_code"
+  ],
+  "budget": {
+    "dailyCeiling": 400,
+    "perJobCap": 20
+  },
+  "readback": {
+    "inputs": [
+      "Cost reports",
+      "Budgets",
+      "Agent spend"
+    ],
+    "outputs": [
+      "Spend forecast",
+      "Saving suggestions"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

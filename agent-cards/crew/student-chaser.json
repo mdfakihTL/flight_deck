@@ -1,0 +1,66 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "student-chaser",
+    "name": "Student Chaser",
+    "mission": "Chases students for missing documents with an approved message (L1) and tracks every file to enrolment.",
+    "lane": "business",
+    "phase": 3,
+    "owner": "Rani",
+    "icon": "send",
+    "color": "#257DE0"
+  },
+  "brain": {
+    "provider": "bedrock-india",
+    "model": "Claude Haiku 5.5",
+    "tier": "fast"
+  },
+  "work": {
+    "starts": [
+      "A file has missing items"
+    ],
+    "reads": [
+      "Checklist results"
+    ],
+    "writes": [
+      "Approved reminder messages"
+    ],
+    "handsTo": [
+      "Ops executive"
+    ],
+    "never": [
+      "Writes its own message text"
+    ]
+  },
+  "crew": {
+    "uses": [
+      "notifier",
+      "plain-writer",
+      "pii-shield"
+    ],
+    "brings": []
+  },
+  "contextPack": [
+    "Approved message templates"
+  ],
+  "commands": [
+    "bulk_message_students"
+  ],
+  "budget": {
+    "dailyCeiling": 300,
+    "perJobCap": 5
+  },
+  "readback": {
+    "inputs": [
+      "Checklist results"
+    ],
+    "outputs": [
+      "Approved reminder messages"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0,
+    "firstPass": 0,
+    "pastRequestsReplayed": 0
+  }
+}

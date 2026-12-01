@@ -1,0 +1,103 @@
+{
+  "cardVersion": "1.0",
+  "agent": {
+    "id": "context-agent",
+    "name": "Context Agent",
+    "pitchName": "Repo Agent Relay, part 1 (built by the team)",
+    "mission": "On every push, reads the repo back and writes one fresh schematic, repo-context.md, for agents to read before they write code.",
+    "lane": "platform",
+    "phase": 1,
+    "owner": "Team (Repo Agent Relay)",
+    "icon": "scan-search",
+    "color": "#6A4CE2"
+  },
+  "brain": {
+    "provider": "ai-api",
+    "model": "OpenWebUI model (to confirm)",
+    "tier": "fast",
+    "note": "Reads with a read-only IAM role; the summary model and where OpenWebUI runs are still to confirm."
+  },
+  "work": {
+    "starts": [
+      "Any push to CodeCommit (EventBridge rule)"
+    ],
+    "reads": [
+      "Repo structure and files (GetFolder, GetFile only)"
+    ],
+    "writes": [
+      "repo-context.md in OpenWebUI Knowledge (one file per repo, replaced each push)"
+    ],
+    "handsTo": [
+      "Memory gateway (as a proposed summary next to the project graph)"
+    ],
+    "never": [
+      "Writes, commits or pushes to any repo",
+      "Creates or merges branches or pull requests",
+      "Touches anything outside CodeCommit and the Knowledge API"
+    ]
+  },
+  "crew": {
+    "uses": [],
+    "brings": [
+      {
+        "id": "ctx-reader",
+        "name": "Repo Reader",
+        "purpose": "Reads repo structure and files with GetFolder and GetFile only. PutFile, GitPush and CreateCommit are not in its IAM policy.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": true,
+        "tools": [
+          "CodeCommit (read-only role)"
+        ],
+        "icon": "folder-search"
+      },
+      {
+        "id": "ctx-schematic",
+        "name": "Schematic Writer",
+        "purpose": "Summarises the repo into repo-context.md: architecture, conventions and gotchas. FlightDeck treats it as a proposed summary, never as fact.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "OpenWebUI LLM"
+        ],
+        "icon": "scroll-text"
+      },
+      {
+        "id": "ctx-uploader",
+        "name": "Knowledge Uploader",
+        "purpose": "Uploads or replaces the one schematic file in that repo’s OpenWebUI Knowledge collection.",
+        "kind": "tool",
+        "scope": "exclusive",
+        "wallSafe": true,
+        "tools": [
+          "OpenWebUI Knowledge API"
+        ],
+        "icon": "upload"
+      }
+    ]
+  },
+  "contextPack": [
+    "The repo itself"
+  ],
+  "commands": [
+    "read_code"
+  ],
+  "budget": {
+    "dailyCeiling": 300,
+    "perJobCap": 10
+  },
+  "readback": {
+    "inputs": [
+      "Repo structure and files (GetFolder, GetFile only)"
+    ],
+    "outputs": [
+      "repo-context.md in OpenWebUI Knowledge (one file per repo, replaced each push)"
+    ]
+  },
+  "evals": {
+    "readbackMatch": 0.95,
+    "firstPass": 0.9,
+    "pastRequestsReplayed": 12
+  }
+}

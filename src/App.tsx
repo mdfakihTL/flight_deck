@@ -1,6 +1,7 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { AuditPage } from './features/audit/AuditPage';
+import { AutomationsPage } from './features/automations/AutomationsPage';
 import { BudgetsPage } from './features/budgets/BudgetsPage';
 import { ControlsPage } from './features/controls/ControlsPage';
 import { AgentDetailPage } from './features/crew/AgentDetailPage';
@@ -43,6 +44,7 @@ export function App() {
           <Route path="/memory" element={<MemoryPage />} />
           <Route path="/budgets" element={<BudgetsPage />} />
           <Route path="/controls" element={<ControlsPage />} />
+          <Route path="/automations" element={<AutomationsPage />} />
           <Route path="/audit" element={<AuditPage />} />
           <Route path="/scoreboard" element={<ScoreboardPage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />

@@ -25,6 +25,7 @@ import type {
   SwitchBoard,
 } from '../domain/types';
 import { LATER_STATS, SEED_AGENTS } from './agents';
+import { seedAutomations } from './automations';
 import { AUTO_FIXES, AUTO_FIX_DEFAULTS, commandById } from './commands';
 import { focusRequests } from './focusRequests';
 import { seedLessons, seedRepos, seedTableCards } from './memory';
@@ -353,6 +354,7 @@ export function buildScenario(era: Era): SimState {
     budgets,
     org,
     switches: switchesFor(),
+    automations: seedAutomations(t),
     perms: DEFAULT_PERMISSIONS,
     lessons: seedLessons(t),
     tableCards: seedTableCards(),

@@ -2,6 +2,7 @@ import { ArrowRight, BrickWall, Fuel, GraduationCap, Inbox, KeyRound, ListChecks
 import { useNavigate } from 'react-router-dom';
 import { LevelBadge, GateBadge } from '../../components/badges';
 import type { Level } from '../../domain/types';
+import { usePlain } from '../../store/hooks';
 import type { InboxItem, InboxKind } from '../../store/selectors';
 import { Button, LinkButton } from '../../ui/Button';
 import { Card, CardHeader } from '../../ui/Card';
@@ -41,6 +42,7 @@ function targetOf(item: InboxItem): string {
 function Row({ item }: { item: InboxItem }) {
   const navigate = useNavigate();
   const I = KIND_ICON[item.kind];
+  const plain = usePlain();
   return (
     <li className={cn('flex items-start gap-3 rounded-2xl border p-3', item.canAct ? 'border-line bg-surface-2' : 'border-dashed border-[color-mix(in_srgb,var(--wall)_45%,transparent)] bg-[color-mix(in_srgb,var(--wall)_5%,var(--surface))]')}>
       <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-ink-2 shadow-card">
@@ -52,7 +54,7 @@ function Row({ item }: { item: InboxItem }) {
           {item.gate && <GateBadge gate={item.gate} />}
           {item.level !== undefined && item.level >= 2 && <LevelBadge level={item.level as Level} />}
         </div>
-        <div className="mt-0.5 text-[14px] leading-snug font-semibold text-ink">{item.title}</div>
+        <div className="mt-0.5 text-[14px] leading-snug font-semibold text-ink">{plain(item.title)}</div>
         <div className="mt-0.5 text-[12.5px] text-muted">
           {item.detail}
           {item.dueAt && (

@@ -7,6 +7,7 @@ import { rupees } from '../../../domain/format';
 import { STEPS } from '../../../domain/pipeline';
 import { HOUR } from '../../../domain/time';
 import type { Era, RequestItem } from '../../../domain/types';
+import { usePlain } from '../../../store/hooks';
 import { waitingOn } from '../../../store/selectors';
 import { PersonAvatar } from '../../../ui/Avatar';
 import { cn } from '../../../ui/cn';
@@ -27,6 +28,7 @@ export interface BoardRowProps {
 
 function WaitingOn({ request, names }: { request: RequestItem; names: Record<string, string> }) {
   const w = waitingOn(request, names);
+  const plain = usePlain();
   const I = w.who === 'agent' ? Bot : UserRound;
   return (
     <FlipBox flipKey={w.text} className="min-w-0">
@@ -36,7 +38,7 @@ function WaitingOn({ request, names }: { request: RequestItem; names: Record<str
             <I size={12} className={w.who === 'agent' ? 'text-agent' : 'text-person'} aria-hidden="true" />
           </span>
         )}
-        <span className="truncate">{w.text}</span>
+        <span className="truncate">{plain(w.text)}</span>
       </span>
     </FlipBox>
   );

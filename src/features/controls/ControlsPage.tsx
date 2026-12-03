@@ -1,6 +1,8 @@
-import { BedDouble, CirclePause, CirclePlay, PauseCircle, SlidersHorizontal } from 'lucide-react';
+import { BedDouble, CirclePause, CirclePlay, PauseCircle, SlidersHorizontal, Zap } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
+import { useCanOpen } from '../../store/hooks';
 import { useStore } from '../../store/useStore';
+import { LinkButton } from '../../ui/Button';
 import { PageHeader, Section } from '../../ui/Layout';
 import { AgentPauseBoard } from './AgentPauseBoard';
 import { BreachDrill } from './BreachDrill';
@@ -24,6 +26,7 @@ export function ControlsPage() {
   const requests = useStore((s) => s.sim.requests);
   const board = useMemo(() => boardAgents(agents), [agents]);
   const held = useMemo(() => heldItems(requests).length, [requests]);
+  const canOpen = useCanOpen();
   return (
     <>
       <PageHeader
@@ -39,7 +42,11 @@ export function ControlsPage() {
           <Counter icon={<PauseCircle size={16} />} label="items held" value={held} />
         </div>
       </PageHeader>
-      <Section title="Watch and self-heal" subtitle="Automatic fixes, per action, per project and per environment. Production switches belong to the manager.">
+      <Section
+        title="Watch and self-heal"
+        subtitle="Automatic fixes, per action, per project and per environment. Production switches belong to the manager."
+        actions={canOpen('/automations') ? <LinkButton to="/automations" size="sm" icon={<Zap size={14} />}>Make your own automation</LinkButton> : undefined}
+      >
         <Switchboard />
       </Section>
       <Section title="Agents" subtitle="Pause one agent, or all of them.">
@@ -48,7 +55,7 @@ export function ControlsPage() {
       <Section title="Held items" subtitle="Requests where agents are switched off, or that are waiting on hold.">
         <HeldItems />
       </Section>
-      <Section title="Breach drill" subtitle="Practise the first minutes of a personal-data incident.">
+      <Section detail title="Breach drill" subtitle="Practise the first minutes of a personal-data incident.">
         <BreachDrill />
       </Section>
     </>

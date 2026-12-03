@@ -1,3 +1,4 @@
+import { SimpleFold } from '../../components/SimpleFold';
 import { Greeting } from './Greeting';
 import { LiveFeed, LiveFloor } from './LiveFloor';
 import { NextMission } from './NextMission';
@@ -21,17 +22,19 @@ export function HomePage() {
           <WhileAway />
         </div>
       </div>
-      <div className="mt-6">
-        <RoleKpis />
-      </div>
-      <div className="mt-6 grid gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-8">
-          <LiveFloor />
+      <SimpleFold className="mt-6" title="See the agents at work" summary="Your numbers, the live floor of every request, and what just happened.">
+        <div className="mt-6">
+          <RoleKpis />
         </div>
-        <div className="xl:col-span-4">
-          <LiveFeed />
+        <div className="mt-6 grid gap-4 xl:grid-cols-12">
+          <div className="xl:col-span-8">
+            <LiveFloor />
+          </div>
+          <div className="xl:col-span-4">
+            <LiveFeed />
+          </div>
         </div>
-      </div>
+      </SimpleFold>
     </div>
   );
 }

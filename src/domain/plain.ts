@@ -1,0 +1,14 @@
+/**
+ * Simple view: the same sentences without the codes only insiders know.
+ * "H5 · Accept in UAT" → "Accept in UAT"; "H0: Requester" → "Waiting for Requester";
+ * "… rollbacks (L3, H6)." → "… rollbacks.". Expert view keeps the codes.
+ */
+export function plainText(s: string): string {
+  return s
+    .replace(/^H[0-6]: /, 'Waiting for ')
+    .replace(/\bH[0-6] · /g, '')
+    .replace(/\s*\((?:H[0-6]|L[0-4])(?:[,/ ]+(?:H[0-6]|L[0-4]))*\)/g, '')
+    .replace(/ · H[0-6]\b/g, '')
+    .replace(/\bL[0-4] · /g, '')
+    .replace(/^L[0-4]$/, '');
+}

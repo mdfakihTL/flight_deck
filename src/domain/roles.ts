@@ -133,6 +133,7 @@ export const PERMISSIONS: PermissionInfo[] = [
   { id: 'budget.setAgent', group: 'Money', label: 'Set agent ceilings' },
   { id: 'switches.nonProd', group: 'Controls', label: 'Auto-fix switches (dev, uat)' },
   { id: 'switches.prod', group: 'Controls', label: 'Auto-fix switches (production)' },
+  { id: 'automations.manage', group: 'Controls', label: 'Create automations' },
   { id: 'roles.manage', group: 'Controls', label: 'Change who can do what' },
   { id: 'memory.lessons', group: 'Memory', label: 'Approve lessons' },
   { id: 'memory.cards', group: 'Memory', label: 'Approve table cards' },
@@ -147,15 +148,15 @@ const ALL_GATES_NONE: Permission[] = [];
 export const DEFAULT_PERMISSIONS: Record<Role, Permission[]> = {
   requester: ['request.create', 'gate.H0', 'gate.H5.business', ...ALL_GATES_NONE],
   product_owner: ['request.create', 'request.viewAll', 'request.hold', 'request.pipelineSwitch', 'gate.H1', 'gate.H2.business', 'budget.view'],
-  developer: ['request.create', 'request.viewAll', 'request.pipelineSwitch', 'gate.H3', 'gate.H4', 'gate.H6.dev', 'level.L2', 'cmd.build', 'cmd.push', 'cmd.promote', 'cmd.test', 'see.buildPrompts', 'see.codeDiff'],
-  tech_lead: ['request.create', 'request.viewAll', 'request.hold', 'request.pipelineSwitch', 'gate.H2.tech', 'gate.H3', 'gate.H4', 'level.L2', 'cmd.build', 'cmd.test', 'memory.lessons', 'memory.cards', 'switches.nonProd', 'budget.view', 'see.buildPrompts', 'see.codeDiff', 'audit.view'],
-  qa: ['request.create', 'request.viewAll', 'gate.H5.qa', 'level.L2', 'cmd.test', 'see.hiddenTests', 'see.codeDiff'],
-  manager: ['request.create', 'request.viewAll', 'request.hold', 'gate.H6.manager', 'level.L3', 'switches.nonProd', 'switches.prod', 'budget.view', 'see.codeDiff', 'audit.view'],
-  head_of_tech: ['request.create', 'request.viewAll', 'request.hold', 'level.L3', 'level.L4.tech', 'agents.pause', 'budget.view', 'budget.setOrg', 'budget.setDept', 'switches.nonProd', 'switches.prod', 'audit.view', 'see.hiddenTests', 'see.codeDiff'],
+  developer: ['request.create', 'request.viewAll', 'request.pipelineSwitch', 'gate.H3', 'gate.H4', 'gate.H6.dev', 'level.L2', 'cmd.build', 'cmd.push', 'cmd.promote', 'cmd.test', 'see.buildPrompts', 'see.codeDiff', 'automations.manage'],
+  tech_lead: ['request.create', 'request.viewAll', 'request.hold', 'request.pipelineSwitch', 'gate.H2.tech', 'gate.H3', 'gate.H4', 'level.L2', 'cmd.build', 'cmd.test', 'memory.lessons', 'memory.cards', 'switches.nonProd', 'budget.view', 'see.buildPrompts', 'see.codeDiff', 'audit.view', 'automations.manage'],
+  qa: ['request.create', 'request.viewAll', 'gate.H5.qa', 'level.L2', 'cmd.test', 'see.hiddenTests', 'see.codeDiff', 'automations.manage'],
+  manager: ['request.create', 'request.viewAll', 'request.hold', 'gate.H6.manager', 'level.L3', 'switches.nonProd', 'switches.prod', 'budget.view', 'see.codeDiff', 'audit.view', 'automations.manage'],
+  head_of_tech: ['request.create', 'request.viewAll', 'request.hold', 'level.L3', 'level.L4.tech', 'agents.pause', 'budget.view', 'budget.setOrg', 'budget.setDept', 'switches.nonProd', 'switches.prod', 'audit.view', 'see.hiddenTests', 'see.codeDiff', 'automations.manage'],
   finance: ['request.create', 'budget.view', 'budget.setDept', 'budget.setOrg', 'audit.view'],
-  admin: ['request.create', 'request.viewAll', 'request.hold', 'request.pipelineSwitch', 'agents.manage', 'agents.pause', 'subagents.manage', 'budget.view', 'budget.setAgent', 'switches.nonProd', 'roles.manage', 'audit.view', 'see.buildPrompts'],
-  security: ['request.viewAll', 'request.hold', 'level.L4.privacy', 'agents.pause', 'audit.view', 'see.hiddenTests', 'see.buildPrompts', 'see.codeDiff'],
-  cloud: ['request.viewAll', 'level.L4.cloud', 'switches.nonProd', 'audit.view', 'budget.view'],
+  admin: ['request.create', 'request.viewAll', 'request.hold', 'request.pipelineSwitch', 'agents.manage', 'agents.pause', 'subagents.manage', 'budget.view', 'budget.setAgent', 'switches.nonProd', 'roles.manage', 'audit.view', 'see.buildPrompts', 'automations.manage'],
+  security: ['request.viewAll', 'request.hold', 'level.L4.privacy', 'agents.pause', 'audit.view', 'see.hiddenTests', 'see.buildPrompts', 'see.codeDiff', 'automations.manage'],
+  cloud: ['request.viewAll', 'level.L4.cloud', 'switches.nonProd', 'audit.view', 'budget.view', 'automations.manage'],
 };
 
 export interface WallLock {

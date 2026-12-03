@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { StatusPill } from '../../../components/badges';
 import { StepTrack } from '../../../components/StepTrack';
 import type { RequestItem } from '../../../domain/types';
-import { useNames } from '../../../store/hooks';
+import { useNames, usePlain } from '../../../store/hooks';
 import { waitingOn } from '../../../store/selectors';
 import { LinkButton } from '../../../ui/Button';
 import { Card, CardHeader } from '../../../ui/Card';
@@ -21,11 +21,12 @@ export interface PanelProps {
 }
 
 export function Panel({ title, eyebrow, icon, subtitle, to, toLabel = 'Open', children, className }: PanelProps) {
+  const plain = usePlain();
   return (
     <Card className={className}>
       <CardHeader
         icon={icon}
-        eyebrow={eyebrow}
+        eyebrow={typeof eyebrow === 'string' ? plain(eyebrow) || undefined : eyebrow}
         title={title}
         subtitle={subtitle}
         actions={
@@ -44,6 +45,7 @@ export function Panel({ title, eyebrow, icon, subtitle, to, toLabel = 'Open', ch
 /** One request in a panel: key, title, status, the whole pipeline track and what it waits for. */
 export function RequestMini({ r, extra }: { r: RequestItem; extra?: ReactNode }) {
   const names = useNames();
+  const plain = usePlain();
   const w = waitingOn(r, names);
   const WhoIcon = r.stepState === 'question' || r.stepState === 'hold' ? CircleAlert : w.who === 'agent' ? Bot : UserRound;
   return (
@@ -57,7 +59,7 @@ export function RequestMini({ r, extra }: { r: RequestItem; extra?: ReactNode })
         <StepTrack request={r} size="sm" className="mt-2" />
         <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-ink-2">
           <WhoIcon size={13} className={w.who === 'agent' ? 'text-agent' : 'text-person'} aria-hidden="true" />
-          <span className="truncate">{w.text}</span>
+          <span className="truncate">{plain(w.text)}</span>
           {extra && <span className="ml-auto shrink-0">{extra}</span>}
         </div>
       </Link>

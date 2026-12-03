@@ -28,7 +28,7 @@ export function ScoreboardPage() {
       <Section title="The value case" subtitle="One cost figure, capacity for the whole team, and no claim we can’t defend.">
         <ValueCompare />
       </Section>
-      <Section title="Leaderboards" subtitle="Friendly competition between teams and agents. Individuals are never ranked (Work Discovery guardrail).">
+      <Section detail title="Leaderboards" subtitle="Friendly competition between teams and agents. Individuals are never ranked (Work Discovery guardrail).">
         <div className="grid gap-4 2xl:grid-cols-2">
           <DepartmentBoard />
           <AgentBoard />

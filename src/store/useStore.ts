@@ -1,7 +1,9 @@
 import { create } from 'zustand';
+import { AUTOMATION_CATALOG } from '../data/automations';
 import { DEFAULT_PERSONA_ID, NPC_FOR_ROLE, PLAYABLE, personaById } from '../data/people';
 import { buildScenario } from '../data/scenario';
 import * as A from '../domain/engine/actions';
+import * as Auto from '../domain/engine/automations';
 import { signCommand } from '../domain/engine/commandApprovals';
 import * as C from '../domain/engine/config';
 import { decideGate } from '../domain/engine/gates';
@@ -12,6 +14,7 @@ import { HOUR, istDayStart, nextMorning } from '../domain/time';
 import type {
   Agent,
   AgentStatus,
+  AutomationStatus,
   BudgetPolicy,
   DeptId,
   Depth,
@@ -63,6 +66,7 @@ export interface StoreActions {
   setTheme: (t: ThemePref) => void;
   setDepth: (d: Depth) => void;
   setReduceMotion: (on: boolean) => void;
+  setGuides: (on: boolean) => void;
   // clock
   play: () => void;
   pause: () => void;
@@ -109,6 +113,10 @@ export interface StoreActions {
   // controls and memory
   toggleSwitch: (project: string, fixId: string, env: Env, on: boolean) => void;
   setRolePermission: (role: Role, permission: Permission, on: boolean) => void;
+  // automations
+  createAutomation: (draft: Auto.AutomationDraft) => boolean;
+  setAutomationStatus: (id: string, status: AutomationStatus) => void;
+  tryAutomation: (id: string) => void;
   decideLesson: (lessonId: string, approve: boolean) => void;
   decideTableCard: (table: string, approve: boolean) => void;
 }
@@ -125,7 +133,7 @@ export interface AppState {
   actions: StoreActions;
 }
 
-const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false };
+const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false, guides: true };
 
 function loadSession(): SessionSave | null {
   const s = readJson<SessionSave>(KEYS.session);
@@ -237,9 +245,14 @@ export const useStore = create<AppState>()((set, get) => {
         writeJson(KEYS.prefs, prefs);
         pushToast(
           depth === 'expert'
-            ? { tone: 'info', title: 'Expert view', body: 'Every screen now opens with “Under the hood”, and tech details are open: IDs, readbacks, SQL, models.' }
-            : { tone: 'info', title: 'Simple view', body: 'Plain words only. Tech details are one click away under “Show the tech”.' },
+            ? { tone: 'info', title: 'Expert view', body: 'Everything is open: “Under the hood” on every screen, gate and level codes, IDs, readbacks, SQL, models and the live floor.' }
+            : { tone: 'info', title: 'Simple view', body: 'Plain words and only what you need: a short guide on each page, extra detail folded away, tech one click away.' },
         );
+      },
+      setGuides: (guides) => {
+        const prefs = { ...get().prefs, guides };
+        set({ prefs });
+        writeJson(KEYS.prefs, prefs);
       },
       setReduceMotion: (reduceMotion) => {
         const prefs = { ...get().prefs, reduceMotion };
@@ -328,6 +341,14 @@ export const useStore = create<AppState>()((set, get) => {
       setRolePermission: (role, permission, on) => void run((s, p) => C.setRolePermission(s, p, role, permission, on)),
       decideLesson: (lessonId, approve) => void run((s, p) => C.decideLesson(s, p, lessonId, approve)),
       decideTableCard: (table, approve) => void run((s, p) => C.decideTableCard(s, p, table, approve)),
+
+      createAutomation: (draft) => {
+        const before = get().sim.automations.length;
+        run((s, p) => Auto.createAutomation(s, p, draft, AUTOMATION_CATALOG));
+        return get().sim.automations.length > before;
+      },
+      setAutomationStatus: (id, status) => void run((s, p) => Auto.setAutomationStatus(s, p, id, status)),
+      tryAutomation: (id) => void run((s, p) => Auto.fireAutomation(s, id, p)),
     },
   };
 });

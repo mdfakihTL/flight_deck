@@ -4,6 +4,7 @@ import {
   History, Inbox, Landmark, Languages, LayoutTemplate, LifeBuoy, ListChecks, Mail, MessageCircle, Network, NotebookPen, PackageCheck,
   Palette, Puzzle, Radar, Scale, ScanEye, ScanSearch, ScanText, ScrollText, Send, ServerCog, Settings2, ShieldAlert, ShieldCheck, Siren,
   Smartphone, Sparkles, SquareTerminal, Table2, Target, Ticket, Trello, UserRound, UsersRound, Wallet, Waypoints, Workflow, FolderSearch, Upload, FileCheck2, MessagesSquare, Route,
+  Activity, CircleX, Fuel, HeartPulse, Hourglass, Moon, Rocket, Sun,
   type LucideIcon, type LucideProps,
 } from 'lucide-react';
 
@@ -77,6 +78,14 @@ const MAP: Record<string, LucideIcon> = {
   'file-check-2': FileCheck2,
   'messages-square': MessagesSquare,
   route: Route,
+  activity: Activity,
+  'circle-x': CircleX,
+  fuel: Fuel,
+  'heart-pulse': HeartPulse,
+  hourglass: Hourglass,
+  moon: Moon,
+  rocket: Rocket,
+  sun: Sun,
 };
 
 export function iconFor(name: string | undefined): LucideIcon {

@@ -74,10 +74,10 @@ export function BudgetsPage() {
           })}
         </div>
       </Section>
-      <Section title="Agents" subtitle="The second safety net: a daily ceiling for every agent.">
+      <Section detail title="Agents" subtitle="The second safety net: a daily ceiling for every agent.">
         <AgentCeilings />
       </Section>
-      <Section title="The rules">
+      <Section detail title="The rules">
         <WhoPays />
       </Section>
       <DeptDrawer dept={open} ctx={ctx} onClose={() => setOpen(null)} />

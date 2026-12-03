@@ -125,6 +125,7 @@ export type Permission =
   // controls
   | 'switches.nonProd'
   | 'switches.prod'
+  | 'automations.manage'
   | 'roles.manage'
   // memory
   | 'memory.lessons'
@@ -540,6 +541,94 @@ export interface AutoFix {
 /** switches[projectId][fixId][env] */
 export type SwitchBoard = Record<string, Record<ID, Record<Env, boolean>>>;
 
+// ---------------------------------------------------------------- automations ("when this happens, do that")
+
+/** Something Flight Control watches for. Plain rules, no AI. */
+export interface AutomationTrigger {
+  id: ID;
+  label: string;
+  /** Where the event comes from, in plain words (CI/CD, CloudWatch, the scanners, a clock …). */
+  source: string;
+  icon: string;
+  /** Needs a project and an environment. */
+  scoped: boolean;
+  /** Clock triggers: fires when the demo clock passes this IST hour. */
+  atHour?: number;
+}
+
+/** One action an automation may take: a catalogue command done by the agent that owns it. */
+export interface AutomationAction {
+  id: ID;
+  label: string;
+  /** Past tense for the run log, eg "rolled back to the last good release". */
+  done: string;
+  /** Command catalogue id; absent for Flight Control's own messages. */
+  commandId?: ID;
+  factors: Factors;
+  floor?: Level;
+  switchable?: boolean;
+  ownerList?: boolean;
+  /** The main agent that does it, or 'fc' for Flight Control itself. */
+  agentId: ID;
+  /** The subagent the agent uses for it (eg rollback-keeper, notifier). */
+  subagentId?: ID;
+  /** The environment chosen sets the "where" factor. */
+  envScoped: boolean;
+  undo?: string;
+}
+
+/**
+ * do: L0, the agent just does it. do_tell: L1, pre-approved by a person, with an Undo.
+ * ask: the agent gets everything ready and asks the level's approver every time.
+ */
+export type AutomationMode = 'do' | 'do_tell' | 'ask';
+export type AutomationStatus = 'trial' | 'on' | 'paused';
+
+export interface AutomationRun {
+  id: ID;
+  at: number;
+  /** A dry run reports what would have happened and changes nothing. */
+  dry: boolean;
+  result: 'done' | 'asked' | 'would' | 'skipped';
+  text: string;
+  /** Who started it by hand; absent when the trigger fired on its own. */
+  by?: ID;
+}
+
+export interface Automation {
+  id: ID;
+  name: string;
+  triggerId: ID;
+  actionId: ID;
+  /** Project id, or 'all'. */
+  project: string;
+  env: Env | 'any';
+  /** Project and environment in plain words, eg "Fees API · UAT (testing)". */
+  scope: string;
+  mode: AutomationMode;
+  level: Level;
+  /** The action's impact factors in this environment (for the approval card in "ask" mode). */
+  factors: Factors;
+  /** Snapshot taken when it was saved, so a run never depends on a catalogue that changed later. */
+  triggerLabel: string;
+  actionLabel: string;
+  actionDone: string;
+  agentId: ID;
+  subagentId?: ID;
+  commandId?: ID;
+  atHour?: number;
+  undo?: string;
+  /** Roles told on Google Chat when it runs. */
+  tell: Role[];
+  maxPerDay: number;
+  ownerId: ID;
+  createdAt: number;
+  status: AutomationStatus;
+  /** When its first dry run happened (kept even after the run history is trimmed). */
+  dryRunAt?: number;
+  runs: AutomationRun[];
+}
+
 export interface Lesson {
   id: ID;
   text: string;
@@ -621,4 +710,6 @@ export interface Prefs {
   depth: Depth;
   reduceMotion: boolean;
   soundOn: boolean;
+  /** Simple view: show the "How to use this page" guide at the top of each screen. */
+  guides: boolean;
 }

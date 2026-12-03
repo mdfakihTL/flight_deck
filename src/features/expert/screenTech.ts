@@ -107,6 +107,13 @@ export const SCREEN_TECH: readonly ScreenTech[] = [
     rules: 'Production switches need the manager or the Head of Technology.',
   },
   {
+    path: '/automations',
+    runsOn: 'Rules live in Flight Control’s versioned configuration. Events arrive through EventBridge: CodePipeline stages, CloudWatch alarms, scan reports, FlightDeck’s own events, and EventBridge Scheduler for clock triggers.',
+    data: 'Automation = trigger + scope (project, environment) + one catalogue command + mode + who is told + daily cap + owner, snapshotted when saved; every run is kept.',
+    messages: 'A matching event becomes a HANDOFF to the agent that owns the command; it READBACKs, acts or raises a COMMAND for approval, then DONE. Messenger posts to Google Chat with the Undo.',
+    rules: 'Level from the catalogue; L1 needs the environment’s switch permission; L4 never; dry run before on; daily cap; an automation never fires on the event its own action caused.',
+  },
+  {
     path: '/audit',
     runsOn: 'A write-once log of every message, command and decision.',
     data: 'Who, which role, what, when and on which request, including every time a safeguard fired.',

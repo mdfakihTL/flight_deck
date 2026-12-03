@@ -7,7 +7,7 @@ import { RECIPE } from '../../../domain/pipeline';
 import { HOUR } from '../../../domain/time';
 import type { RequestItem } from '../../../domain/types';
 import { waitingOn } from '../../../store/selectors';
-import { useNames, useNow } from '../../../store/hooks';
+import { useNames, useNow, usePlain } from '../../../store/hooks';
 import { PersonAvatar } from '../../../ui/Avatar';
 import { cn } from '../../../ui/cn';
 import { dueText } from '../shared/requestHelpers';
@@ -26,6 +26,7 @@ interface CardProps {
 
 const StageCard = memo(function StageCard({ request: r, nowHour, names }: CardProps) {
   const w = waitingOn(r, names);
+  const plain = usePlain();
   const due = dueText(r, nowHour * HOUR);
   const I = w.who === 'agent' ? Bot : w.who === 'person' ? UserRound : CheckCircle2;
   return (
@@ -42,7 +43,7 @@ const StageCard = memo(function StageCard({ request: r, nowHour, names }: CardPr
         </div>
         <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-2">
           <I size={13} className={w.who === 'agent' ? 'text-agent' : w.who === 'person' ? 'text-person' : 'text-good'} aria-hidden="true" />
-          <span className="truncate">{w.text}</span>
+          <span className="truncate">{plain(w.text)}</span>
         </div>
       </Link>
     </motion.div>

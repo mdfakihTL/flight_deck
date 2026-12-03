@@ -84,7 +84,7 @@ export function CrewPage() {
       <Section title="Main agents" subtitle="Character cards: what each agent is for, how far it is trusted, how busy it is and what it spends.">
         <AgentGrid />
       </Section>
-      <Section title="What they share" subtitle="The lanes are walled off. This is everything that crosses.">
+      <Section detail title="What they share" subtitle="The lanes are walled off. This is everything that crosses.">
         <ShareMatrix />
       </Section>
     </>

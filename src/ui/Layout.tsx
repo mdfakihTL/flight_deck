@@ -3,7 +3,8 @@ import { Check, Copy } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { rupees, rupeesShort } from '../domain/format';
 import { fmtDayTime, fmtRelative } from '../domain/time';
-import { useNow } from '../store/hooks';
+import { FoldBar } from '../components/SimpleFold';
+import { useExpert, useNow } from '../store/hooks';
 import { cn } from './cn';
 import { CountUp } from './Meters';
 
@@ -38,7 +39,28 @@ export function PageHeader({ eyebrow, title, lede, actions, icon, children }: Pa
   );
 }
 
-export function Section({ title, subtitle, actions, children, className, id }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; id?: string }) {
+export interface SectionProps {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  id?: string;
+  /** Extra detail: folded away in Simple view, shown as it is in Expert view. */
+  detail?: boolean;
+}
+
+export function Section({ title, subtitle, actions, children, className, id, detail }: SectionProps) {
+  const expert = useExpert();
+  const [open, setOpen] = useState(false);
+  if (detail && !expert) {
+    return (
+      <section id={id} className={cn('mb-8', className)}>
+        <FoldBar title={<>More detail: {title}</>} summary={subtitle} open={open} onToggle={() => setOpen((v) => !v)} />
+        {open && <div className="mt-3">{children}</div>}
+      </section>
+    );
+  }
   return (
     <section id={id} className={cn('mb-8', className)}>
       <div className="mb-3 flex flex-wrap items-end gap-3">

@@ -2,6 +2,7 @@ import type { KgGraph, RepoSync } from '../graph/types';
 import type {
   Agent,
   AuditEntry,
+  Automation,
   CaseMessage,
   CommandRequest,
   DeptBudget,
@@ -19,7 +20,7 @@ import type {
   TableCard,
 } from '../types';
 
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export interface NightReport {
   from: number;
@@ -47,6 +48,8 @@ export interface SimState {
   budgets: DeptBudget[];
   org: OrgBudget;
   switches: SwitchBoard;
+  /** "When this happens, do that" rules written by people (Automations screen). */
+  automations: Automation[];
   perms: Record<Role, Permission[]>;
   lessons: Lesson[];
   tableCards: TableCard[];

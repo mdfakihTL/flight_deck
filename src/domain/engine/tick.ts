@@ -2,6 +2,7 @@ import { stepById } from '../pipeline';
 import { nextRandom, pick } from '../rng';
 import { HOUR, MINUTE, isNight, isOfficeHours, istDayStart, istParts, isWeekend } from '../time';
 import type { Channel, DeptId, Priority, RequestItem } from '../types';
+import { fireScheduledAutomations } from './automations';
 import { escalateOverdue } from './commandApprovals';
 import { npcDecide } from './gates';
 import { addFeed, addMessage, type SimState, updateRequest } from './state';
@@ -26,6 +27,7 @@ function subStep(state: SimState, dt: number, npcIds: Record<string, string>): S
   const now = before + dt * MINUTE;
   let s: SimState = { ...state, now };
   s = clockEvents(s, before, now);
+  s = fireScheduledAutomations(s, before, now);
 
   for (const req of s.requests) {
     if (req.stepState === 'done' || req.status === 'closed' || req.status === 'not_taken') continue;

@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import { Check, RotateCcw, TowerControl } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { STEPS } from '../../../domain/pipeline';
 import type { Agent, RequestItem, StepDef } from '../../../domain/types';
+import { useExpert } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
 import { AgentAvatar, PersonAvatar } from '../../../ui/Avatar';
 import { Badge } from '../../../ui/Badge';
@@ -11,6 +12,7 @@ import { laneVar } from '../../../ui/colors';
 import { cn } from '../../../ui/cn';
 import { ProgressRing } from '../../../ui/Meters';
 import { firstName, isClosed, signersOf, stepIndex, stepProgress } from '../shared/requestHelpers';
+import { SimpleJourney } from './SimpleJourney';
 
 type NodeState = 'done' | 'current' | 'todo';
 
@@ -80,8 +82,16 @@ function AgentNode({ step, state, request, agents }: { step: StepDef; state: Nod
   );
 }
 
-/** All 15 steps of the journey: agents as rounded squares, people's gates as diamonds. */
+/** Simple view: five milestones, with all the steps one click away. Expert view: all 15 steps. */
 export function StepTimeline({ request }: { request: RequestItem }) {
+  const expert = useExpert();
+  const [all, setAll] = useState(false);
+  if (!expert && !all) return <SimpleJourney request={request} onShowAll={() => setAll(true)} />;
+  return <FullTimeline request={request} />;
+}
+
+/** All 15 steps of the journey: agents as rounded squares, people's gates as diamonds. */
+function FullTimeline({ request }: { request: RequestItem }) {
   const allAgents = useStore((s) => s.sim.agents);
   const scroller = useRef<HTMLDivElement>(null);
   const current = stepIndex(request.stepId);

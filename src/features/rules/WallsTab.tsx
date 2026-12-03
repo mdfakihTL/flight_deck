@@ -91,7 +91,7 @@ export function WallsTab() {
           <LaneColumn key={l} lane={l} agents={agents.filter((a) => a.lane === l)} />
         ))}
       </div>
-      <Section title="Six rules that make the walls real" subtitle="Enforced in plain code by Flight Control, AWS roles and CODEOWNERS, not by asking a model nicely.">
+      <Section detail title="Six rules that make the walls real" subtitle="Enforced in plain code by Flight Control, AWS roles and CODEOWNERS, not by asking a model nicely.">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {RULES.map((r, i) => (
             <div key={r.title} className="flex gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">

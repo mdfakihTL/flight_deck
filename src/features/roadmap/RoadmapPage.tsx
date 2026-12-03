@@ -22,7 +22,7 @@ export function RoadmapPage() {
       <Section title="Retiring TDRF and JIRA" subtitle="The logical end state: the whole agentic SDLC in one pipeline application.">
         <Retirement />
       </Section>
-      <Section title="Coverage of the whole lifecycle">
+      <Section detail title="Coverage of the whole lifecycle">
         <CoverageMap />
       </Section>
       <Section title="Same recipe, any department" subtitle="Capture, Prepare, Decide, Do, Check. Each department’s pipeline is measured before its value is counted.">
@@ -31,7 +31,7 @@ export function RoadmapPage() {
       <Section title="What comes after the backlog" subtitle="Instead of waiting for requests, find where people lose time — and let Mochi be a front door.">
         <DiscoveryHeatmap />
       </Section>
-      <Section id="gaps" title="Gaps we filled in this version" subtitle="Each one was missing or unclear in the earlier designs. Each is now part of FlightDeck.">
+      <Section detail id="gaps" title="Gaps we filled in this version" subtitle="Each one was missing or unclear in the earlier designs. Each is now part of FlightDeck.">
         <GapsFilled />
       </Section>
     </div>

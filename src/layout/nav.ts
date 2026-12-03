@@ -1,5 +1,5 @@
 import {
-  Bot, ClipboardList, Fuel, Gauge, Hammer, Home, Inbox, KeyRound, Map, Network, ScrollText, SlidersHorizontal, Trophy, Warehouse, type LucideIcon,
+  Bot, ClipboardList, Fuel, Gauge, Hammer, Home, Inbox, KeyRound, Map, Network, ScrollText, SlidersHorizontal, Trophy, Warehouse, Zap, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -40,6 +40,7 @@ export const NAV: NavGroup[] = [
       { to: '/budgets', label: 'Budgets', hint: 'AI fuel per department', icon: Fuel },
       { to: '/rules', label: 'Rules', hint: 'Roles, walls, L0–L4', icon: KeyRound },
       { to: '/controls', label: 'Controls', hint: 'Switches and pauses', icon: SlidersHorizontal },
+      { to: '/automations', label: 'Automations', hint: 'When this happens, do that', icon: Zap },
       { to: '/audit', label: 'Black box', hint: 'Every action, recorded', icon: ScrollText },
     ],
   },

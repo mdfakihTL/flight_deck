@@ -59,15 +59,18 @@ Example: `dist/index.html?as=rohan&theme=night#/approvals`
    Kabir: the same artifact is behind a wall. The project graph applies the same wall.
 6. **Who says yes** (`/rules` → Impact calculator). Score the jury's three examples: an index in UAT
    is L2, a production rollback L3, dropping a student column in production L4 (two owner keys).
-7. **Money** (Neha, `/budgets`). Admissions is at 86% of its AI budget in admission season and asked
+7. **Automations** (Farah, `/automations`). Press *New automation*: when a scan finds a HIGH issue, the AWS DevOps
+   agent drafts a fix branch and tells the developer. Save it (a dry run), press *Dry run*, then *Switch on*. Try a
+   production rollback with *Do it, then tell*: the tech lead is refused; switch to Vikram and it is allowed.
+8. **Money** (Neha, `/budgets`). Admissions is at 86% of its AI budget in admission season and asked
    for a top-up. Approve it, set Operations' budget, see the forecast move.
-8. **Crew and subagents** (Sam, `/crew`, `/crew/subagents`, `/hangar`). Shared vs exclusive
+9. **Crew and subagents** (Sam, `/crew`, `/crew/subagents`, `/hangar`). Shared vs exclusive
    subagents; try to give the Hidden Test Writer to the Coding agent (the wall holds); build a new
    agent or import a team's agent card.
-9. **What our developers built** (`/team`). Five real builds, their true status (POA live but blocked by an empty model account, the Architecture Agent a working demo, the Context Agent built, the Build Agent design only), which Blueprint roles they already cover, and 16 conflicts with FlightDeck's recommended answer. Then switch to Farah: the team's Architecture Agent is interviewing her on TDRF-1065 in the morning list.
-10. **Memory** (`/memory`). Ask the graph what else writes `lead_activities.due_at` before anyone
+10. **What our developers built** (`/team`). Five real builds, their true status (POA live but blocked by an empty model account, the Architecture Agent a working demo, the Context Agent built, the Build Agent design only), which Blueprint roles they already cover, and 16 conflicts with FlightDeck's recommended answer. Then switch to Farah: the team's Architecture Agent is interviewing her on TDRF-1065 in the morning list.
+11. **Memory** (`/memory`). Ask the graph what else writes `lead_activities.due_at` before anyone
    changes it; play "Code merge" and "Indexing fails" to see how the graph stays honest.
-11. **Skip the night** (top bar). 6 PM → 9 AM in seconds: agents keep working, every decision still
+12. **Skip the night** (top bar). 6 PM → 9 AM in seconds: agents keep working, every decision still
     waits for a person, and the morning report shows what happened. Finish on `/roadmap`: from
     connected to TDRF and JIRA to one app, and the gaps this version fills.
 
@@ -87,6 +90,7 @@ The trophy in the top bar lists **missions** for each role: short tasks that lan
 | Memory | `/memory` | The project knowledge graph: explorer, gateway questions, update simulator, table cards, lessons | Everyone who works across requests (not requester, finance) |
 | Budgets | `/budgets` | Department AI budgets, forecasts, top-ups, agent ceilings, who pays | Anyone with *See AI spend*: PO, tech lead, manager, Head of Tech, finance, pipeline owner, cloud |
 | Rules | `/rules` | Who can do what, walls, L0–L4 ladder, impact calculator, command catalogue | Everyone who approves beyond their own requests (not requester) |
+| Automations | `/automations` | Write “when this happens, do that” rules: pick a trigger, a scope, one catalogue action (the agent that owns it does it), how it runs, who hears; dry run first, then switch on; see who may create which kind | Anyone with *Create automations*: developer, tech lead, QA, manager, Head of Tech, pipeline owner, Security, Cloud |
 | Controls | `/controls` | Self-heal switches per project and environment, pause any agent, breach drill | Anyone who can flip switches or pause agents: tech lead, manager, Head of Tech, pipeline owner, security, cloud |
 | Black box | `/audit` | Every action, filterable, with safeguard evidence and CSV export | Anyone with *Read the black box*: tech lead, manager, Head of Tech, finance, pipeline owner, security, cloud |
 | Scoreboard | `/scoreboard` | Before → now → target, value and ROI, leaderboards (teams, never individuals) | PO, tech lead, manager, Head of Tech, finance, pipeline owner |
@@ -97,9 +101,16 @@ permission matrix, so turning on a permission in **Rules → Who can do what** a
 Opening another seat's screen by link shows whose screen it is, with a one-click seat switch. Missions skip
 screens a seat can't open.
 
-**Simple / Expert** (top bar): Simple shows plain words, with tech one click away ("Show the tech"). Expert adds an
-**Under the hood** panel to every screen (runs on, data, messages, rules enforced in the real build) and opens
-every tech detail: message fields, readbacks, the gateway's SQL, agent cards, graph IDs.
+**Simple / Expert** (top bar). The two views are for different people:
+
+- **Simple** is for people who are not technical. Every screen opens with a short **How to use this page** guide
+  (what it is for, three things to do, the words to know). Gate and level codes become plain words (“Try it out”,
+  “Ask the manager”), a request shows five milestones instead of fifteen steps, and extra detail (the live floor,
+  the full message record, documents, leaderboards, rule lists) is folded behind one “Show” line. Tech is one click
+  away (“Show the tech”). The guides can be hidden and brought back.
+- **Expert** is everything at once: an **Under the hood** panel on every screen (runs on, data, messages, rules
+  enforced in the real build), all codes and IDs, every panel open, message fields, readbacks, the gateway's SQL,
+  agent cards, graph IDs and each automation's rule as YAML.
 
 ## How it works
 
@@ -139,6 +150,10 @@ src/
   or hidden by role, and the project graph applies the same walls.
 - **Budgets**: requests are charged to the department that raised them; ceilings per agent per day.
 - **Memory**: working memory, the case file and the long-term project graph + approved lessons.
+- **Automations**: Flight Control watches the trigger (no AI), the agent that owns the catalogue command acts after
+  its readback, Messenger tells people on Google Chat, the black box keeps every run. The level comes from the
+  catalogue; L4 is never automated; “do it, then tell” needs the environment's switch permission (production: manager
+  or Head of Technology); every new automation starts as a dry run; each has a daily cap.
 
 ## Gaps this version fills
 
@@ -156,17 +171,19 @@ src/
    with exit criteria; old keys keep opening the right case file.
 9. **UAT lane in Phase 1**: a UAT guide writer passes plain "how to check it" guides across the wall.
 10. **Training every role**: missions and a Simple/Expert switch.
+11. **People can add automations**: the Blueprint had five fixed self-heal switches. Automations let a named person
+    add a rule, with the same levels, walls and budgets, a dry run first and a daily cap (`src/domain/automations.ts`).
 
 From the developers' own agent pages (see `/team` for the full list with quotes):
 
-11. **One hub**: POA has its own orchestrator; it runs inside Flight Control as the plan-and-verify engine.
-12. **Data residency**: POA runs on Vercel with OpenAI and the Architecture Agent on a personal Claude Code login; in the pipeline both go through `ask_ai()` to Claude on Bedrock India.
-13. **Provider outages**: POA stopped on `429 insufficient_quota`; FlightDeck budgets each provider and fails over.
-14. **Names**: POA's verification levels L1–L4 become V1–V4, so L0–L4 always means who says yes.
-15. **One standards registry** for the Architecture Agent's 62 mandatory standards and the DevOps 18-item checklist.
-16. **Branch names and hand-offs**: the Build Agent uses `feature/<jira-key>-…` and starts on `/agent build` + `/confirm`, never on a direct hand-off.
-17. **One memory gateway**: the PostgreSQL graph is the source of truth; the Context Agent's `repo-context.md` is a proposed summary.
-18. **POA manifests import directly** in the Hangar (pasted secrets are refused).
+12. **One hub**: POA has its own orchestrator; it runs inside Flight Control as the plan-and-verify engine.
+13. **Data residency**: POA runs on Vercel with OpenAI and the Architecture Agent on a personal Claude Code login; in the pipeline both go through `ask_ai()` to Claude on Bedrock India.
+14. **Provider outages**: POA stopped on `429 insufficient_quota`; FlightDeck budgets each provider and fails over.
+15. **Names**: POA's verification levels L1–L4 become V1–V4, so L0–L4 always means who says yes.
+16. **One standards registry** for the Architecture Agent's 62 mandatory standards and the DevOps 18-item checklist.
+17. **Branch names and hand-offs**: the Build Agent uses `feature/<jira-key>-…` and starts on `/agent build` + `/confirm`, never on a direct hand-off.
+18. **One memory gateway**: the PostgreSQL graph is the source of truth; the Context Agent's `repo-context.md` is a proposed summary.
+19. **POA manifests import directly** in the Hangar (pasted secrets are refused).
 
 ## Agent cards from the team
 

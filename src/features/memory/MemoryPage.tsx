@@ -51,10 +51,10 @@ export function MemoryPage() {
       {tab === 'atlas' && <AtlasSection />}
       {tab === 'fresh' && (
         <>
-          <Section title="Freshness, repo by repo" subtitle="Every answer an agent gets carries the commit the graph was at. If the graph is behind, it says so.">
+          <Section detail title="Freshness, repo by repo" subtitle="Every answer an agent gets carries the commit the graph was at. If the graph is behind, it says so.">
             <RepoSyncTable />
           </Section>
-          <Section title="Watch the graph update" subtitle="Four things that change the graph, step by step: a merge, the nightly schema scan, a spec update, and a failed run.">
+          <Section detail title="Watch the graph update" subtitle="Four things that change the graph, step by step: a merge, the nightly schema scan, a spec update, and a failed run.">
             <UpdateSimulator />
           </Section>
         </>

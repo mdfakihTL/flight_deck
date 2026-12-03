@@ -90,7 +90,7 @@ export function TeamPage() {
       <Section title="At a glance" subtitle="Real status today, separate from how the demo shows them running.">
         <Overview />
       </Section>
-      <Section title="Which roles have a real build behind them" subtitle="The Blueprint’s roles down the side, the team’s builds across the top.">
+      <Section detail title="Which roles have a real build behind them" subtitle="The Blueprint’s roles down the side, the team’s builds across the top.">
         <CoverageMatrix />
       </Section>
       <Section title="The builds" subtitle="From each agent’s own page. Open “Runs on, limits and owner decisions” for the technical detail.">
@@ -107,7 +107,7 @@ export function TeamPage() {
       >
         <ConflictList />
       </Section>
-      <Section title="Patterns worth copying everywhere" subtitle="Good ideas from the team’s builds that FlightDeck applies to every agent.">
+      <Section detail title="Patterns worth copying everywhere" subtitle="Good ideas from the team’s builds that FlightDeck applies to every agent.">
         <Patterns />
       </Section>
       <Section title="Decisions for the team" subtitle="With the default FlightDeck uses until someone decides.">

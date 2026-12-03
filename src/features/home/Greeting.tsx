@@ -1,7 +1,7 @@
 import { Bot, Inbox, Moon, PenLine, Sun, UserRound } from 'lucide-react';
 import { ROLES } from '../../domain/roles';
 import { isOfficeHours, istParts } from '../../domain/time';
-import { useCan, useNow, usePersona } from '../../store/hooks';
+import { useCan, useNow, usePersona, usePlain } from '../../store/hooks';
 import { LinkButton } from '../../ui/Button';
 import { PersonAvatar } from '../../ui/Avatar';
 import { greetingFor, useInbox, useKpis } from './homeHooks';
@@ -12,6 +12,7 @@ export function Greeting() {
   const inbox = useInbox();
   const k = useKpis();
   const canRaise = useCan('request.create');
+  const plain = usePlain();
   const actionable = inbox.filter((i) => i.canAct).length;
   const office = isOfficeHours(now);
   const first = persona.name.split(' ')[0];
@@ -42,7 +43,7 @@ export function Greeting() {
           </p>
           <p className="mt-1 max-w-[80ch] text-[13px] text-muted">
             <UserRound size={13} className="mr-1 inline align-[-2px]" aria-hidden="true" />
-            {ROLES[persona.role].does}
+            {plain(ROLES[persona.role].does)}
           </p>
         </div>
       </div>

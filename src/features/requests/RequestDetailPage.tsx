@@ -1,6 +1,7 @@
 import { ArrowLeft, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { SimpleFold } from '../../components/SimpleFold';
 import { useRequest } from '../../store/hooks';
 import { LinkButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/Layout';
@@ -40,11 +41,15 @@ export function RequestDetailPage() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
         <div className="min-w-0">
           <RightNowPanel request={request} onOpenArtifact={setOpenId} />
-          <CaseFile request={request} />
+          <SimpleFold title="The full record" summary={`${request.messages.length} messages between people, agents and Flight Control, in order.`}>
+            <CaseFile request={request} />
+          </SimpleFold>
         </div>
         <div className="min-w-0">
-          <Traceability request={request} onOpen={setOpenId} />
-          <ArtifactsPanel request={request} onOpen={setOpenId} />
+          <SimpleFold className="mb-4" title="Documents and proof" summary={`${request.artifacts.length} documents: the write-up, the plan, tests and evidence.`}>
+            <Traceability request={request} onOpen={setOpenId} />
+            <ArtifactsPanel request={request} onOpen={setOpenId} />
+          </SimpleFold>
           <CostPanel request={request} />
           <TouchedBy request={request} />
         </div>

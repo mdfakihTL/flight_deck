@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { PLAYABLE, personaById } from '../data/people';
 import { missionsFor } from '../domain/missions';
 import { can } from '../domain/roles';
+import { plainText } from '../domain/plain';
 import { canOpenPath } from '../domain/screens';
 import type { Agent, Mission, Permission, Persona, RequestItem } from '../domain/types';
 import { namesOf } from './selectors';
@@ -46,6 +47,12 @@ export function useEra() {
 
 export function useExpert(): boolean {
   return useStore((s) => s.prefs.depth === 'expert');
+}
+
+/** Simple view: text without gate and level codes. Expert view: the text as it is. */
+export function usePlain(): (text: string) => string {
+  const expert = useExpert();
+  return useCallback((text: string) => (expert ? text : plainText(text)), [expert]);
 }
 
 /** id → display name (people, agents, subagents, Flight Control). Recomputed only when agents change. */

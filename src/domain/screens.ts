@@ -9,7 +9,7 @@ import type { Permission, Role } from './types';
 
 export type ScreenId =
   | 'home' | 'requests' | 'approvals' | 'crew' | 'team' | 'hangar' | 'memory'
-  | 'budgets' | 'rules' | 'controls' | 'audit' | 'scoreboard' | 'roadmap';
+  | 'budgets' | 'rules' | 'controls' | 'automations' | 'audit' | 'scoreboard' | 'roadmap';
 
 export interface ScreenAccess {
   id: ScreenId;
@@ -40,6 +40,7 @@ export const SCREENS: readonly ScreenAccess[] = [
   { id: 'budgets', path: '/budgets', label: 'Budgets', anyOf: ['budget.view'], why: 'It is for the people who watch or set AI spend.' },
   { id: 'rules', path: '/rules', label: 'Rules', anyOf: APPROVERS, roles: ['admin'], why: 'It is for people who approve work beyond their own requests, or manage roles.' },
   { id: 'controls', path: '/controls', label: 'Controls', anyOf: ['switches.nonProd', 'switches.prod', 'agents.pause'], why: 'It is for the people allowed to flip switches or pause agents.' },
+  { id: 'automations', path: '/automations', label: 'Automations', anyOf: ['automations.manage'], why: 'It is for the people who run the pipeline: they decide what agents may do on their own.' },
   { id: 'audit', path: '/audit', label: 'Black box', anyOf: ['audit.view'], why: 'It is for leads, finance and the platform team who check what happened.' },
   { id: 'scoreboard', path: '/scoreboard', label: 'Scoreboard', roles: ['product_owner', 'tech_lead', 'manager', 'head_of_tech', 'finance', 'admin'], why: 'It is for the people who answer for value, speed and quality.' },
   { id: 'roadmap', path: '/roadmap', label: 'Roadmap', roles: ['product_owner', 'tech_lead', 'manager', 'head_of_tech', 'admin'], why: 'It is for the people who plan how the pipeline grows.' },

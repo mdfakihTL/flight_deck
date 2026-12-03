@@ -29,6 +29,7 @@ const ROUTES: [string, string][] = [
   ['/memory', 'farah'],
   ['/budgets', 'neha'],
   ['/controls', 'vikram'],
+  ['/automations', 'farah'],
   ['/audit', 'imran'],
   ['/scoreboard', 'rajiv'],
   ['/roadmap', 'rajiv'],
@@ -75,7 +76,7 @@ test('a requester only sees the screens for their seat', async ({ page }) => {
   await expect(nav.getByRole('link', { name: /^Requests/ })).toBeVisible();
   await expect(nav.getByRole('link', { name: /^Budgets/ })).toHaveCount(0);
   await expect(nav.getByRole('link', { name: /^Hangar/ })).toHaveCount(0);
-  await expect(nav.getByTestId('seat-screens')).toContainText('4 of 13 screens');
+  await expect(nav.getByTestId('seat-screens')).toContainText('4 of 14 screens');
 });
 
 test('opening another seat’s screen offers a one-click seat switch', async ({ page }) => {
@@ -161,4 +162,47 @@ test('skipping the night shows the morning report', async ({ page }) => {
   await open(page, '/', 'rohan');
   await page.getByRole('button', { name: /Skip the night/ }).first().click();
   await expect(page.getByText('Good morning. The work didn’t sleep.')).toBeVisible({ timeout: 30_000 });
+});
+
+test('a tech lead writes an automation, dry-runs it, then switches it on', async ({ page }) => {
+  await open(page, '/automations', 'farah');
+  await page.getByRole('button', { name: 'New automation' }).click();
+  const builder = page.getByTestId('automation-builder');
+  await expect(builder.getByText('You can save this')).toBeVisible();
+  await builder.getByRole('button', { name: 'Save as a dry run' }).click();
+  const row = page.locator('[data-testid^="automation-auto-"]').filter({ hasText: 'Draft a fix branch when a scan finds a HIGH' }).first();
+  await expect(row.getByText('Dry run', { exact: true }).first()).toBeVisible();
+  await expect(row.getByRole('button', { name: 'Switch on' })).toBeDisabled();
+  await row.getByRole('button', { name: 'Dry run' }).click();
+  await row.getByRole('button', { name: 'Switch on' }).click();
+  await expect(row.getByText('On', { exact: true })).toBeVisible();
+});
+
+test('a tech lead cannot say yes in advance to a production rollback', async ({ page }) => {
+  await open(page, '/automations', 'farah');
+  await page.getByRole('button', { name: 'New automation' }).click();
+  const builder = page.getByTestId('automation-builder');
+  await builder.getByRole('button', { name: /Roll back to the last good release/ }).click();
+  await builder.getByRole('radiogroup', { name: 'Environment' }).getByRole('radio', { name: 'Production' }).click();
+  await builder.getByRole('button', { name: /Do it, then tell/ }).click();
+  await expect(builder.getByText(/manager or the Head of Technology/).first()).toBeVisible();
+  await expect(builder.getByRole('button', { name: 'Save as a dry run' })).toBeDisabled();
+});
+
+test('automations are not on a requester’s seat', async ({ page }) => {
+  await open(page, '/', 'asha');
+  await expect(page.locator('nav[aria-label="Main"]').getByRole('link', { name: /^Automations/ })).toHaveCount(0);
+});
+
+test('Simple view folds the detail away; Expert view opens it all', async ({ page }) => {
+  await open(page, '/requests/r-1042', 'asha');
+  await expect(page.getByRole('region', { name: 'How to use this page' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show all 15 steps' })).toBeVisible();
+  await expect(page.getByText('Everything said and done, on the record')).toHaveCount(0);
+  await page.getByRole('button', { name: /The full record/ }).click();
+  await expect(page.getByText('Everything said and done, on the record')).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'How much detail' }).first().getByRole('radio', { name: 'Expert' }).click();
+  await expect(page.getByRole('region', { name: 'How to use this page' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Under the hood' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show all 15 steps' })).toHaveCount(0);
 });

@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, Bot, Puzzle, Repeat2, Warehouse } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { rupees } from '../../domain/format';
@@ -73,13 +72,14 @@ export function CrewPage() {
         }
       />
       <CrewStats />
-      <div className="mb-10 grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <HarmonyMap mode="full" height={640} selectedId={selected} onSelectAgent={(id) => setSelected((cur) => (cur === id ? null : id))} />
-        <AnimatePresence mode="wait">
-          <motion.div key={agent?.id ?? 'guide'} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.18 }} className="xl:sticky xl:top-20 xl:self-start">
-            {agent ? <AgentPanel agent={agent} onClose={() => setSelected(null)} /> : <MapGuide />}
-          </motion.div>
-        </AnimatePresence>
+      <div className="mb-10 space-y-4">
+        <HarmonyMap
+          mode="full"
+          selectedId={selected}
+          onSelectAgent={(id) => setSelected((cur) => (cur === id ? null : id))}
+          aside={agent ? <AgentPanel key={agent.id} agent={agent} onClose={() => setSelected(null)} /> : undefined}
+        />
+        <MapGuide />
       </div>
       <Section title="Main agents" subtitle="Character cards: what each agent is for, how far it is trusted, how busy it is and what it spends.">
         <AgentGrid />

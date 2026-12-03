@@ -49,13 +49,13 @@ function CurrentJobs({ agentId }: { agentId: string }) {
   );
 }
 
-/** The selected agent, next to the map. */
+/** The selected agent, shown on top of the map at the right. */
 export function AgentPanel({ agent, onClose }: { agent: Agent; onClose: () => void }) {
   const subagents = useStore((s) => s.sim.subagents);
   const mine = subagents.filter((s) => agent.subagentIds.includes(s.id));
   const planned = agent.status === 'planned';
   return (
-    <Card className="flex h-full flex-col gap-4">
+    <Card className="flex min-h-full flex-col gap-4">
       <div className="flex items-start gap-3">
         <AgentAvatar agent={agent} size="lg" status={planned ? undefined : agent.status} />
         <div className="min-w-0 flex-1">
@@ -111,9 +111,9 @@ export function MapGuide() {
     { icon: BrickWall, text: 'Red dashed lines are walls. Builders never see the hidden tests; testers never see the builders’ prompts.' },
   ];
   return (
-    <Card className="h-full">
+    <Card>
       <div className="mb-3 font-display text-lg font-bold text-ink">How to read the map</div>
-      <ul className="space-y-3">
+      <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
         {rows.map((r) => (
           <li key={r.text} className="flex gap-3 text-[13.5px] text-ink-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">

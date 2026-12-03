@@ -206,3 +206,21 @@ test('Simple view folds the detail away; Expert view opens it all', async ({ pag
   await expect(page.getByRole('region', { name: 'Under the hood' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show all 15 steps' })).toHaveCount(0);
 });
+
+test('the crew map opens full screen, zooms, and closes with Esc', async ({ page }) => {
+  await open(page, '/crew', 'sam');
+  await page.getByRole('button', { name: 'Pause the demo clock' }).click();
+  const map = page.getByTestId('crew-map');
+  await expect(map).toHaveAttribute('data-zoom', '1.00');
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => Number(await map.getAttribute('data-zoom'))).toBeGreaterThan(1.3);
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Crew map, full screen' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId('crew-map')).toBeVisible();
+  const box = (await dialog.getByTestId('crew-map').boundingBox())!;
+  expect(box.height).toBeGreaterThan(600);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('crew-map')).toBeVisible();
+});

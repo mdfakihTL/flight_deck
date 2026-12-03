@@ -7,6 +7,7 @@ import type { PlayFrame } from './playScript';
 import { PulseLayer, type PulseTarget } from './Pulses';
 import type { MapFilters } from './chrome';
 import type { HAgent, HSub } from './useHarmonyData';
+import type { MapView } from './useMapZoom';
 
 export interface MapCanvasProps {
   uid: string;
@@ -24,6 +25,8 @@ export interface MapCanvasProps {
   interactive: boolean;
   onHover: (t: HoverTarget | null) => void;
   onSelect: (id: string) => void;
+  /** The part of the viewBox to show (zoom and pan). Omit for the whole map. */
+  view?: MapView;
 }
 
 /** The SVG itself. Everything is in viewBox units (1000 × 800), scaled to fit its box. */
@@ -73,7 +76,7 @@ export function MapCanvas(p: MapCanvasProps) {
   const gateAt = frame?.kind === 'gate' ? polar(R.laneOut - 6, layout.sectors.find((s) => s.lane === frame.lane)?.mid ?? -90) : null;
 
   return (
-    <svg viewBox={`0 0 ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full" role="img" aria-label="Crew map: Flight Control at the centre, shared memory around it, agents in walled lanes, subagents orbiting their agents and a ring of shared helpers." style={{ fontFamily: 'inherit' }}>
+    <svg viewBox={p.view ? `${p.view.x} ${p.view.y} ${p.view.w} ${p.view.h}` : `0 0 ${VB.w} ${VB.h}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full" role="img" aria-label="Crew map: Flight Control at the centre, shared memory around it, agents in walled lanes, subagents orbiting their agents and a ring of shared helpers." style={{ fontFamily: 'inherit' }}>
       <MapDefs uid={uid} />
       <Field uid={uid} sweep={motionOn} />
       <Sectors uid={uid} sectors={layout.sectors} labels emptyHints={emptyHints} />

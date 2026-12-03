@@ -15,7 +15,7 @@ import { FlipBox } from '../shared/FlipBox';
 import { KeyChips } from '../shared/KeyChips';
 import { CHANNEL_WORDS, deptName, dueText, isClosed, personName, stepIndex } from '../shared/requestHelpers';
 
-export const BOARD_GRID = 'lg:grid-cols-[150px_minmax(0,1.7fr)_128px_minmax(140px,1fr)_minmax(170px,1.15fr)_100px_76px]';
+export const BOARD_GRID = 'xl:grid-cols-[150px_minmax(0,1.7fr)_128px_minmax(140px,1fr)_minmax(170px,1.15fr)_100px_76px]';
 
 export interface BoardRowProps {
   request: RequestItem;
@@ -53,16 +53,16 @@ function BoardRowInner({ request: r, era, nowHour, names, highlight }: BoardRowP
     <Link
       to={`/requests/${r.id}`}
       className={cn(
-        'group grid grid-cols-1 gap-x-4 gap-y-2 border-b border-line px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-2 lg:items-center',
+        'group grid grid-cols-1 gap-x-4 gap-y-2 border-b border-line px-4 py-3 transition-colors last:border-b-0 hover:bg-surface-2 xl:items-center',
         BOARD_GRID,
         highlight && 'bg-[color-mix(in_srgb,var(--accent)_7%,transparent)]',
         closed && 'opacity-75',
       )}
       aria-label={`${r.key}: ${r.title}`}
     >
-      <div className="flex items-center justify-between gap-2 lg:block">
+      <div className="flex items-center justify-between gap-2 xl:block">
         <KeyChips request={r} era={era} limit={2} />
-        <span className="lg:hidden">
+        <span className="xl:hidden">
           <FlipBox flipKey={r.status}>
             <StatusPill status={r.status} />
           </FlipBox>
@@ -77,7 +77,7 @@ function BoardRowInner({ request: r, era, nowHour, names, highlight }: BoardRowP
           </span>
         </div>
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden xl:block">
         <FlipBox flipKey={r.status}>
           <StatusPill status={r.status} />
         </FlipBox>
@@ -92,11 +92,11 @@ function BoardRowInner({ request: r, era, nowHour, names, highlight }: BoardRowP
       <WaitingOn request={r} names={names} />
       <div className={cn('flex items-center gap-1 text-[12.5px] font-semibold whitespace-nowrap', due.late ? 'text-bad-ink' : 'text-ink-2')}>
         {due.late && <AlertTriangle size={13} aria-hidden="true" />}
-        <span className="text-muted lg:hidden">Due&nbsp;</span>
+        <span className="text-muted xl:hidden">Due&nbsp;</span>
         {due.text}
       </div>
-      <div className="font-mono text-[12.5px] text-ink-2 tabular-nums lg:text-right">
-        <span className="font-sans text-muted lg:hidden">Cost so far&nbsp;</span>
+      <div className="font-mono text-[12.5px] text-ink-2 tabular-nums xl:text-right">
+        <span className="font-sans text-muted xl:hidden">Cost so far&nbsp;</span>
         {rupees(r.cost)}
       </div>
     </Link>

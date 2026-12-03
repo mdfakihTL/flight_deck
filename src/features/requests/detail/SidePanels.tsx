@@ -27,7 +27,7 @@ export function ArtifactsPanel({ request, onOpen }: { request: RequestItem; onOp
     <Card className="mb-4">
       <CardHeader icon={<Package size={17} />} eyebrow={`${list.length} artifacts`} title="What was produced" subtitle="Each one names its author, version and owning lane." />
       {list.length === 0 && <p className="text-sm text-muted">Nothing yet. Intake is the first to write.</p>}
-      <ul className="grid gap-2">
+      <ul className="grid grid-cols-1 gap-2">
         {list.map((a) => {
           const vis = canSeeArtifact(perms, persona.role, a.kind);
           return (
@@ -38,7 +38,7 @@ export function ArtifactsPanel({ request, onOpen }: { request: RequestItem; onOp
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[13.5px] font-semibold text-ink">{a.title}</span>
+                    <span className="min-w-0 text-[13.5px] font-semibold break-words text-ink">{a.title}</span>
                     <span className="font-mono text-[11px] text-muted">{a.version}</span>
                   </span>
                   <span className="mt-0.5 block truncate text-[12px] text-muted">{vis.visible ? a.preview : 'Behind a wall for your role.'}</span>

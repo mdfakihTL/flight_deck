@@ -24,23 +24,19 @@ function Tile({ m, value, progress, i }: { m: Measure; value: string; progress: 
           </Badge>
         )}
       </div>
-      <div className="mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-end gap-1.5">
-        <div>
-          <div className="text-[10.5px] font-bold tracking-[0.08em] text-faint uppercase">Before</div>
-          <div className="text-[14px] font-semibold text-muted line-through decoration-1">{m.before}</div>
+      {/* The big "now" gets its own line; before → target wraps below it, so long words never break or spill. */}
+      <div className="mt-3">
+        <div className="text-[10.5px] font-bold tracking-[0.08em] text-faint uppercase">Now</div>
+        <div className="font-display text-[24px] leading-tight font-extrabold text-ink">
+          {value}
+          {m.estimate && <span className="text-[13px] text-muted">*</span>}
         </div>
-        <MoveRight size={14} className="mb-1 text-faint" aria-hidden="true" />
-        <div>
-          <div className="text-[10.5px] font-bold tracking-[0.08em] text-faint uppercase">Now</div>
-          <div className="font-display text-[22px] leading-none font-extrabold text-ink">
-            {value}
-            {m.estimate && <span className="text-[13px] text-muted">*</span>}
-          </div>
-        </div>
-        <MoveRight size={14} className="mb-1 text-faint" aria-hidden="true" />
-        <div>
-          <div className="text-[10.5px] font-bold tracking-[0.08em] text-faint uppercase">Target</div>
-          <div className="text-[14px] font-bold text-good-ink">{m.target}</div>
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[13px]">
+          <span className="text-[10.5px] font-bold tracking-[0.08em] text-faint uppercase">Before</span>
+          <span className="font-semibold text-muted line-through decoration-1">{m.before}</span>
+          <MoveRight size={13} className="self-center text-faint" aria-hidden="true" />
+          <span className="text-[10.5px] font-bold tracking-[0.08em] text-faint uppercase">Target</span>
+          <span className="font-bold text-good-ink">{m.target}</span>
         </div>
       </div>
       <ProgressBar className="mt-3" value={progress} height={6} color={progress >= 1 ? 'var(--good)' : 'var(--accent)'} label={`${m.label}: progress to target`} />
@@ -56,7 +52,7 @@ export function BeforeAfter() {
   const sim = useStore((s) => s.sim);
   const k = useMemo(() => kpis(sim), [sim]);
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15.5rem),1fr))] gap-3">
       {MEASURES.map((m, i) => (
         <Tile key={m.id} m={m} value={m.now(k)} progress={m.progress(k)} i={i} />
       ))}

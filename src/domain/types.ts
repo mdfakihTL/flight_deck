@@ -712,4 +712,6 @@ export interface Prefs {
   soundOn: boolean;
   /** Simple view: show the "How to use this page" guide at the top of each screen. */
   guides: boolean;
+  /** Wide screens: the left menu is docked open (true) or hidden (false). */
+  sidebar: boolean;
 }

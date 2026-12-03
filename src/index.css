@@ -326,3 +326,14 @@ input[type='range'] {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }
+
+@layer base {
+  /*
+   * A grid with no column template sizes its single column to its widest content, so one long
+   * word or nowrap label pushes the page sideways on a phone. Default to a column that can shrink;
+   * any grid-cols-* utility still wins (utilities come after base).
+   */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

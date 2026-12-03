@@ -224,3 +224,29 @@ test('the crew map opens full screen, zooms, and closes with Esc', async ({ page
   await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId('crew-map')).toBeVisible();
 });
+
+test('no screen scrolls sideways on a phone or a laptop', async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [route, persona] of ROUTES) {
+      await open(page, route, persona);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(extra, `${route} as ${persona} at ${width}px`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('the menu can be hidden and brought back', async ({ page }) => {
+  await open(page, '/scoreboard', 'rajiv');
+  const nav = page.locator('aside nav[aria-label="Main"]');
+  await expect(nav).toBeVisible();
+  await page.getByRole('button', { name: 'Hide the menu' }).click();
+  await expect(nav).toBeHidden();
+  const main = page.locator('main');
+  await expect.poll(async () => (await main.boundingBox())!.x).toBeLessThan(120);
+  await page.reload();
+  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(nav).toBeHidden();
+  await page.getByRole('button', { name: 'Show the menu' }).click();
+  await expect(nav).toBeVisible();
+});

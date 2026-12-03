@@ -39,7 +39,9 @@ export function ConflictList() {
             { value: 'low', label: 'Low' },
           ]}
         />
-        <Segmented<AreaFilter> size="sm" label="Area" value={area} onChange={setArea} options={[{ value: 'all', label: 'All areas' }, ...AREAS.map((a) => ({ value: a as AreaFilter, label: a }))]} />
+        <div className="max-w-full overflow-x-auto">
+          <Segmented<AreaFilter> size="sm" label="Area" value={area} onChange={setArea} options={[{ value: 'all', label: 'All areas' }, ...AREAS.map((a) => ({ value: a as AreaFilter, label: a }))]} />
+        </div>
       </div>
       <ul className="grid gap-3 xl:grid-cols-2">
         {list.map((c) => (

@@ -36,7 +36,7 @@ export function QuestionAnswerForm({ request }: { request: RequestItem }) {
           {q.options && (
             <div className="flex flex-wrap gap-2">
               {q.options.map((o, i) => (
-                <Button key={o} variant={i === 0 ? 'primary' : 'secondary'} onClick={() => answerQuestion(request.id, o)}>
+                <Button key={o} variant={i === 0 ? 'primary' : 'secondary'} className="h-auto! min-h-9 py-1.5 text-left whitespace-normal!" onClick={() => answerQuestion(request.id, o)}>
                   {o}
                 </Button>
               ))}

@@ -170,7 +170,8 @@ export function Tip({ text, children, side = 'top' }: { text: ReactNode; childre
       <span
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute left-1/2 z-50 w-max max-w-65 -translate-x-1/2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 opacity-0 shadow-pop transition-opacity duration-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100',
+          // Out of the layout until shown, so a tooltip near the edge never widens the page.
+          'pointer-events-none absolute left-1/2 z-50 hidden w-max max-w-[min(16.25rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12px] font-medium text-ink-2 shadow-pop group-hover/tip:block group-focus-within/tip:block',
           side === 'top' ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]',
         )}
       >

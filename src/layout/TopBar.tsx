@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, FastForward, Menu, Moon, Pause, Play, RotateCcw, Sun, SunMoon, Trophy } from 'lucide-react';
+import { Check, ChevronDown, FastForward, Menu, Moon, PanelLeftOpen, Pause, Play, RotateCcw, Sun, SunMoon, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLAYABLE } from '../data/people';
 import { ERAS, MODES, eraInfo } from '../domain/era';
@@ -15,6 +15,7 @@ import { laneVar } from '../ui/colors';
 import { Segmented } from '../ui/Controls';
 import { PersonAvatar } from '../ui/Avatar';
 import { ProgressRing } from '../ui/Meters';
+import { Brand } from './Sidebar';
 
 function useClickAway(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -227,7 +228,7 @@ export function ClockControls() {
         title="Fast-forward through tonight to 9 AM and see what the agents did"
       >
         <FastForward size={14} />
-        <span className="hidden md:inline">{ff ? 'Night passing…' : 'Skip the night'}</span>
+        <span className="hidden xl:inline">{ff ? 'Night passing…' : 'Skip the night'}</span>
       </button>
     </div>
   );
@@ -307,20 +308,39 @@ export function ResetButton() {
   );
 }
 
+/** Wide screens: bring the hidden menu back (the menu has its own Hide button). */
+function DockedMenuButton() {
+  const open = useStore((s) => s.prefs.sidebar);
+  const { setSidebar } = useActions();
+  if (open) return null;
+  return (
+    <div className="hidden items-center gap-1 lg:flex">
+      <IconButton label="Show the menu" title="Show the menu" onClick={() => setSidebar(true)}>
+        <PanelLeftOpen size={18} />
+      </IconButton>
+      <Brand compact />
+    </div>
+  );
+}
+
 export function TopBar({ onMenu, onMissions }: { onMenu: () => void; onMissions: () => void }) {
   return (
     <div className="fd-glass sticky top-0 z-40 border-b border-line">
-      <div className="flex h-16 items-center gap-2 px-3 sm:px-5">
+      {/* Phones: two rows (seat and phase with missions on top, the demo clock below). md and up: one row. */}
+      <div className="flex flex-wrap items-center gap-2 px-3 py-2 sm:px-5 md:h-16 md:flex-nowrap md:py-0">
         <IconButton label="Open menu" className="lg:hidden" onClick={onMenu}>
           <Menu size={18} />
         </IconButton>
+        <DockedMenuButton />
         <PersonaSwitcher />
         <EraSwitcher />
-        <div className="ml-auto flex items-center gap-2">
+        <div className="order-last flex w-full items-center justify-end gap-2 md:order-none md:ml-auto md:w-auto">
           <ClockControls />
-          <div className="hidden xl:block">
+          <div className="hidden 2xl:block">
             <ViewToggles />
           </div>
+        </div>
+        <div className="ml-auto flex items-center gap-2 md:ml-0">
           <MissionsButton onOpen={onMissions} />
           <ResetButton />
         </div>

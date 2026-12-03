@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
-import { Lock, Plane, Sparkles } from 'lucide-react';
+import { Lock, PanelLeftClose, Plane, Sparkles } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { actionableCount } from '../store/selectors';
 import { ROLES } from '../domain/roles';
-import { useCanOpen, usePersona } from '../store/hooks';
+import { useActions, useCanOpen, usePersona } from '../store/hooks';
+import { IconButton } from '../ui/Button';
 import { useStore } from '../store/useStore';
 import { cn } from '../ui/cn';
 import { ALL_NAV, NAV, type NavGroup } from './nav';
@@ -43,13 +44,24 @@ function useMyNav(): { groups: NavGroup[]; shown: number } {
   return { groups, shown: groups.reduce((n, g) => n + g.items.length, 0) };
 }
 
-export function Sidebar() {
+/** docked: the wide-screen menu, which can be hidden. Without it: the phone drawer. */
+export function Sidebar({ docked }: { docked?: boolean }) {
   const persona = usePersona();
   const { groups, shown } = useMyNav();
+  const { setSidebar } = useActions();
   const hidden = ALL_NAV.length - shown;
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
-      <Brand />
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">
+          <Brand />
+        </div>
+        {docked && (
+          <IconButton size="sm" label="Hide the menu" title="Hide the menu" onClick={() => setSidebar(false)}>
+            <PanelLeftClose size={16} />
+          </IconButton>
+        )}
+      </div>
       {groups.map((g) => (
         <div key={g.label}>
           <div className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-faint">{g.label}</div>

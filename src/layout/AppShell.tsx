@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useStore } from '../store/useStore';
+import { cn } from '../ui/cn';
 import { Toaster } from '../ui/Toaster';
 import { SimClockDriver, ThemeEffect } from './Effects';
 import { MissionCelebration, MissionsDrawer } from './Missions';
@@ -15,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [missions, setMissions] = useState(false);
   const location = useLocation();
+  const sidebarOpen = useStore((s) => s.prefs.sidebar);
   return (
     <div className="min-h-screen">
       <div className="fd-backdrop" aria-hidden="true" />
@@ -29,8 +32,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-62 border-r border-line bg-bg-2/60 backdrop-blur lg:block">
-        <Sidebar />
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-30 hidden w-62 border-r border-line bg-bg-2/60 backdrop-blur transition-[transform,visibility] duration-200 lg:block',
+          !sidebarOpen && 'lg:invisible lg:-translate-x-full',
+        )}
+        aria-label="Menu"
+      >
+        <Sidebar docked />
       </aside>
       <AnimatePresence>
         {menu && (
@@ -42,9 +51,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="lg:pl-62">
+      <div className={cn('transition-[padding] duration-200', sidebarOpen ? 'lg:pl-62' : 'lg:pl-0')}>
         <TopBar onMenu={() => setMenu(true)} onMissions={() => setMissions(true)} />
-        <div className="flex justify-end px-3 pt-3 sm:px-5 xl:hidden">
+        <div className="flex justify-end px-3 pt-3 sm:px-5 2xl:hidden">
           <ViewToggles />
         </div>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-375 px-3 pt-6 pb-16 outline-none sm:px-6">

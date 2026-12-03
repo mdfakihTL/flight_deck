@@ -67,6 +67,7 @@ export interface StoreActions {
   setDepth: (d: Depth) => void;
   setReduceMotion: (on: boolean) => void;
   setGuides: (on: boolean) => void;
+  setSidebar: (open: boolean) => void;
   // clock
   play: () => void;
   pause: () => void;
@@ -133,7 +134,7 @@ export interface AppState {
   actions: StoreActions;
 }
 
-const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false, guides: true };
+const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false, guides: true, sidebar: true };
 
 function loadSession(): SessionSave | null {
   const s = readJson<SessionSave>(KEYS.session);
@@ -248,6 +249,11 @@ export const useStore = create<AppState>()((set, get) => {
             ? { tone: 'info', title: 'Expert view', body: 'Everything is open: “Under the hood” on every screen, gate and level codes, IDs, readbacks, SQL, models and the live floor.' }
             : { tone: 'info', title: 'Simple view', body: 'Plain words and only what you need: a short guide on each page, extra detail folded away, tech one click away.' },
         );
+      },
+      setSidebar: (sidebar) => {
+        const prefs = { ...get().prefs, sidebar };
+        set({ prefs });
+        writeJson(KEYS.prefs, prefs);
       },
       setGuides: (guides) => {
         const prefs = { ...get().prefs, guides };

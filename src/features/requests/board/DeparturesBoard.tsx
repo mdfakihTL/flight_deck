@@ -52,7 +52,7 @@ export function DeparturesBoard({ requests, era, highlightIds }: { requests: Req
           <BoardClock />
         </div>
       </div>
-      <div className={cn('hidden gap-x-4 border-b border-line bg-surface-2 px-4 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-faint uppercase lg:grid', BOARD_GRID)} aria-hidden="true">
+      <div className={cn('hidden gap-x-4 border-b border-line bg-surface-2 px-4 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-faint uppercase xl:grid', BOARD_GRID)} aria-hidden="true">
         {HEADERS.map((h, i) => (
           <span key={h} className={cn(i === HEADERS.length - 1 && 'text-right')}>
             {h}

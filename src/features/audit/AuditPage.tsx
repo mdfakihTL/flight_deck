@@ -2,13 +2,13 @@ import { Lock, ScrollText } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { EV } from '../../domain/missions';
 import { NeedRole, WallNotice } from '../../components/RoleHints';
-import { useActions, useCan, useNames } from '../../store/hooks';
+import { useActions, useCan, useExpert, useNames, usePlain } from '../../store/hooks';
 import { useStore } from '../../store/useStore';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { EmptyState, PageHeader } from '../../ui/Layout';
 import { AuditFilters } from './AuditFilters';
-import { AuditRow, GRID } from './AuditRow';
+import { AuditRow, auditGrid } from './AuditRow';
 import { AuditStats } from './AuditStats';
 import { auditCounts, auditToCsv, EMPTY_FILTER, filterAudit, requestKeyIndex, type AuditFilter } from './auditUtils';
 
@@ -32,8 +32,9 @@ function downloadCsv(csv: string, filename: string): boolean {
 }
 
 function Header() {
+  const expert = useExpert();
   return (
-    <div className={`hidden border-b border-line bg-surface-2/70 px-4 py-2 text-[12px] font-semibold text-muted md:grid ${GRID}`}>
+    <div className={`hidden border-b border-line bg-surface-2/70 px-4 py-2 text-[12px] font-semibold text-muted md:grid ${auditGrid(expert)}`}>
       <span>When</span>
       <span>Who</span>
       <span>What happened</span>
@@ -58,6 +59,8 @@ export function AuditPage() {
   const audit = useStore((s) => s.sim.audit);
   const requests = useStore((s) => s.sim.requests);
   const names = useNames();
+  const expert = useExpert();
+  const plain = usePlain();
   const canView = useCan('audit.view');
   const { emit, toast } = useActions();
   const [filter, setFilter] = useState<AuditFilter>(EMPTY_FILTER);
@@ -97,7 +100,7 @@ export function AuditPage() {
           ) : (
             <ol className="divide-y divide-line" aria-label="Black box entries, newest first">
               {rows.slice(0, limit).map((e) => (
-                <AuditRow key={e.id} entry={e} name={names[e.actor] ?? e.actor} requestId={e.target ? keyIndex.get(e.target) : undefined} />
+                <AuditRow key={e.id} entry={e} name={names[e.actor] ?? e.actor} requestId={e.target ? keyIndex.get(e.target) : undefined} expert={expert} plain={plain} />
               ))}
             </ol>
           )}

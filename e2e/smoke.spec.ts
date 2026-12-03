@@ -250,3 +250,16 @@ test('the menu can be hidden and brought back', async ({ page }) => {
   await page.getByRole('button', { name: 'Show the menu' }).click();
   await expect(nav).toBeVisible();
 });
+
+test('Simple view gives a calm Home and a short menu; Expert shows everything', async ({ page }) => {
+  await open(page, '/', 'rohan');
+  await expect(page.getByRole('heading', { name: /Welcome back, Rohan/ })).toBeVisible();
+  await expect(page.getByText(/Everything else is moving on its own/)).toBeVisible();
+  const nav = page.locator('aside nav[aria-label="Main"]');
+  await expect(nav.getByRole('link', { name: /^Crew/ })).toHaveCount(0);
+  await nav.getByRole('button', { name: /More screens/ }).click();
+  await expect(nav.getByRole('link', { name: /^Crew/ })).toBeVisible();
+  await page.getByRole('radiogroup', { name: 'How much detail' }).first().getByRole('radio', { name: 'Expert' }).click();
+  await expect(page.getByText('Morning list').first()).toBeVisible();
+  await expect(nav.getByText('Agents', { exact: true })).toBeVisible();
+});

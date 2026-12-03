@@ -103,11 +103,14 @@ screens a seat can't open.
 
 **Simple / Expert** (top bar). The two views are for different people:
 
-- **Simple** is for people who are not technical. Every screen opens with a short **How to use this page** guide
-  (what it is for, three things to do, the words to know). Gate and level codes become plain words (“Try it out”,
-  “Ask the manager”), a request shows five milestones instead of fifteen steps, and extra detail (the live floor,
-  the full message record, documents, leaderboards, rule lists) is folded behind one “Show” line. Tech is one click
-  away (“Show the tech”). The guides can be hidden and brought back.
+- **Simple** is for people who are not technical, and should feel calm. Home says in one line what needs you
+  (“2 things need you today. Everything else is moving on its own.”), shows at most two big to-do cards with one
+  button each, the agents at work and your requests as a short list with a status pill. The menu shows the everyday
+  screens plus the one or two your role lives in; the rest sit under **More screens**. The top bar drops the demo
+  speed controls. Each screen's **How to use this page** guide opens on your first visit, then shrinks to a link.
+  Gate and level codes become plain words (“Try it out”, “Ask the manager”), a request shows five milestones instead
+  of fifteen steps, and extra detail (the live floor, the full message record, documents, leaderboards, rule lists)
+  is folded behind one “Show” line. Tech is one click away (“Show the tech”).
 - **Expert** is everything at once: an **Under the hood** panel on every screen (runs on, data, messages, rules
   enforced in the real build), all codes and IDs, every panel open, message fields, readbacks, the gateway's SQL,
   agent cards, graph IDs and each automation's rule as YAML.

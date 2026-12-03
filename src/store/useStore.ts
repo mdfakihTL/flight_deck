@@ -66,7 +66,6 @@ export interface StoreActions {
   setTheme: (t: ThemePref) => void;
   setDepth: (d: Depth) => void;
   setReduceMotion: (on: boolean) => void;
-  setGuides: (on: boolean) => void;
   setSidebar: (open: boolean) => void;
   // clock
   play: () => void;
@@ -134,7 +133,7 @@ export interface AppState {
   actions: StoreActions;
 }
 
-const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false, guides: true, sidebar: true };
+const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false, sidebar: true };
 
 function loadSession(): SessionSave | null {
   const s = readJson<SessionSave>(KEYS.session);
@@ -252,11 +251,6 @@ export const useStore = create<AppState>()((set, get) => {
       },
       setSidebar: (sidebar) => {
         const prefs = { ...get().prefs, sidebar };
-        set({ prefs });
-        writeJson(KEYS.prefs, prefs);
-      },
-      setGuides: (guides) => {
-        const prefs = { ...get().prefs, guides };
         set({ prefs });
         writeJson(KEYS.prefs, prefs);
       },

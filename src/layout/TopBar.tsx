@@ -7,7 +7,7 @@ import { xpOf } from '../domain/missions';
 import { LANES, ROLES } from '../domain/roles';
 import { fmtClock, fmtDay, isNight, isOfficeHours } from '../domain/time';
 import type { Depth, Era, ThemePref } from '../domain/types';
-import { useActions, useMyMissions, usePersona } from '../store/hooks';
+import { useActions, useExpert, useMyMissions, usePersona } from '../store/hooks';
 import { SPEEDS, useStore } from '../store/useStore';
 import { IconButton } from '../ui/Button';
 import { cn } from '../ui/cn';
@@ -187,6 +187,7 @@ export function ClockControls() {
   const night = isNight(now);
   const office = isOfficeHours(now);
   const ff = Boolean(clock.fastForwardTo);
+  const expert = useExpert();
   return (
     <div className="flex h-10 items-center gap-1 rounded-xl border border-line bg-surface pl-2.5 pr-1 shadow-card">
       <span className={cn('flex items-center gap-1.5', ff && 'animate-pulse-soft')} title={office ? 'Office hours: people and agents both working' : 'After hours: agents keep working, people are off'}>
@@ -200,7 +201,7 @@ export function ClockControls() {
       <IconButton size="sm" label={clock.playing ? 'Pause the demo clock' : 'Play the demo clock'} onClick={() => (clock.playing ? pause() : play())}>
         {clock.playing ? <Pause size={15} /> : <Play size={15} />}
       </IconButton>
-      <div className="hidden 2xl:block">
+      <div className={expert ? 'hidden 2xl:block' : 'hidden'}>
         <Segmented
           size="sm"
           label="Demo speed"
@@ -209,17 +210,19 @@ export function ClockControls() {
           options={SPEEDS.map((s) => ({ value: String(s.perSecond), label: s.label, title: `${s.perSecond} demo minute${s.perSecond > 1 ? 's' : ''} per second` }))}
         />
       </div>
-      <button
-        type="button"
-        className="inline-flex h-8 items-center rounded-lg px-2 text-[12px] font-bold whitespace-nowrap text-ink-2 hover:bg-surface-3 2xl:hidden"
-        title="Change the demo speed"
-        onClick={() => {
-          const i = SPEEDS.findIndex((s) => s.perSecond === clock.perSecond);
-          setSpeed(SPEEDS[(i + 1) % SPEEDS.length].perSecond);
-        }}
-      >
-        {SPEEDS.find((s) => s.perSecond === clock.perSecond)?.label ?? 'Live'}
-      </button>
+      {expert && (
+        <button
+          type="button"
+          className="inline-flex h-8 items-center rounded-lg px-2 text-[12px] font-bold whitespace-nowrap text-ink-2 hover:bg-surface-3 2xl:hidden"
+          title="Change the demo speed"
+          onClick={() => {
+            const i = SPEEDS.findIndex((s) => s.perSecond === clock.perSecond);
+            setSpeed(SPEEDS[(i + 1) % SPEEDS.length].perSecond);
+          }}
+        >
+          {SPEEDS.find((s) => s.perSecond === clock.perSecond)?.label ?? 'Live'}
+        </button>
+      )}
       <button
         type="button"
         onClick={skipNight}
@@ -324,6 +327,8 @@ function DockedMenuButton() {
 }
 
 export function TopBar({ onMenu, onMissions }: { onMenu: () => void; onMissions: () => void }) {
+  // Simple view's top bar has no speed controls, so the view switch fits in it from xl.
+  const expert = useExpert();
   return (
     <div className="fd-glass sticky top-0 z-40 border-b border-line">
       {/* Phones: two rows (seat and phase with missions on top, the demo clock below). md and up: one row. */}
@@ -336,7 +341,7 @@ export function TopBar({ onMenu, onMissions }: { onMenu: () => void; onMissions:
         <EraSwitcher />
         <div className="order-last flex w-full items-center justify-end gap-2 md:order-none md:ml-auto md:w-auto">
           <ClockControls />
-          <div className="hidden 2xl:block">
+          <div className={expert ? 'hidden 2xl:block' : 'hidden xl:block'}>
             <ViewToggles />
           </div>
         </div>

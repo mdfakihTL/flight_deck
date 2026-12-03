@@ -1,3 +1,6 @@
+import { LEVELS } from './levels';
+import type { Level } from './types';
+
 /**
  * Simple view: the same sentences without the codes only insiders know.
  * "H5 · Accept in UAT" → "Accept in UAT"; "H0: Requester" → "Waiting for Requester";
@@ -5,6 +8,7 @@
  */
 export function plainText(s: string): string {
   return s
+    .replace(/\bEscalated to L([0-4])\b/g, (_m, n: string) => `Moved up: ${LEVELS[Number(n) as Level].name.toLowerCase()}`)
     .replace(/^H[0-6]: /, 'Waiting for ')
     .replace(/\bH[0-6] · /g, '')
     .replace(/\s*\((?:H[0-6]|L[0-4])(?:[,/ ]+(?:H[0-6]|L[0-4]))*\)/g, '')

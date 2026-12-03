@@ -28,19 +28,31 @@ export function ResultWord({ result }: { result: AuditEntry['result'] }) {
   );
 }
 
-export const GRID = 'md:grid md:grid-cols-[118px_minmax(150px,210px)_minmax(0,1fr)_112px_52px_92px_52px] md:items-center md:gap-3';
+/** Columns: when, who, what, on, level, outcome, safeguard. Simple view's level chips are words, so that column is wider. */
+export function auditGrid(expert: boolean): string {
+  return expert
+    ? 'md:grid md:grid-cols-[118px_minmax(150px,210px)_minmax(0,1fr)_minmax(0,140px)_52px_92px_64px] md:items-center md:gap-3'
+    : 'md:grid md:grid-cols-[118px_minmax(150px,210px)_minmax(0,1fr)_minmax(0,140px)_136px_92px_64px] md:items-center md:gap-3';
+}
+
+/** Keys and ids (TDRF-1053, fees_api) read as code; sentences ("every project · Development") don't. */
+export function looksLikeId(text: string): boolean {
+  return !/\s/.test(text);
+}
 
 export interface AuditRowProps {
   entry: AuditEntry;
   name: string;
   requestId?: string;
+  expert: boolean;
+  plain: (text: string) => string;
 }
 
 /** One line of the flight recorder: when, who, what, on what, how risky, how it ended, which safeguard. */
-export const AuditRow = memo(function AuditRow({ entry: e, name, requestId }: AuditRowProps) {
+export const AuditRow = memo(function AuditRow({ entry: e, name, requestId, expert, plain }: AuditRowProps) {
   const control = e.control ? CONTROL_INFO[e.control] : undefined;
   return (
-    <li className={`flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-surface-2 ${GRID}`}>
+    <li className={`flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-surface-2 ${auditGrid(expert)}`}>
       <div className="flex items-center gap-2 md:block">
         <TimeAgo at={e.at} className="text-[12.5px] font-semibold text-ink-2" />
         <div className="text-[11.5px] text-faint md:mt-0.5">{fmtDayTime(e.at)}</div>
@@ -58,7 +70,7 @@ export const AuditRow = memo(function AuditRow({ entry: e, name, requestId }: Au
         </div>
       </div>
       <div className="min-w-0">
-        <div className="text-[13.5px] leading-snug text-ink">{e.action}</div>
+        <div className="text-[13.5px] leading-snug text-ink">{plain(e.action)}</div>
         {e.detail && <div className="mt-0.5 text-[12px] leading-snug text-muted">{e.detail}</div>}
       </div>
       <div className="min-w-0 text-[12.5px]">
@@ -68,7 +80,7 @@ export const AuditRow = memo(function AuditRow({ entry: e, name, requestId }: Au
               {e.target}
             </Link>
           ) : (
-            <span className="block truncate font-mono text-ink-2" title={e.target}>
+            <span className={looksLikeId(e.target) ? 'block truncate font-mono text-ink-2' : 'line-clamp-2 leading-snug text-ink-2'} title={e.target}>
               {e.target}
             </span>
           )

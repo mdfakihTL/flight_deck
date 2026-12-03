@@ -18,6 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [missions, setMissions] = useState(false);
   const location = useLocation();
   const sidebarOpen = useStore((s) => s.prefs.sidebar);
+  const expert = useStore((s) => s.prefs.depth === 'expert');
   return (
     <div className="min-h-screen">
       <div className="fd-backdrop" aria-hidden="true" />
@@ -53,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </AnimatePresence>
       <div className={cn('transition-[padding] duration-200', sidebarOpen ? 'lg:pl-62' : 'lg:pl-0')}>
         <TopBar onMenu={() => setMenu(true)} onMissions={() => setMissions(true)} />
-        <div className="flex justify-end px-3 pt-3 sm:px-5 2xl:hidden">
+        <div className={cn('flex justify-end px-3 pt-3 sm:px-5', expert ? '2xl:hidden' : 'xl:hidden')}>
           <ViewToggles />
         </div>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-375 px-3 pt-6 pb-16 outline-none sm:px-6">

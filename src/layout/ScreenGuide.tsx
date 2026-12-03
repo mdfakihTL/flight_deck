@@ -1,22 +1,31 @@
 import { motion } from 'framer-motion';
 import { BookOpen, CircleHelp, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { guideForPath } from '../features/simple/screenGuide';
-import { useActions, useExpert } from '../store/hooks';
-import { useStore } from '../store/useStore';
+import { guideForPath, type ScreenGuide as Guide } from '../features/simple/screenGuide';
+import { useExpert } from '../store/hooks';
+import { KEYS, readJson, writeJson } from '../store/persist';
 
 /** Simple view only: what this page is for and what to do here, in plain words. Expert view shows "Under the hood". */
 export function ScreenGuide() {
   const expert = useExpert();
-  const shown = useStore((s) => s.prefs.guides);
-  const { setGuides } = useActions();
   const { pathname } = useLocation();
   const guide = guideForPath(pathname);
   if (expert || !guide) return null;
-  if (!shown) {
+  return <GuideFor key={guide.path} guide={guide} />;
+}
+
+/** Open the first time someone sees a screen; after that a small link, so pages stay calm. */
+function GuideFor({ guide }: { guide: Guide }) {
+  const [open, setOpen] = useState(() => !(readJson<string[]>(KEYS.guidesSeen) ?? []).includes(guide.path));
+  useEffect(() => {
+    const seen = readJson<string[]>(KEYS.guidesSeen) ?? [];
+    if (!seen.includes(guide.path)) writeJson(KEYS.guidesSeen, [...seen, guide.path]);
+  }, [guide.path]);
+  if (!open) {
     return (
-      <div className="mb-3 flex justify-end">
-        <button type="button" onClick={() => setGuides(true)} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] font-semibold text-accent hover:bg-accent-soft">
+      <div className="-mt-2 mb-2 flex justify-end">
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] font-semibold text-accent hover:bg-accent-soft">
           <CircleHelp size={14} aria-hidden="true" /> How to use this page
         </button>
       </div>
@@ -54,7 +63,7 @@ export function ScreenGuide() {
             </dl>
           )}
         </div>
-        <button type="button" onClick={() => setGuides(false)} className="rounded-md p-1 text-muted hover:bg-surface-3 hover:text-ink" aria-label="Hide the page guides">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-md p-1 text-muted hover:bg-surface-3 hover:text-ink" aria-label="Close the page guide">
           <X size={16} />
         </button>
       </div>

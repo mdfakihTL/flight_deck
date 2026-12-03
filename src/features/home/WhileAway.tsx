@@ -10,9 +10,9 @@ import { ProgressBar } from '../../ui/Meters';
 
 function Tile({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+    <div className="min-w-0 rounded-xl border border-white/10 bg-white/5 px-2.5 py-2.5">
       <div className="flex items-center gap-1.5 text-white/70">{icon}</div>
-      <div className="mt-1 font-display text-[22px] leading-none font-extrabold text-white">{value}</div>
+      <div className="mt-1 font-display text-[clamp(16px,1.35vw,22px)] leading-none font-extrabold whitespace-nowrap text-white tabular-nums">{value}</div>
       <div className="mt-1 text-[11.5px] text-white/70">{label}</div>
     </div>
   );

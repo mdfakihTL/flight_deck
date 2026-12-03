@@ -1,14 +1,18 @@
 import { SimpleFold } from '../../components/SimpleFold';
+import { useExpert } from '../../store/hooks';
 import { Greeting } from './Greeting';
 import { LiveFeed, LiveFloor } from './LiveFloor';
 import { NextMission } from './NextMission';
 import { RoleKpis } from './RoleKpis';
 import { RolePanel } from './RolePanel';
+import { SimpleHome } from './SimpleHome';
 import { WaitingForYou } from './WaitingForYou';
 import { WhileAway } from './WhileAway';
 
-/** "My deck": what waits for me, what happened overnight, my role's view and the live floor. */
+/** Simple view: a calm Home (what needs you, your requests). Expert view: every panel, the live floor and the feed. */
 export function HomePage() {
+  const expert = useExpert();
+  if (!expert) return <SimpleHome />;
   return (
     <div>
       <Greeting />

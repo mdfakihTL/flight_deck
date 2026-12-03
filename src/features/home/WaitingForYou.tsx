@@ -10,7 +10,7 @@ import { EmptyState, TimeAgo } from '../../ui/Layout';
 import { cn } from '../../ui/cn';
 import { useInbox } from './homeHooks';
 
-const KIND_ICON: Record<InboxKind, typeof Inbox> = {
+export const KIND_ICON: Record<InboxKind, typeof Inbox> = {
   gate: UserRound,
   question: MessageCircleQuestion,
   pick: ListChecks,
@@ -21,7 +21,7 @@ const KIND_ICON: Record<InboxKind, typeof Inbox> = {
   card: Table2,
 };
 
-const KIND_WORD: Record<InboxKind, string> = {
+export const KIND_WORD: Record<InboxKind, string> = {
   gate: 'Your signature',
   question: 'An agent asks you',
   pick: 'Pick what to take up',
@@ -32,7 +32,7 @@ const KIND_WORD: Record<InboxKind, string> = {
   card: 'Table card',
 };
 
-function targetOf(item: InboxItem): string {
+export function targetOf(item: InboxItem): string {
   if (item.requestId && item.kind !== 'command') return `/requests/${item.requestId}`;
   if (item.kind === 'topup') return '/budgets';
   if (item.kind === 'lesson' || item.kind === 'card') return '/memory';

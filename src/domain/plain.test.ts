@@ -9,6 +9,10 @@ describe('plainText', () => {
     expect(plainText('Says yes to production releases and rollbacks (L3, H6).')).toBe('Says yes to production releases and rollbacks.');
   });
 
+  it('says who an escalation now waits for', () => {
+    expect(plainText('Escalated to L4')).toBe('Moved up: ask the owner');
+  });
+
   it('cleans panel labels', () => {
     expect(plainText('L4 · owner keys')).toBe('owner keys');
     expect(plainText('H6 · L3')).toBe('');

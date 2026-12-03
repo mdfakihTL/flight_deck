@@ -16,10 +16,10 @@ export function LevelBadge({ level, showName, className }: { level: Level; showN
   return (
     <Tip text={`${info.name}: ${info.who}`}>
       <span
-        className={cn('inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-[12px] font-bold text-ink', className)}
+        className={cn('inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2 text-[12px] font-bold whitespace-nowrap text-ink', className)}
         style={{ borderColor: `color-mix(in srgb, ${levelVar(level)} 55%, transparent)`, background: `color-mix(in srgb, ${levelVar(level)} 14%, transparent)` }}
       >
-        <span className="h-2 w-2 rounded-full" style={{ background: levelVar(level) }} aria-hidden="true" />
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: levelVar(level) }} aria-hidden="true" />
         {expert ? `L${level}` : info.name}
         {expert && showName && <span className="font-semibold text-ink-2">· {info.name}</span>}
       </span>
@@ -51,7 +51,7 @@ export function GateBadge({ gate, className }: { gate: GateId; className?: strin
   const expert = useExpert();
   return (
     <Tip text={`${GATE_INFO[gate].label}: ${GATE_INFO[gate].who} decides`}>
-      <span className={cn('inline-flex h-6 items-center gap-1 rounded-md border border-[color-mix(in_srgb,var(--person)_45%,transparent)] bg-[color-mix(in_srgb,var(--person)_12%,transparent)] px-1.5 text-[12px] font-bold whitespace-nowrap text-ink', expert && 'font-mono', className)}>
+      <span className={cn('inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-[color-mix(in_srgb,var(--person)_45%,transparent)] bg-[color-mix(in_srgb,var(--person)_12%,transparent)] px-1.5 text-[12px] font-bold whitespace-nowrap text-ink', expert && 'font-mono', className)}>
         <UserRound size={12} aria-hidden="true" />
         {expert ? gate : GATE_PLAIN[gate]}
       </span>

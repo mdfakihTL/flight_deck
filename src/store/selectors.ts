@@ -14,7 +14,8 @@ import type { Agent, CommandRequest, DeptBudget, GateId, Persona, RequestItem } 
 export function namesOf(sim: SimState): Record<string, string> {
   const out: Record<string, string> = { fc: 'Flight Control', people: 'People', developer: 'Developer' };
   for (const p of PERSONAS) out[p.id] = p.name;
-  for (const a of sim.agents) out[a.id] = `${a.name} agent`;
+  // "Context Agent" already says it: don't make it "Context Agent agent".
+  for (const a of sim.agents) out[a.id] = /agent$/i.test(a.name) ? a.name : `${a.name} agent`;
   for (const s of sim.subagents) out[s.id] = s.name;
   return out;
 }

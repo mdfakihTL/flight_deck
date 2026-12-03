@@ -3,6 +3,8 @@
 export const KEYS = {
   prefs: 'flightdeck:prefs',
   session: 'flightdeck:session:v3',
+  /** Screens whose Simple-view guide has been shown once. */
+  guidesSeen: 'flightdeck:guides-seen',
 } as const;
 
 export function readJson<T>(key: string): T | null {

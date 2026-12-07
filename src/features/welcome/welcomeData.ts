@@ -44,8 +44,8 @@ export const KEY_NUMBERS: KeyNumber[] = [
   { id: 'age', before: '23 days', after: '≤10 days', label: 'Average age of an open request', note: 'Live TDRF dashboard, 23 Nov 2026', estimate: true },
   { id: 'handoffs', before: '9', after: '0', label: 'Hand-offs done by hand', note: 'Flight Control routes every hand-off' },
   { id: 'rework', before: '2', after: '≤1', label: 'Rework loops per request', note: 'BRD check, mockup sign-off, tests first' },
-  { id: 'cost', before: '₹930', after: '≤₹1,000', label: 'A day for all agents · ceiling per agent per day', note: 'Expected spend vs. the hard ceiling', estimate: true },
-  { id: 'roi', before: '4.8×', after: '7.7×', label: 'Return on each ₹1 spent on agents', note: 'Pilot → all of TDRF', estimate: true },
+  { id: 'cost', before: '₹990', after: '≤₹1,000', label: 'A day for all 7 agents · ceiling per agent per day', note: 'Expected spend vs. the hard ceiling', estimate: true },
+  { id: 'value', before: '₹0', after: '₹38.8 lakh', label: 'Net value to TLE, live run + 3 years', note: '₹49.8 lakh of staff time for ₹11.0 lakh of agents · Finance’s rate card, pilot volume', estimate: true },
   { id: 'capacity', before: '2×', after: '3×', label: 'Capacity on pipeline work', note: 'Committed → target with Phase 2 agents', estimate: true },
 ];
 

@@ -147,7 +147,7 @@ export function averageCost(requests: RequestItem[]): number {
   return charged.reduce((s, r) => s + r.cost, 0) / charged.length;
 }
 
-/** The team's plan figures (jury response, 26 Nov 2026). Estimates until the Auditor validates the baseline. */
+/** The team's plan figures (Blueprint, 3 Dec 2026: 7 agents). Estimates until the Auditor validates the baseline. */
 export interface PlanFigures {
   title: string;
   requestsPerMonth: number;
@@ -158,11 +158,11 @@ export interface PlanFigures {
 }
 
 export const PLAN: Record<Era, PlanFigures> = {
-  pilot: { title: 'Tech pilot · Jan–Mar 2027', requestsPerMonth: 38, valuePerMonth: 136800, costPerMonth: 28300, roi: 4.8, expectedPerDay: 930 },
-  scale: { title: 'All of TDRF · from Apr 2027', requestsPerMonth: 130, valuePerMonth: 468000, costPerMonth: 60500, roi: 7.7, expectedPerDay: 2000 },
+  pilot: { title: 'Tech pilot · Jan–Mar 2027', requestsPerMonth: 38, valuePerMonth: 136800, costPerMonth: 30200, roi: 4.5, expectedPerDay: 990 },
+  scale: { title: 'All of TDRF · from Apr 2027', requestsPerMonth: 130, valuePerMonth: 468000, costPerMonth: 67000, roi: 7.0, expectedPerDay: 2200 },
   company: { title: 'Phase 2 agents · from Jul 2027 (target)', requestsPerMonth: 130, valuePerMonth: 624000, costPerMonth: 90000, roi: 6.9, expectedPerDay: 3000 },
   unified: { title: 'Phase 2 agents · one app (target)', requestsPerMonth: 130, valuePerMonth: 624000, costPerMonth: 90000, roi: 6.9, expectedPerDay: 3000 },
 };
 
-/** Expected AI spend per request (deck figure: ~2M tokens on Sonnet-class models). */
-export const EXPECTED_PER_REQUEST = 350;
+/** Expected AI spend per request for the 7 Phase 1 agents (Blueprint: pitched ₹350 for six + ≈₹50 UX/UI). */
+export const EXPECTED_PER_REQUEST = 400;

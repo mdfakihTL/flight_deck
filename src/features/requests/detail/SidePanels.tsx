@@ -64,7 +64,7 @@ export function CostPanel({ request }: { request: RequestItem }) {
   const value = HOURS_SAVED_PER_REQUEST * RUPEES_PER_PERSON_HOUR;
   return (
     <Card className="mb-4">
-      <CardHeader icon={<Wallet size={17} />} eyebrow="Cost and time" title={rupees(request.cost)} subtitle={`AI spend so far, charged to ${deptName(request.dept)}’s budget. Expected about ₹350 for a whole request.`} />
+      <CardHeader icon={<Wallet size={17} />} eyebrow="Cost and time" title={rupees(request.cost)} subtitle={`AI spend so far, charged to ${deptName(request.dept)}’s budget. Expected about ₹400 for a whole request.`} />
       {budget && (
         <div className="mb-3">
           <div className="mb-1 flex justify-between text-[12.5px] text-muted">

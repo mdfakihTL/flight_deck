@@ -126,7 +126,7 @@ export function CompanyStrip() {
           <CountUp value={forecast} format={(n) => rupees(n)} />
         </Tile>
         <Tile icon={<Gauge size={14} />} label="Average per day this month" foot={
-          <Tip text="From the jury response (26 Nov). An estimate until the Auditor validates the baseline.">
+          <Tip text="From the Blueprint (3 Dec, 7 agents). An estimate until the Auditor validates the baseline.">
             <span className="cursor-help">
               Plan*: {rupees(plan.expectedPerDay)} a day for all agents · ceiling {rupees(ceilings)} ({rupees(org.agentDailyCeiling)} per agent)
             </span>
@@ -134,7 +134,7 @@ export function CompanyStrip() {
         }>
           <CountUp value={perDay} format={(n) => rupees(n)} />
         </Tile>
-        <Tile icon={<Receipt size={14} />} label="AI cost per request" foot={<>Expected about {rupees(EXPECTED_PER_REQUEST)}* (≈2M tokens, 6–7 agents)</>}>
+        <Tile icon={<Receipt size={14} />} label="AI cost per request" foot={<>Expected about {rupees(EXPECTED_PER_REQUEST)}* across the 7 agents</>}>
           <CountUp value={avgCost} format={(n) => rupees(n)} />
         </Tile>
         <Tile icon={<Sparkles size={14} />} label={`Value for money · plan*`} foot={<>{plan.title}: {rupeesShort(plan.valuePerMonth)} of time back vs {rupeesShort(plan.costPerMonth)} agent cost a month</>}>
@@ -146,9 +146,9 @@ export function CompanyStrip() {
       <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-2/60 px-5 py-2.5 text-[12.5px] text-ink-2">
         <Coins size={14} className="text-muted" aria-hidden="true" />
         <span>
-          <b className="text-ink">The line for the room:</b> expected {rupees(PLAN.pilot.expectedPerDay)}* a day for all six agents; the system can never spend more than {rupees(org.agentDailyCeiling)} per agent per day.
+          <b className="text-ink">The line for the room:</b> expected {rupees(PLAN.pilot.expectedPerDay)}* a day for all seven agents; the system can never spend more than {rupees(org.agentDailyCeiling)} per agent per day.
         </span>
-        <span className="ml-auto text-faint">* estimates until validated · value is capacity (hours × ₹450), not cash</span>
+        <span className="ml-auto text-faint">* estimates until validated · value = staff hours × ₹450 (Finance’s rate card)</span>
       </div>
     </Card>
   );

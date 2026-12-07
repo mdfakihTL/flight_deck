@@ -457,7 +457,7 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
   {
     id: 'cost-caps', area: 'Maturity & cost', severity: 'low', builds: ['POA', 'Architecture Agent'],
     title: 'Run caps don’t match the per-request budget',
-    conflict: 'POA allows up to $5 of model spend per run (≈₹440) and an Architecture Agent run costs $0.50–1. The deck plans ≈₹350 for all agents on one request.',
+    conflict: 'POA allows up to $5 of model spend per run (≈₹440) and an Architecture Agent run costs $0.50–1. The Blueprint plans ≈₹400 for all seven agents on one request.',
     why: 'One expensive run could use a whole request’s budget.',
     fix: 'Per-agent caps in FlightDeck: POA ₹150 and Architecture ₹90 per request, inside the department’s request cap; bigger runs ask first.',
     to: '/budgets',

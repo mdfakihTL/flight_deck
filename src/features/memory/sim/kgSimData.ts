@@ -207,7 +207,7 @@ export const N: Record<string, SimNodeInfo> = {
     svc: 'A rule in Flight Control, run on the spec and on every pull request', chg: 'New.', isNew: true,
   },
   agents: {
-    k: 'agent', kl: 'Agent access', name: 'Flight Control and agents', short: 'Rules route the work; the six agents read through the gateway.',
+    k: 'agent', kl: 'Agent access', name: 'Flight Control and agents', short: 'Rules route the work; the seven agents read through the gateway.',
     text: 'Routing stays plain software with fixed rules, as in the blueprint. Agents get context from the gateway, never from copies of their own.',
     list: ['Every request names the project and branch.', 'Readbacks name the graph commit they used; if it moves mid-task, Flight Control asks for a re-check.', 'A graph that’s behind is reported, never treated as current.'],
     svc: 'AWS Step Functions for Flight Control; agents on ECS Fargate or Lambda', chg: 'Was LangGraph as the orchestrator. Agents may use any framework inside; routing stays rules.',

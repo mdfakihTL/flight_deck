@@ -95,7 +95,7 @@ export function rupeesToTokens(rupees: number, ratePerMTokens: number): number {
   return Math.round((rupees / ratePerMTokens) * 1_000_000);
 }
 
-/** Value created: hours back × ₹450 (Idea Pitch rate), as capacity, not cash. */
+/** Value created: hours back × ₹450, the AIdeathon rate card's loaded staff time (ops). Finance to confirm it for Tech. */
 export const RUPEES_PER_PERSON_HOUR = 450;
 export const HOURS_SAVED_PER_REQUEST = 8;
 

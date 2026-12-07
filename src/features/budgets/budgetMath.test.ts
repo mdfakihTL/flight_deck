@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../../data/scenario';
 import { istTime } from '../../domain/time';
-import { agentSpendSplit, averageCost, forecastEnd, monthContext, paceWords, PLAN, runOutDayOf, spendSeries, topCharged } from './budgetMath';
+import { agentSpendSplit, averageCost, EXPECTED_PER_REQUEST, forecastEnd, monthContext, paceWords, PLAN, runOutDayOf, spendSeries, topCharged } from './budgetMath';
 
 const NOON_18_JAN = istTime(2027, 1, 18, 12);
 
@@ -59,8 +59,11 @@ describe('budget maths', () => {
     expect(averageCost([])).toBe(0);
   });
 
-  it('plan figures match the jury response', () => {
-    expect(PLAN.pilot.roi).toBe(4.8);
-    expect(Math.round(PLAN.pilot.costPerMonth / 30)).toBeGreaterThan(900);
+  it('plan figures match the Blueprint (7 agents)', () => {
+    expect(PLAN.pilot.roi).toBe(4.5);
+    expect(PLAN.pilot.costPerMonth).toBe(38 * EXPECTED_PER_REQUEST + 15_000);
+    expect(PLAN.pilot.roi).toBeCloseTo(PLAN.pilot.valuePerMonth / PLAN.pilot.costPerMonth, 1);
+    expect(PLAN.scale.roi).toBeCloseTo(PLAN.scale.valuePerMonth / PLAN.scale.costPerMonth, 1);
+    expect(Math.round((PLAN.pilot.costPerMonth * 12) / 365)).toBe(993);
   });
 });

@@ -22,10 +22,11 @@ export function ScoreboardPage() {
             <li>Average age: mean of (now − created) over open requests on the demo floor.</li>
             <li>Rework: loops sent back from review, UAT or failed tests, divided by all requests.</li>
             <li>Baselines: TDRF problem statement (8 Sep 2026), live TDRF dashboard (23 Nov 2026), jury response (26 Nov 2026).</li>
+            <li>Only numbers the Auditor validates count. The baseline goes in before the build; the actuals after the live run (18–31 Dec 2026).</li>
           </ul>
         </TechReveal>
       </Section>
-      <Section title="The value case" subtitle="One cost figure, capacity for the whole team, and no claim we can’t defend.">
+      <Section title="The value case" subtitle="Counted by Finance’s rate card: the live run plus 3 years, pilot volume only. One cost figure, and no claim we can’t defend.">
         <ValueCompare />
       </Section>
       <Section detail title="Leaderboards" subtitle="Friendly competition between teams and agents. Individuals are never ranked (Work Discovery guardrail).">

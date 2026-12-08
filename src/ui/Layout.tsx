@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Check, Copy } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { rupees, rupeesShort } from '../domain/format';
 import { fmtDayTime, fmtRelative } from '../domain/time';
 import { FoldBar } from '../components/SimpleFold';
@@ -16,23 +17,40 @@ export interface PageHeaderProps {
   actions?: ReactNode;
   icon?: ReactNode;
   children?: ReactNode;
+  /** Show the title block. Off by default: pages open straight on their content; the title stays for screen readers. */
+  showTitle?: boolean;
 }
 
-export function PageHeader({ eyebrow, title, lede, actions, icon, children }: PageHeaderProps) {
+/** Puts a page's own buttons into the top header bar (the #page-actions slot in TopBar). */
+export function TopActions({ children }: { children: ReactNode }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById('page-actions')), []);
+  return slot ? createPortal(children, slot) : null;
+}
+
+export function PageHeader({ eyebrow, title, lede, actions, icon, children, showTitle }: PageHeaderProps) {
+  if (!showTitle && !children) {
+    return (
+      <>
+        <h1 className="sr-only">{title}</h1>
+        {actions && <TopActions>{actions}</TopActions>}
+      </>
+    );
+  }
   return (
-    <header className="mb-6">
+    <header className="mb-5">
       <div className="flex flex-wrap items-end gap-4">
-        <div className="min-w-0 flex-1">
+        <div className={showTitle ? 'min-w-0 flex-1' : 'sr-only'}>
           {eyebrow && (
-            <div className="mb-2 inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-accent">
+            <div className="mb-1 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted">
               {icon}
               {eyebrow}
             </div>
           )}
-          <h1 className="font-display text-[clamp(28px,3.4vw,42px)] font-extrabold leading-[1.02] tracking-[-0.02em] text-ink">{title}</h1>
-          {lede && <p className="mt-2 max-w-[72ch] text-[15.5px] text-muted">{lede}</p>}
+          <h1 className="font-display text-[clamp(22px,2.2vw,28px)] font-bold leading-tight tracking-[-0.01em] text-ink">{title}</h1>
+          {lede && <p className="mt-1 max-w-[80ch] text-[13.5px] text-muted">{lede}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
       {children}
     </header>
@@ -65,7 +83,7 @@ export function Section({ title, subtitle, actions, children, className, id, det
     <section id={id} className={cn('mb-8', className)}>
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-[20px] font-bold leading-tight text-ink">{title}</h2>
+          <h2 className="font-display text-[17px] font-bold leading-tight text-ink">{title}</h2>
           {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
         </div>
         {actions}

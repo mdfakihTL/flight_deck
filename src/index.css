@@ -12,25 +12,25 @@
 :root,
 [data-theme='day'] {
   color-scheme: light;
-  --bg: #f2f5f9;
-  --bg-2: #e9eef5;
+  --bg: #f6f7f9;
+  --bg-2: #eef0f4;
   --surface: #ffffff;
-  --surface-2: #f7f9fc;
-  --surface-3: #eef2f7;
-  --ink: #0d1726;
-  --ink-2: #2b3a50;
-  --muted: #5a6b82;
-  --faint: #8796ab;
-  --line: #e1e7ef;
-  --line-2: #c9d3e0;
+  --surface-2: #f9fafb;
+  --surface-3: #f1f3f6;
+  --ink: #0a0a0a;
+  --ink-2: #1f2430;
+  --muted: #4b5263;
+  --faint: #868d9b;
+  --line: #e4e7ec;
+  --line-2: #cfd4dc;
   --shadow: 0 1px 2px rgb(13 23 38 / 0.05), 0 8px 24px -12px rgb(13 23 38 / 0.12);
   --shadow-lg: 0 2px 4px rgb(13 23 38 / 0.06), 0 24px 48px -20px rgb(13 23 38 / 0.25);
   --glow: 0 0 0 0 transparent;
 
-  --accent: #0891b2;
+  --accent: #1e3a8a;
   --accent-ink: #ffffff;
-  --accent-soft: #e0f6fb;
-  --primary: #0d1726;
+  --accent-soft: #e8edf8;
+  --primary: #14285e;
   --primary-ink: #ffffff;
 
   /* Lanes and departments use the validated categorical order (dataviz check: CVD-safe, both themes). */
@@ -72,26 +72,26 @@
 
 [data-theme='night'] {
   color-scheme: dark;
-  --bg: #050a13;
-  --bg-2: #08101d;
-  --surface: #0c1422;
-  --surface-2: #101a2b;
-  --surface-3: #152238;
-  --ink: #e7eef8;
-  --ink-2: #c4d1e3;
-  --muted: #8fa2bd;
-  --faint: #60728d;
-  --line: #1b2a40;
-  --line-2: #2a3d59;
+  --bg: #050506;
+  --bg-2: #0a0b0d;
+  --surface: #101114;
+  --surface-2: #15171b;
+  --surface-3: #1c1f24;
+  --ink: #f5f6f8;
+  --ink-2: #d3d7de;
+  --muted: #9aa1ad;
+  --faint: #6b7280;
+  --line: #24272d;
+  --line-2: #33373f;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -14px rgb(0 0 0 / 0.6);
   --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 30px 60px -24px rgb(0 0 0 / 0.75);
-  --glow: 0 0 24px -6px rgb(34 211 238 / 0.45);
+  --glow: 0 0 24px -6px rgb(124 155 224 / 0.4);
 
-  --accent: #22d3ee;
-  --accent-ink: #04121a;
-  --accent-soft: rgb(34 211 238 / 0.12);
-  --primary: #22d3ee;
-  --primary-ink: #04121a;
+  --accent: #8aa6e6;
+  --accent-ink: #06102a;
+  --accent-soft: rgb(138 166 230 / 0.14);
+  --primary: #2f4fa6;
+  --primary-ink: #ffffff;
 
   --business: #338ced;
   --build: #e76624;

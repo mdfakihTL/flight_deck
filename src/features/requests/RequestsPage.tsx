@@ -73,12 +73,12 @@ export function RequestsPage() {
         lede="One board for every request, wherever it started: email, Google Chat, the Request app, meeting notes, TDRF or JIRA. Agents move the work; people decide at the diamonds."
         actions={
           canCreate ? (
-            <LinkButton to="/requests/new" variant="primary" size="lg" icon={<Plus size={17} />}>
+            <LinkButton to="/requests/new" variant="primary" icon={<Plus size={16} />}>
               New request
             </LinkButton>
           ) : (
             <Tip text="Your role doesn’t raise requests. Switch persona at the top left.">
-              <span className="inline-flex h-12 items-center rounded-xl border border-dashed border-line-2 px-4 text-sm font-semibold text-muted">New request</span>
+              <span className="inline-flex h-10 items-center rounded-xl border border-dashed border-line-2 px-4 text-sm font-semibold text-muted">New request</span>
             </Tip>
           )
         }

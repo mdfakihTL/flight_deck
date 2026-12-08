@@ -8,7 +8,6 @@ import { SimClockDriver, ThemeEffect } from './Effects';
 import { MissionCelebration, MissionsDrawer } from './Missions';
 import { NightReportModal } from './NightReport';
 import { ScreenGate } from './ScreenGate';
-import { ScreenGuide } from './ScreenGuide';
 import { ScreenTech } from './ScreenTech';
 import { Sidebar } from './Sidebar';
 import { TopBar, ViewToggles } from './TopBar';
@@ -62,7 +61,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
             <ScreenGate>
               <ScreenTech />
-              <ScreenGuide />
               {children}
             </ScreenGate>
           </motion.div>

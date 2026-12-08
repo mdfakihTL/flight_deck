@@ -37,7 +37,7 @@ export function DetailHeader({ request: r }: { request: RequestItem }) {
             <Badge tone={r.priority === 'urgent' || r.priority === 'high' ? 'warn' : 'neutral'}>{PRIORITIES[r.priority].label} priority</Badge>
             {!closed && <Badge tone={due.late ? 'bad' : 'neutral'}>Due {due.text}</Badge>}
           </div>
-          <h1 className="font-display text-[clamp(24px,3vw,34px)] leading-[1.08] font-extrabold tracking-[-0.02em] text-ink">{r.title}</h1>
+          <h1 className="font-display text-[clamp(22px,2.2vw,28px)] leading-tight font-bold tracking-[-0.01em] text-ink">{r.title}</h1>
           <p className="mt-1.5 max-w-[80ch] text-[14.5px] text-muted">{r.summary}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-ink-2">
             <span className="flex items-center gap-2">

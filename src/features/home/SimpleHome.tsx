@@ -205,11 +205,11 @@ export function SimpleHome() {
   const n = todo.length;
   return (
     <div className="space-y-5">
-      <header>
+      <header className="sr-only">
         <div className="text-[12px] font-bold tracking-[0.12em] text-accent uppercase">
           {greetingFor(istParts(now).hour)} · {fmtDay(now)}
         </div>
-        <h1 className="mt-1 font-display text-[clamp(30px,4vw,44px)] leading-[1.05] font-extrabold tracking-[-0.02em] text-ink">
+        <h1 className="mt-1 font-display text-[clamp(22px,2.2vw,28px)] leading-tight font-bold tracking-[-0.01em] text-ink">
           Welcome back, <span className="text-accent">{first}</span>
         </h1>
         <p className="mt-2 text-[16px] text-muted">

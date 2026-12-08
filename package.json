@@ -1,7 +1,7 @@
 {
   "name": "flightdeck",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "FlightDeck: the one app where people and AI agents run TeamLease EdTech's agentic SDLC. Demo build on made-up data (Delulu Solutions, TLE AIdeathon 2026).",
   "type": "module",
   "scripts": {

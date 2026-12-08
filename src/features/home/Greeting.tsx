@@ -3,6 +3,7 @@ import { ROLES } from '../../domain/roles';
 import { isOfficeHours, istParts } from '../../domain/time';
 import { useCan, useNow, usePersona, usePlain } from '../../store/hooks';
 import { LinkButton } from '../../ui/Button';
+import { TopActions } from '../../ui/Layout';
 import { PersonAvatar } from '../../ui/Avatar';
 import { greetingFor, useInbox, useKpis } from './homeHooks';
 
@@ -17,12 +18,12 @@ export function Greeting() {
   const office = isOfficeHours(now);
   const first = persona.name.split(' ')[0];
   return (
-    <header className="mb-6 flex flex-wrap items-end gap-4">
-      <div className="flex min-w-0 flex-1 items-center gap-4">
+    <header>
+      <div className="sr-only">
         <PersonAvatar id={persona.id} size="xl" className="hidden sm:inline-flex" />
         <div className="min-w-0">
           <div className="text-[12px] font-bold tracking-[0.12em] text-accent uppercase">My deck · {ROLES[persona.role].label}</div>
-          <h1 className="font-display text-[clamp(28px,3.4vw,42px)] leading-[1.02] font-extrabold tracking-[-0.02em] text-ink">
+          <h1 className="font-display text-[clamp(22px,2.2vw,28px)] leading-tight font-bold tracking-[-0.01em] text-ink">
             {greetingFor(istParts(now).hour)}, {first}.
           </h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-2" aria-live="polite">
@@ -47,7 +48,7 @@ export function Greeting() {
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <TopActions>
         {actionable > 0 && (
           <LinkButton to="/approvals" variant="primary" icon={<Inbox size={16} />}>
             Open my approvals ({actionable})
@@ -58,7 +59,7 @@ export function Greeting() {
             New request
           </LinkButton>
         )}
-      </div>
+      </TopActions>
     </header>
   );
 }

@@ -95,7 +95,7 @@ export function DetailHeader({ agent }: { agent: Agent }) {
       <div className="flex flex-wrap items-start gap-4">
         <AgentAvatar agent={agent} size="xl" status={planned ? undefined : agent.status} />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[clamp(28px,3.4vw,40px)] font-extrabold leading-tight tracking-[-0.02em] text-ink">{agent.name} agent</h1>
+          <h1 className="font-display text-[clamp(22px,2.2vw,28px)] leading-tight font-bold tracking-[-0.01em] text-ink">{agent.name} agent</h1>
           {agent.pitchName && <div className="text-[13px] text-faint">In the Idea Pitch: {agent.pitchName}</div>}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <LaneBadge lane={agent.lane} />

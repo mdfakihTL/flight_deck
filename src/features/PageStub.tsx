@@ -5,7 +5,7 @@ import { EmptyState, PageHeader } from '../ui/Layout';
 export function PageStub({ title, lede }: { title: string; lede?: string }) {
   return (
     <>
-      <PageHeader eyebrow="Coming together" title={title} lede={lede} />
+      <PageHeader eyebrow="Coming together" title={title} lede={lede} showTitle />
       <EmptyState icon={<Construction size={22} />} title="This screen is being built" body="The data, rules and engine behind it are ready." />
     </>
   );

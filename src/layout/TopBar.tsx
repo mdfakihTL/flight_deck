@@ -346,6 +346,7 @@ export function TopBar({ onMenu, onMissions }: { onMenu: () => void; onMissions:
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div id="page-actions" className="flex items-center gap-2 empty:hidden" />
           <MissionsButton onOpen={onMissions} />
           <ResetButton />
         </div>

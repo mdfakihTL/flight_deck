@@ -10,6 +10,7 @@ import { IconButton } from '../ui/Button';
 import { useStore } from '../store/useStore';
 import { cn } from '../ui/cn';
 import { ALL_NAV, NAV, type NavGroup, type NavItem } from './nav';
+import { version } from '../../package.json';
 
 function InboxBadge() {
   const persona = usePersona();
@@ -32,7 +33,7 @@ export function Brand({ compact }: { compact?: boolean }) {
       {!compact && (
         <span className="leading-none">
           <span className="block font-display text-[19px] font-extrabold tracking-[-0.02em] text-ink">FlightDeck</span>
-          <span className="block text-[11px] font-semibold text-muted">Agentic SDLC · TLE</span>
+          <span className="block text-[11px] font-semibold text-muted">Agentic SDLC · v{version}</span>
         </span>
       )}
     </NavLink>
@@ -69,22 +70,20 @@ function NavItemLink({ item, compact }: { item: NavItem; compact?: boolean }) {
       <NavLink
         to={item.to}
         end={item.to === '/'}
+        title={item.hint}
         className={({ isActive }) =>
           cn(
             'group relative flex items-center gap-3 rounded-xl px-3 transition-colors',
             compact ? 'py-1.5' : 'py-2',
-            isActive ? 'bg-surface text-ink shadow-card ring-1 ring-line' : 'text-ink-2 hover:bg-surface-3/70 hover:text-ink',
+            isActive ? 'bg-accent-soft text-accent ring-1 ring-[color-mix(in_srgb,var(--accent)_30%,transparent)]' : 'text-ink-2 hover:bg-surface-3/70 hover:text-ink',
           )
         }
       >
         {({ isActive }) => (
           <>
-            {isActive && <motion.span layoutId="nav-pill" className="absolute left-0 top-2 bottom-2 w-0.75 rounded-full bg-accent" />}
+            {isActive && <motion.span layoutId="nav-pill" className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-full bg-accent" />}
             <I size={compact ? 16 : 18} className={cn('shrink-0', isActive ? 'text-accent' : 'text-muted group-hover:text-ink')} />
-            <span className="min-w-0 flex-1">
-              <span className={cn('block leading-tight font-semibold', compact ? 'text-[13.5px]' : 'text-[14px]')}>{item.label}</span>
-              {!compact && <span className="block truncate text-[11.5px] text-faint">{item.hint}</span>}
-            </span>
+            <span className={cn('min-w-0 flex-1 truncate leading-tight', isActive ? 'font-bold' : 'font-semibold', compact ? 'text-[13.5px]' : 'text-[14px]')}>{item.label}</span>
             {item.badge === 'inbox' && <InboxBadge />}
           </>
         )}
@@ -161,11 +160,9 @@ export function Sidebar({ docked }: { docked?: boolean }) {
         <SimpleNav groups={groups} />
       )}
       {hidden > 0 && (
-        <p className="mt-auto flex items-start gap-2 px-3 text-[11.5px] leading-snug text-faint" data-testid="seat-screens">
-          <Lock size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>
-            A {ROLES[persona.role].label.toLowerCase()} sees {shown} of {ALL_NAV.length} screens. Switch seat at the top to see the others.
-          </span>
+        <p className="mt-auto flex items-center gap-2 px-3 text-[11.5px] text-faint" data-testid="seat-screens" title={`A ${ROLES[persona.role].label.toLowerCase()} sees ${shown} of ${ALL_NAV.length} screens. Switch seat at the top to see the others.`}>
+          <Lock size={12} className="shrink-0" aria-hidden="true" />
+          {shown} of {ALL_NAV.length} screens on this seat
         </p>
       )}
       <NavLink to="/welcome" className={cn(hidden > 0 ? '' : 'mt-auto', 'flex items-center gap-2 rounded-xl border border-dashed border-line-2 px-3 py-2.5 text-[13px] font-semibold text-ink-2 hover:border-accent hover:text-ink')}>

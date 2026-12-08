@@ -196,13 +196,11 @@ test('automations are not on a requester’s seat', async ({ page }) => {
 
 test('Simple view folds the detail away; Expert view opens it all', async ({ page }) => {
   await open(page, '/requests/r-1042', 'asha');
-  await expect(page.getByRole('region', { name: 'How to use this page' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show all 15 steps' })).toBeVisible();
   await expect(page.getByText('Everything said and done, on the record')).toHaveCount(0);
   await page.getByRole('button', { name: /The full record/ }).click();
   await expect(page.getByText('Everything said and done, on the record')).toBeVisible();
   await page.getByRole('radiogroup', { name: 'How much detail' }).first().getByRole('radio', { name: 'Expert' }).click();
-  await expect(page.getByRole('region', { name: 'How to use this page' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Under the hood' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show all 15 steps' })).toHaveCount(0);
 });

@@ -45,6 +45,8 @@ export interface TeamBuild {
   gates: { theirs: string; ours: string }[];
   limits: string[];
   ownerDecisions: string[];
+  /** A FlightDeck page that replays one run of this build on made-up data. */
+  walkthrough?: string;
 }
 
 const POA_SRC: TeamSource = { title: 'POA Handbook', kind: 'pdf', file: 'agent-cards/sources/POA-Handbook.pdf' };
@@ -143,39 +145,57 @@ export const TEAM_BUILDS: TeamBuild[] = [
     id: 'architecture-agent',
     name: 'Architecture Agent',
     what: 'Turns an application’s requirements into a reviewed architecture document, after interviewing the developer on the decisions that matter.',
-    status: 'demo',
-    statusNote: 'A working demo on Claude Sonnet 5.5 through the developer’s own Claude Code login. Live-tested to interview round 1; the full run is covered by offline tests.',
+    status: 'live',
+    statusNote: 'Deployed on Vercel (architecture-agent.vercel.app) with sessions in Postgres. POA calls it as Track C, the TDRF agent and a Jira label can start a run, and the finished design turns into Jira tickets. The brief and result formats are still drafts until POA confirms them (P1-4, P1-7).',
     source: ARCH_SRC,
     fills: [
       { agentId: 'architecture', how: 'The Phase 2 Architecture agent, built early: it answers the Blueprint’s “Needs architect” cases with a full design and a decision log.' },
       { agentId: 'specs', how: 'Writes the architecture half of Specs & Architect for new apps and big changes.' },
+      { agentId: 'poa', how: 'Track C of POA’s plan: POA sends an architecture brief and gets back a C6 result (decision log, §18 table, cost, approval gate).' },
     ],
     flow: [
+      { step: 'Request in', detail: 'A POA brief (Track C), a TDRF request (what to build + what already exists), a Jira issue labelled needs-architecture, or pasted text and files.' },
       { step: 'Digest', detail: 'Actors, data, integrations, numbers and gaps, each fact tagged [stated] or [inferred].' },
-      { step: 'Interview', detail: '3–5 rounds of up to 4 multiple-choice questions from a 28-decision catalogue, recommended option first.' },
+      { step: 'Interview', detail: '3–5 rounds of up to 4 multiple-choice questions from a 28-decision catalogue, recommended option first. Decisions the brief or an existing system settles are never asked.' },
       { step: 'Readback', detail: 'A decision table, assumptions and open questions; nothing is written until the developer confirms.' },
-      { step: 'Write', detail: 'A 19-section document with Mermaid diagrams and a compliance table for 62 mandatory standards.' },
-      { step: 'Report', detail: 'Key decisions, open questions and next steps in chat; the document is not pasted.' },
+      { step: 'Write', detail: 'A 19-section document with Mermaid diagrams and a compliance table for 62 mandatory standards, plus a JSON twin for other agents.' },
+      { step: 'Hand off', detail: 'A webhook tells POA, the C6 result is ready to fetch, and the design becomes one Epic with Stories and Tasks for the Jira agent.' },
     ],
-    can: ['Refuse to write the document before a confirmed readback (enforced in code)', 'Check that all 62 standards have a row in §18 before saving', 'Treat requirements as data and flag embedded instructions'],
-    cannot: ['Offer an option that breaks a mandatory standard', 'Write outside its output folder', 'Give legal advice on DPDP (it says so)'],
+    can: [
+      'Refuse to write the document before a confirmed readback (enforced in code)',
+      'Check that all 62 standards have a row in §18 before saving',
+      'Refuse a question round that re-asks a decision POA or an existing system already settled',
+      'Design only the new or changed parts and flag (not fix) existing systems’ standards gaps',
+      'Treat requirements as data and flag embedded instructions',
+    ],
+    cannot: ['Offer an option that breaks a mandatory standard', 'Approve its own design (an architect or tech lead records the approval)', 'Create Jira tickets itself: it hands them to the Jira agent', 'Give legal advice on DPDP (it says so)'],
     numbers: [
       { label: 'Mandatory standards', value: '62 (SEC, VAL, DB, SCL, RES, BLD, OPS, DPD)' },
       { label: 'Decision catalogue', value: '28 decisions in 7 groups' },
       { label: 'Question budget', value: '3–5 rounds, ≤16 questions' },
+      { label: 'Ways in', value: '4 (POA brief, TDRF request, Jira label, by hand)' },
       { label: 'Cost per run', value: '$0.50–1 on Sonnet 5.5 (≈₹45–90)' },
     ],
     runsOn: [
-      { label: 'App', value: 'Python + FastAPI, one-page web UI (about 850 lines)' },
-      { label: 'Model', value: 'Claude Sonnet 5.5; Claude Code CLI for the demo, Messages API for deployment' },
+      { label: 'App', value: 'Python + FastAPI with a one-page web UI, on Vercel (Fluid Compute, 300 s per turn)' },
+      { label: 'Sessions', value: 'Postgres; retrying the same request_id returns the same run' },
+      { label: 'Model', value: 'Chosen in Settings without a redeploy: Claude (Messages API) or any OpenAI-compatible provider; the Claude Code CLI for laptop demos' },
       { label: 'Behaviour', value: 'Four skill files (.claude/skills/architecture-agent/), cached as the system prompt' },
+      { label: 'Live app', value: 'https://architecture-agent.vercel.app' },
     ],
     gates: [
       { theirs: 'Readback round (Write / Change / Add)', ours: 'Its answers come from the tech lead as agent questions; the document then goes to H2 (tech lead)' },
+      { theirs: 'Approval recorded on the run', ours: 'The H2 tech sign-off; POA reads it from the C6 result’s gate' },
       { theirs: 'Standards exception (reason + approver)', ours: 'Recorded with the approver; a production-affecting exception is L4 (security exception)' },
     ],
-    limits: ['Sessions live in memory; one process; no login', 'No evaluation set yet', 'Defaults in the standards (3 lakh users, p95 300/800 ms, 70% coverage) still to confirm'],
-    ownerDecisions: ['Confirm the standards defaults and the TDRF gate ID', 'Legal review of the DPDP guidance', 'Build 10–20 BRDs as an evaluation set'],
+    limits: [
+      'POA’s brief (P1-4) and result (P1-7) formats are drafts until POA confirms them',
+      'Runs on a public model API, not yet Claude on Bedrock India',
+      'No evaluation set yet',
+      'Defaults in the standards (3 lakh users, p95 300/800 ms, 70% coverage) still to confirm',
+    ],
+    ownerDecisions: ['Confirm the brief and result formats and the TDRF gate ID with POA', 'Legal review of the DPDP guidance', 'Build 10–20 BRDs as an evaluation set'],
+    walkthrough: '/team/architecture',
   },
   {
     id: 'context-agent',
@@ -327,10 +347,10 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
   },
   {
     id: 'arch-login', area: 'Security & privacy', severity: 'high', builds: ['Architecture Agent'],
-    title: 'The Architecture Agent runs on a personal login',
-    conflict: 'The demo drives the Claude Code CLI with the developer’s own login; deployment uses the Anthropic API directly. Sessions live in memory with no sign-in. The Blueprint keeps models inside TLE’s AWS account.',
-    why: 'Company requirements would be processed on a personal plan, outside TLE’s account and audit log.',
-    fix: 'In the pipeline it runs with the API backend through ask_ai() on Claude in Bedrock India, with SSO and saved sessions. Keep the personal login for laptop demos only.',
+    title: 'The Architecture Agent runs outside TLE’s AWS account',
+    conflict: 'Sessions now live in Postgres behind an API key, but the deployed app calls a public model API chosen in Settings (Claude, or an OpenAI-compatible provider such as Gemini’s free tier), and the laptop demo uses the developer’s own Claude Code login. The Blueprint keeps models inside TLE’s AWS account.',
+    why: 'Company requirements would be processed outside TLE’s account and audit log, and a free tier may use the data for training.',
+    fix: 'In the pipeline it runs with the API backend through ask_ai() on Claude in Bedrock India, with SSO. Allow free tiers only on made-up data, and keep the personal login for laptop demos only.',
     to: '/crew/agents/architecture',
     sources: [
       { doc: 'Architecture Agent', quote: 'For the demo it drives the local Claude Code CLI with the developer’s own login.' },
@@ -445,7 +465,7 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
   {
     id: 'pilot-readiness', area: 'Maturity & cost', severity: 'medium', builds: ['Build Agent', 'Context Agent', 'POA', 'Architecture Agent'],
     title: 'What still stands between the builds and the pilot',
-    conflict: 'The Build Agent has no code, the Context Agent is not deployed, POA has no coding agent registered, and the Architecture Agent is live-tested to round 1. None has an evaluation set yet.',
+    conflict: 'The Build Agent has no code, the Context Agent is not deployed, POA has no coding agent registered, and the Architecture Agent is deployed but its POA brief and result formats are still drafts. None has an evaluation set yet.',
     why: 'The pilot starts in January; the live run is 18–31 December.',
     fix: 'By 18 Dec: deploy the Context Agent on one pilot repo, register a coding agent with POA, run the Architecture Agent end to end on two past TDRF requests, and build 20–30 finished requests as an evaluation set for every agent.',
     to: '/roadmap',

@@ -4,6 +4,7 @@ import { TechReveal } from '../../components/RoleHints';
 import type { TeamBuild } from '../../domain/teamAgents';
 import { useStore } from '../../store/useStore';
 import { AgentAvatar } from '../../ui/Avatar';
+import { LinkButton } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { StatusBadge } from './StatusBadge';
 
@@ -123,6 +124,12 @@ export function BuildCard({ build }: { build: TeamBuild }) {
           )}
         </span>
       </div>
+
+      {build.walkthrough && (
+        <LinkButton to={build.walkthrough} variant="primary" size="sm" className="mt-3" iconRight={<ArrowRight size={14} />}>
+          Walk through one run
+        </LinkButton>
+      )}
 
       <div className="mt-4 flex flex-wrap gap-2">
         {build.numbers.map((n) => (

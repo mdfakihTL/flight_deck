@@ -106,7 +106,13 @@ export function ArchitecturePage() {
           <EmptyState
             icon={<Unplug size={22} />}
             title="The Architecture Agent is not connected yet"
-            body={<span data-testid="arch-not-configured">FlightDeck’s server needs ARCH_AGENT_URL and ARCH_AGENT_KEY (FlightDeck’s own client key on the agent). Designs already made still show below.</span>}
+            body={
+              <>
+                <span data-testid="arch-not-configured" className="block">FlightDeck’s server needs ARCH_AGENT_URL and ARCH_AGENT_KEY (FlightDeck’s own client key on the agent). Designs already made still show below.</span>
+                <span className="mt-2 block">Requests to POA reach the Architecture Agent through POA: its questions show on the request in Ask POA, for developers and tech leads to answer there.</span>
+              </>
+            }
+            action={<LinkButton to="/poa" icon={<ArrowRight size={15} />}>Open Ask POA</LinkButton>}
           />
         </div>
       )}

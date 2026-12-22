@@ -9,7 +9,7 @@ import type { Permission, Role } from './types';
  */
 
 export type ScreenId =
-  | 'home' | 'requests' | 'approvals' | 'architecture' | 'crew' | 'team' | 'hangar' | 'memory'
+  | 'home' | 'requests' | 'poa' | 'approvals' | 'architecture' | 'crew' | 'team' | 'hangar' | 'memory'
   | 'budgets' | 'rules' | 'controls' | 'automations' | 'audit' | 'scoreboard' | 'roadmap';
 
 export interface ScreenAccess {
@@ -33,6 +33,7 @@ const APPROVERS: readonly Permission[] = [
 export const SCREENS: readonly ScreenAccess[] = [
   { id: 'home', path: '/', label: 'Home', everyone: true, why: 'Everyone starts here.' },
   { id: 'requests', path: '/requests', label: 'Requests', everyone: true, why: 'Everyone raises and follows requests; walls decide what each person sees inside.' },
+  { id: 'poa', path: '/poa', label: 'Ask POA', everyone: true, why: 'Everyone can follow their requests to POA; the server decides who raises, answers and approves what.' },
   { id: 'approvals', path: '/approvals', label: 'Approvals', everyone: true, why: 'Everyone has decisions to make; the list only shows yours.' },
   // Live: the team's Architecture Agent through FlightDeck's API, which checks the same roles on every call.
   { id: 'architecture', path: '/architecture', label: 'Architecture', roles: ['developer', 'tech_lead', 'head_of_tech', 'admin'], why: 'It is for the people who design and sign off new systems: developers, tech leads, the Head of Technology and the pipeline owner.' },

@@ -1,7 +1,7 @@
 import { ArrowUpRight, Bot, ListOrdered } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { maySpend, POLICY_INFO, rupeesToTokens, usedRatio } from '../../domain/budget';
+import { isUnset, maySpend, POLICY_INFO, rupeesToTokens, usedRatio } from '../../domain/budget';
 import { compact, rupees, rupeesShort } from '../../domain/format';
 import type { Department, DeptBudget } from '../../domain/types';
 import { StatusPill } from '../../components/badges';
@@ -102,7 +102,7 @@ export function DeptDrawer({ dept, ctx, onClose }: DeptDrawerProps) {
         <div className="space-y-7">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <HealthBadge ratio={ratio} />
+              <HealthBadge ratio={ratio} unset={isUnset(budget)} />
               <span className="text-[12.5px] text-muted">Forecast for the month: {rupees(forecastEnd(budget.spentMTD, ctx))}</span>
             </div>
             <div className="rounded-2xl border border-line bg-surface-2/60 p-3">

@@ -11,8 +11,10 @@ agents **read back** every instruction like pilots, every request has a **case f
 action goes into a **black box**. FlightDeck is where the people sit: they see everything, decide at
 every gate and can pause anything.
 
-> The demo floor runs in the browser on **made-up demo data**. No real request, person or system is
-> touched. Sign-in and the Opportunity Radar's agents go through FlightDeck's API. Money and capacity figures come from the Idea Pitch and the jury response and are
+> FlightDeck opens **without demo data**: only real data shows, and screens that aren't connected yet say so.
+> Sign-in, Ask POA, the Architecture Agent and the Opportunity Radar go through FlightDeck's API. The made-up
+> demo (the scripted requests, budgets and crew history) is kept, and the super admin can bring it back: see
+> [Demo data](#demo-data). Money and capacity figures come from the Idea Pitch and the jury response and are
 > **estimates (\*)** until the baseline is validated.
 
 ## Run it
@@ -145,21 +147,43 @@ already has. It uses the Radar's own key, tags each call `RADAR-<card id>` as th
 and asks only the agent's fixed question plus the cards. Answers marked *unconfirmed* reach the agent as leads,
 not facts, and the run says so. If project memory doesn't answer, the agent still runs from the card alone.
 
-### Handy links for the demo
+### Demo data
+
+The made-up data is hidden, not deleted: it lives in `src/data`. One switch, off by default, shows or hides it
+**for everyone**, and only the **super admin** can change it:
+
+1. Sign in as the super admin and open the account menu (your seat, top left of the top bar).
+2. Under the seats, flip **Demo data**. The page reloads in the new mode; other people get it the next time
+   they open or refresh FlightDeck.
+
+The setting is kept on FlightDeck's server (`POST /api/admin/demo-data`), which refuses every other account and
+records each change in its audit log. There is no link or build option for it. What people do in the demo and
+what they do without it are saved apart, so neither ever shows the other's data.
+
+With it off, the time machine, the demo clock, missions, "Play a request" and the Radar's "Understand this
+module" walkthrough are hidden too, because they only work on made-up data. Budgets, pauses and rules can still
+be changed, but they aren't connected to the real agents yet: those screens say the change stays in this browser.
+
+In code: `DEMO_DATA` in `src/config/demoData.ts`; the empty start is `src/data/liveStart.ts`.
+
+### Handy links
+
 
 Add options to the address (before the `#`):
 
 | Option | Example | Effect |
 |---|---|---|
 | `as` | `?as=kabir` | Super admin only: start in a seat (asha, rohan, kabir, farah, ishita, vikram, rajiv, neha, sam, imran, meera). A seat account always sits in its own seat. |
-| `era` | `?era=scale` | Start in a roadmap phase: `pilot`, `scale`, `company`, `unified` |
+| `era` | `?era=scale` | Demo data only: start in a roadmap phase: `pilot`, `scale`, `company`, `unified` |
 | `theme` | `?theme=night` | `day`, `night` or `auto` |
 | `depth` | `?depth=expert` | `simple` (plain words) or `expert` (IDs, readbacks, SQL, models, tokens) |
-| `reset` | `?reset=1` | Fresh scenario, ignoring the saved demo |
+| `reset` | `?reset=1` | Fresh start, ignoring what this browser saved |
 
 Example: `dist/index.html?as=rohan&theme=night#/approvals`
 
 ## The 10-minute jury demo
+
+Turn the [demo data](#demo-data) on first: these steps use the made-up requests.
 
 1. **The story** (`/welcome`). The crew map plays on its own: Flight Control in the middle,
    agents in walled lanes, messages flowing as hand-off → readback → confirm. Pick a seat.
@@ -247,7 +271,8 @@ src/
     agentCard.ts the agent-card schema (zod) and import
     missions.ts  guided missions per role
     engine/      the simulation: tick (agents work 24×7, people 9–6), gates, approvals, capture, actions
-  data/          the demo scenario per roadmap phase (9 scripted requests + background traffic)
+  config/        the demo data switch
+  data/          the empty start, and the demo scenario per roadmap phase (9 scripted requests + background traffic)
   store/         zustand store: runs domain actions as the current persona, missions, clock, saving
   ui/ components/ layout/   design system, shared widgets, app shell
   features/      one folder per screen area

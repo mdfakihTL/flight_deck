@@ -2,7 +2,7 @@ import type { SimState } from '../../domain/engine/state';
 import { ERAS } from '../../domain/era';
 import { stepById } from '../../domain/pipeline';
 import { hashSeed, nextRandom } from '../../domain/rng';
-import type { Agent, Lane, ModelProvider, ModelTier, Subagent, SubagentKind, SubagentScope } from '../../domain/types';
+import type { Agent, AgentStats, Lane, ModelProvider, ModelTier, Subagent, SubagentKind, SubagentScope } from '../../domain/types';
 import { laneVar } from '../../ui/colors';
 
 /** Helpers shared by the Crew screens (map, cards, detail, subagents). */
@@ -131,6 +131,16 @@ export function costTone(ratio: number): string {
 
 export function pctText(v: number): string {
   return `${Math.round(v * 100)}%`;
+}
+
+/** Trust is earned from evidence: none before the first job, unless it was given some. */
+export function isRated(agent: Pick<Agent, 'trust' | 'stats'>): boolean {
+  return agent.stats.jobsDone > 0 || agent.trust > 0;
+}
+
+/** A rate, or a dash while the agent has no measured jobs (0% would read as "always wrong"). */
+export function measuredPct(stats: Pick<AgentStats, 'jobsDone' | 'readbackMatch' | 'firstPass'>, key: 'readbackMatch' | 'firstPass'): string {
+  return stats.jobsDone > 0 ? pctText(stats[key]) : '–';
 }
 
 export function slugify(text: string): string {

@@ -8,7 +8,7 @@ import { activeJobs } from '../../../store/selectors';
 import { useStore } from '../../../store/useStore';
 import { Card } from '../../../ui/Card';
 import { CountUp, ProgressRing } from '../../../ui/Meters';
-import { pctText } from '../crewHelpers';
+import { isRated, measuredPct } from '../crewHelpers';
 
 function FieldCard({ icon, title, items, tone }: { icon: ReactNode; title: string; items: string[]; tone?: 'never' }) {
   return (
@@ -60,6 +60,7 @@ function Jobs({ agentId }: { agentId: string }) {
 
 export function OverviewTab({ agent }: { agent: Agent }) {
   const rank = trustRank(agent.trust);
+  const rated = isRated(agent);
   const planned = agent.status === 'planned';
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -75,12 +76,12 @@ export function OverviewTab({ agent }: { agent: Agent }) {
       <div className="space-y-4">
         <Card>
           <div className="flex items-center gap-4">
-            <ProgressRing value={agent.trust / 100} size={76} stroke={8} color="var(--good)" label={`Trust ${agent.trust} of 100`}>
-              <span className="font-display text-xl font-extrabold text-ink">{agent.trust}</span>
+            <ProgressRing value={agent.trust / 100} size={76} stroke={8} color="var(--good)" label={rated ? `Trust ${agent.trust} of 100` : 'Trust not rated yet'}>
+              <span className="font-display text-xl font-extrabold text-ink">{rated ? agent.trust : '–'}</span>
             </ProgressRing>
             <div>
               <div className="text-[12px] font-bold uppercase tracking-widest text-faint">Trust rank</div>
-              <div className="font-display text-2xl font-extrabold text-ink">{planned ? 'Not started' : rank}</div>
+              <div className="font-display text-2xl font-extrabold text-ink">{planned ? 'Not started' : rated ? rank : 'Not rated yet'}</div>
               <p className="text-[12px] text-muted">Earned from evidence. It never lowers an approval level.</p>
             </div>
           </div>
@@ -93,11 +94,11 @@ export function OverviewTab({ agent }: { agent: Agent }) {
             </div>
             <div>
               <dt className="text-muted">Readback right</dt>
-              <dd className="font-display text-lg font-extrabold text-ink">{pctText(agent.stats.readbackMatch)}</dd>
+              <dd className="font-display text-lg font-extrabold text-ink">{measuredPct(agent.stats, 'readbackMatch')}</dd>
             </div>
             <div>
               <dt className="text-muted">Accepted first time</dt>
-              <dd className="font-display text-lg font-extrabold text-ink">{pctText(agent.stats.firstPass)}</dd>
+              <dd className="font-display text-lg font-extrabold text-ink">{measuredPct(agent.stats, 'firstPass')}</dd>
             </div>
             <div>
               <dt className="text-muted">Typical job</dt>

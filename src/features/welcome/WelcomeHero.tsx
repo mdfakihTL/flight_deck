@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowDown, Bot, Inbox, LayoutDashboard, Moon, PlayCircle, Sun } from 'lucide-react';
+import { DEMO_DATA } from '../../config/demoData';
 import { fmtDayTime, isOfficeHours } from '../../domain/time';
 import { kpis } from '../../store/selectors';
 import { useStore } from '../../store/useStore';
@@ -64,7 +65,7 @@ export function WelcomeHero() {
       <div className="relative mx-auto grid max-w-350 items-center gap-6 px-4 pt-10 pb-12 sm:px-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:pt-14 lg:pb-16">
         <div className="relative z-10">
           <motion.div {...enter(0)} className="mb-4 inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-accent-soft px-3 py-1 text-[12px] font-bold tracking-[0.08em] text-ink uppercase">
-            Delulu Solutions · TLE AIdeathon 2026 · Blueprint demo
+            Delulu Solutions · TLE AIdeathon 2026{DEMO_DATA && ' · Blueprint demo'}
           </motion.div>
           <motion.h1 id="fd-hero-title" {...enter(0.05)} className="font-display text-[clamp(56px,9vw,116px)] leading-[0.9] font-extrabold tracking-[-0.045em]">
             <span className="bg-[linear-gradient(120deg,var(--ink)_35%,var(--accent)_75%,var(--memory))] bg-clip-text text-transparent">FlightDeck</span>
@@ -86,7 +87,7 @@ export function WelcomeHero() {
               60-second tour
             </Button>
           </motion.div>
-          <LiveLine />
+          {DEMO_DATA && <LiveLine />}
         </div>
         <motion.div {...(calm ? {} : { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 1, delay: 0.15 } })} className="relative min-h-90 lg:min-h-140">
           <Orbits />

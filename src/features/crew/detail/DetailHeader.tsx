@@ -1,5 +1,6 @@
 import { ArrowLeft, CircleDashed, DraftingCompass, GitCommitVertical, Pause, Play, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DEMO_DATA } from '../../../config/demoData';
 import { LaneBadge } from '../../../components/badges';
 import { NeedRole } from '../../../components/RoleHints';
 import { ARCHITECTURE_PATH } from '../../../domain/architecture';
@@ -86,7 +87,13 @@ export function DetailHeader({ agent }: { agent: Agent }) {
     const prev = previousVersion(agent.version);
     const nv = nextVersion(agent.version);
     updateAgent(agent.id, { model: { ...agent.model } });
-    toast({ tone: 'good', title: `Rolled back to ${prev}’s settings`, body: `${agent.name} now runs ${prev}’s prompt, model and tools, saved as ${nv}. Agents are versioned like code, so a bad change is one click to undo.` });
+    toast({
+      tone: 'good',
+      title: `Rolled back to ${prev}’s settings`,
+      body: DEMO_DATA
+        ? `${agent.name} now runs ${prev}’s prompt, model and tools, saved as ${nv}. Agents are versioned like code, so a bad change is one click to undo.`
+        : `Saved as ${nv} in this browser only. The real ${agent.name} agent is unchanged.`,
+    });
   };
   return (
     <header className="mb-6">
@@ -118,7 +125,7 @@ export function DetailHeader({ agent }: { agent: Agent }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!planned && agent.status !== 'draft' && (
-            <Tip text={mayPause ? 'Its jobs wait where they are. Nothing is lost.' : 'Only the pipeline owner, Head of Tech or Security can pause agents.'}>
+            <Tip text={mayPause ? (DEMO_DATA ? 'Its jobs wait where they are. Nothing is lost.' : 'Marks it paused in this browser only. The real agent keeps running.') : 'Only the pipeline owner, Head of Tech or Security can pause agents.'}>
               <Button
                 variant={agent.status === 'paused' ? 'primary' : 'secondary'}
                 icon={agent.status === 'paused' ? <Play size={15} /> : <Pause size={15} />}

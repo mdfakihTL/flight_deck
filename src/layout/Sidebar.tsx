@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ChevronDown, Lock, PanelLeftClose, Plane, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { DEMO_DATA } from '../config/demoData';
 import { actionableCount } from '../store/selectors';
 import { ROLES } from '../domain/roles';
 import type { Role } from '../domain/types';
@@ -50,7 +51,7 @@ function useMyNav(): { groups: NavGroup[]; shown: number } {
 }
 
 /** Simple view: the everyday screens plus the few each role lives in. Everything else sits under "More". */
-const EVERYDAY = ['/', '/requests', '/approvals'];
+const EVERYDAY = DEMO_DATA ? ['/', '/requests', '/approvals'] : ['/', '/poa', '/requests', '/approvals'];
 const ROLE_SCREENS: Record<Role, string[]> = {
   requester: [],
   product_owner: ['/scoreboard'],

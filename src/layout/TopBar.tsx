@@ -1,6 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, FastForward, KeyRound, LogOut, Menu, Moon, PanelLeftOpen, Pause, Play, RotateCcw, ShieldCheck, Sun, SunMoon, Trophy } from 'lucide-react';
+import { DEMO_DATA } from '../config/demoData';
 import { ChangePasswordDialog } from '../auth/ChangePasswordDialog';
+import { DemoDataSwitch } from '../auth/DemoDataSwitch';
 import { useAuth } from '../auth/useAuth';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLAYABLE } from '../data/people';
@@ -173,6 +175,7 @@ export function PersonaSwitcher() {
         <div className="mx-2 mt-1 rounded-xl bg-surface-2 px-3 py-2 text-[12px] text-muted">
           Lane walls: {Object.values(LANES).slice(0, 4).map((l) => l.label).join(' · ')}. Only finished work crosses, through Flight Control.
         </div>
+        <DemoDataSwitch />
         <AccountFooter
           onDone={() => setOpen(false)}
           onChangePassword={() => {
@@ -349,21 +352,26 @@ export function MissionsButton({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+/** Demo data off: what this browser saved (budgets, pauses, rules, drafts) can still be cleared. */
+const RESET = DEMO_DATA
+  ? { label: 'Reset the demo', ask: 'Reset the demo?', body: 'Requests, budgets, agents and missions go back to the start of this phase.', go: 'Reset everything' }
+  : { label: 'Start fresh', ask: 'Start fresh?', body: 'Clears the budgets, pauses, rules and agent drafts saved in this browser. Nothing on the server changes.', go: 'Clear this browser' };
+
 export function ResetButton() {
   const { resetDemo } = useActions();
   const [ask, setAsk] = useState(false);
   const ref = useClickAway(ask, () => setAsk(false));
   return (
     <div ref={ref} className="relative">
-      <IconButton label="Reset the demo" onClick={() => setAsk((v) => !v)}>
+      <IconButton label={RESET.label} onClick={() => setAsk((v) => !v)}>
         <RotateCcw size={17} />
       </IconButton>
       <Popover open={ask} align="right" width={280}>
         <div className="p-2">
-          <div className="text-sm font-bold text-ink">Reset the demo?</div>
-          <div className="mt-1 text-[12.5px] text-muted">Requests, budgets, agents and missions go back to the start of this phase.</div>
+          <div className="text-sm font-bold text-ink">{RESET.ask}</div>
+          <div className="mt-1 text-[12.5px] text-muted">{RESET.body}</div>
           <button type="button" className="mt-3 w-full rounded-lg bg-bad px-3 py-1.5 text-[13px] font-semibold text-white" onClick={() => { resetDemo(); setAsk(false); }}>
-            Reset everything
+            {RESET.go}
           </button>
         </div>
       </Popover>
@@ -387,7 +395,7 @@ function DockedMenuButton() {
 }
 
 export function TopBar({ onMenu, onMissions }: { onMenu: () => void; onMissions: () => void }) {
-  // Simple view's top bar has no speed controls, so the view switch fits in it from xl.
+  // Without the demo's speed controls (Simple view, or demo data off) the view switch fits in it from xl.
   const expert = useExpert();
   return (
     <div className="fd-glass sticky top-0 z-40 border-b border-line">
@@ -398,15 +406,16 @@ export function TopBar({ onMenu, onMissions }: { onMenu: () => void; onMissions:
         </IconButton>
         <DockedMenuButton />
         <PersonaSwitcher />
-        <EraSwitcher />
+        {DEMO_DATA && <EraSwitcher />}
         <div className="order-last flex w-full items-center justify-end gap-2 md:order-none md:ml-auto md:w-auto">
-          <ClockControls />
-          <div className={expert ? 'hidden 2xl:block' : 'hidden xl:block'}>
+          {DEMO_DATA && <ClockControls />}
+          <div className={expert && DEMO_DATA ? 'hidden 2xl:block' : 'hidden xl:block'}>
             <ViewToggles />
           </div>
         </div>
+        {/* The time machine, the demo clock and missions only make sense on the demo data. */}
         <div className="ml-auto flex items-center gap-2 md:ml-0">
-          <MissionsButton onOpen={onMissions} />
+          {DEMO_DATA && <MissionsButton onOpen={onMissions} />}
           <ResetButton />
         </div>
       </div>

@@ -95,7 +95,7 @@ export function AuditPage() {
           <Header />
           {rows.length === 0 ? (
             <div className="p-4">
-              <EmptyState title="Nothing matches" body="Try another filter, or clear the search." action={<Button size="sm" onClick={() => onChange(EMPTY_FILTER)}>Clear filters</Button>} />
+              {audit.length === 0 ? <EmptyState title="Nothing recorded yet" body="Every action by a person, an agent or the rules shows here as it happens." /> : <EmptyState title="Nothing matches" body="Try another filter, or clear the search." action={<Button size="sm" onClick={() => onChange(EMPTY_FILTER)}>Clear filters</Button>} />}
             </div>
           ) : (
             <ol className="divide-y divide-line" aria-label="Black box entries, newest first">

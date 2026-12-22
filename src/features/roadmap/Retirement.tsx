@@ -1,6 +1,7 @@
 import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { ERAS, MIGRATION } from '../../domain/era';
 import type { RequestItem } from '../../domain/types';
 import { useStore } from '../../store/useStore';
@@ -63,11 +64,11 @@ function KeyLookup() {
 /** The user's future vision: one app, reached in four steps with exit criteria (strangler pattern). */
 export function Retirement() {
   const era = useStore((s) => s.sim.era);
-  const currentIndex = MIGRATION.findIndex((m) => m.era === era);
+  const currentIndex = DEMO_DATA ? MIGRATION.findIndex((m) => m.era === era) : -1;
   return (
     <Card>
       <CardHeader eyebrow="Retiring TDRF and JIRA" title="One app, without a big bang" subtitle="Each stage has to earn the next: FlightDeck takes over a job only when it already does it better, and people can always fall back." />
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className={cn('grid gap-4', DEMO_DATA && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}>
         <ol className="relative space-y-3">
           {MIGRATION.map((m, i) => {
             const e = ERAS.find((x) => x.id === m.era);
@@ -89,7 +90,7 @@ export function Retirement() {
             );
           })}
         </ol>
-        <KeyLookup />
+        {DEMO_DATA && <KeyLookup />}
       </div>
     </Card>
   );

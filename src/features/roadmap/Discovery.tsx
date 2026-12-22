@@ -1,9 +1,11 @@
 import { Radar, ShieldCheck, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
+import { DEMO_DATA } from '../../config/demoData';
 import { DEPARTMENTS } from '../../data/org';
 import { RECIPE } from '../../domain/pipeline';
 import { Card, CardHeader } from '../../ui/Card';
 import { Heatmap } from '../../ui/charts';
+import { cn } from '../../ui/cn';
 import { DISCOVERY_GUARDRAILS, DISCOVERY_ROWS, MOCHI_POINTS } from './roadmapData';
 
 /** Work Discovery: where people lose time, by department and recipe step (demo, team level only). */
@@ -19,8 +21,8 @@ export function DiscoveryHeatmap() {
     [rows, cols],
   );
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <Card>
+    <div className={cn('grid gap-4', DEMO_DATA && 'xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]')}>
+      {DEMO_DATA && <Card>
         <CardHeader icon={<Radar size={18} />} eyebrow="After the backlog clears (31 Mar)" title="Work Discovery: where time is lost" subtitle="Hours lost a month, by department and recipe step. Demo figures; the agent proposes and people decide." />
         <Heatmap rows={rows} cols={cols} values={values} color="var(--accent)" format={(v) => `${v} h`} label="Hours lost a month by department and recipe step" />
         <div className="mt-4">
@@ -38,8 +40,8 @@ export function DiscoveryHeatmap() {
           </ol>
           <p className="mt-2 text-[12px] text-muted">Each becomes a pre-filled TDRF request with a named business owner, who confirms or drops it.</p>
         </div>
-      </Card>
-      <div className="space-y-4">
+      </Card>}
+      <div className={DEMO_DATA ? 'space-y-4' : 'grid gap-4 lg:grid-cols-2'}>
         <Card>
           <CardHeader icon={<ShieldCheck size={18} />} eyebrow="Guardrails" title="Finds work, never watches people" />
           <ul className="space-y-1.5 text-[13px] text-ink-2">

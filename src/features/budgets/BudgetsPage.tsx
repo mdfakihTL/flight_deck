@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Eye, Fuel, HandCoins, PencilRuler } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { LocalOnlyNote } from '../../components/LocalOnlyNote';
 import { DEPARTMENTS } from '../../data/org';
 import { deptRunsOwnPipeline } from '../../domain/era';
 import { rupees } from '../../domain/format';
@@ -59,6 +60,7 @@ export function BudgetsPage() {
         lede="Agents cost money every time they think. Each department has a monthly budget, every agent a daily ceiling, and nothing ever spends past them without a person saying so."
         actions={canSet ? <Badge tone="accent" icon={<PencilRuler size={12} />}>You can set budgets</Badge> : <Badge icon={<Eye size={12} />}>View only</Badge>}
       />
+      <LocalOnlyNote>No real AI spend is connected yet, so every amount starts at zero. Budgets you set here are kept in this browser only.</LocalOnlyNote>
       <TopUpBanner onOpen={setOpen} />
       <CompanyStrip />
       <Section title="Departments" subtitle="Tap a department to see its month, who spent the money and on what.">

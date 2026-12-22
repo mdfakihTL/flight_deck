@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Archive, History, MapPin } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { DEMO_DATA } from '../../config/demoData';
 import { ERAS, MODES } from '../../domain/era';
 import type { Agent, Era, EraInfo } from '../../domain/types';
 import { useActions } from '../../store/hooks';
@@ -61,11 +62,13 @@ function PhaseCard({ e, current, agents, more, onJump, i }: { e: EraInfo; curren
           <Archive size={15} className="mt-0.5 shrink-0" aria-hidden="true" /> No new agents: the whole crew works natively, and TDRF and JIRA become read-only archives.
         </div>
       )}
-      <div className="mt-auto pt-4">
-        <Button size="sm" variant={current ? 'secondary' : 'primary'} disabled={current} icon={<History size={14} />} onClick={() => onJump(e.id)} className="w-full">
-          {current ? 'Showing this phase' : 'Jump here'}
-        </Button>
-      </div>
+      {DEMO_DATA && (
+        <div className="mt-auto pt-4">
+          <Button size="sm" variant={current ? 'secondary' : 'primary'} disabled={current} icon={<History size={14} />} onClick={() => onJump(e.id)} className="w-full">
+            {current ? 'Showing this phase' : 'Jump here'}
+          </Button>
+        </div>
+      )}
     </motion.li>
   );
 }
@@ -87,7 +90,7 @@ export function PhaseTimeline() {
     <>
       <ol className="relative grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
         {ERAS.map((e, i) => (
-          <PhaseCard key={e.id} e={e} i={i} current={e.id === era} agents={e.phase < 4 ? byPhase[e.phase - 1] : []} more={e.phase === 3 ? Math.max(0, target - known) : 0} onJump={setAsk} />
+          <PhaseCard key={e.id} e={e} i={i} current={DEMO_DATA && e.id === era} agents={e.phase < 4 ? byPhase[e.phase - 1] : []} more={e.phase === 3 ? Math.max(0, target - known) : 0} onJump={setAsk} />
         ))}
       </ol>
       <Modal

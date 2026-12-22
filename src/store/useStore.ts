@@ -1,5 +1,7 @@
 import { create } from 'zustand';
+import { DEMO_DATA } from '../config/demoData';
 import { AUTOMATION_CATALOG } from '../data/automations';
+import { liveStart } from '../data/liveStart';
 import { DEFAULT_PERSONA_ID, NPC_FOR_ROLE, PLAYABLE, personaById } from '../data/people';
 import { buildScenario } from '../data/scenario';
 import * as A from '../domain/engine/actions';
@@ -141,8 +143,16 @@ export interface AppState {
 
 const DEFAULT_PREFS: Prefs = { theme: 'auto', depth: 'simple', reduceMotion: false, soundOn: false, sidebar: true, techOpen: true };
 
+/** Demo data on: the scripted scenario of a phase. Off: an empty, real start at the real time. */
+const SESSION_KEY = DEMO_DATA ? KEYS.session : KEYS.liveSession;
+const MINUTE_MS = 60_000;
+
+function startSim(era: Era): SimState {
+  return DEMO_DATA ? buildScenario(era) : liveStart(Date.now());
+}
+
 function loadSession(): SessionSave | null {
-  const s = readJson<SessionSave>(KEYS.session);
+  const s = readJson<SessionSave>(SESSION_KEY);
   if (!s || s.version !== STATE_VERSION || !s.sim || s.sim.version !== STATE_VERSION) return null;
   return s;
 }
@@ -178,7 +188,7 @@ function linkOptions(): { as?: string; era?: Era; theme?: ThemePref; depth?: Dep
 export const useStore = create<AppState>()((set, get) => {
   const link = linkOptions();
   const fromStorage = typeof window !== 'undefined' && !link.reset ? loadSession() : null;
-  const saved = fromStorage && (!link.era || fromStorage.sim.era === link.era) ? fromStorage : null;
+  const saved = fromStorage && (!DEMO_DATA || !link.era || fromStorage.sim.era === link.era) ? fromStorage : null;
 
   const me = (): Persona => personaById(get().personaId) ?? PLAYABLE[0];
 
@@ -199,13 +209,15 @@ export const useStore = create<AppState>()((set, get) => {
   }
 
   function applyEvent(e: DomainEvent): void {
+    if (!DEMO_DATA) return; // missions are tasks on the demo's requests
     const { missionsDone } = get();
     const done = completedBy(MISSIONS, missionsDone, e);
     if (!done.length) return;
     set((s) => ({ missionsDone: [...s.missionsDone, ...done.map((m) => m.id)], celebrations: [...s.celebrations, ...done] }));
   }
 
-  const initialSim = saved?.sim ?? buildScenario(link.era ?? 'pilot');
+  const savedSim = saved && !DEMO_DATA ? { ...saved.sim, now: Date.now() } : saved?.sim;
+  const initialSim = savedSim ?? startSim(link.era ?? 'pilot');
   const basePrefs = typeof window !== 'undefined' ? loadPrefs() : DEFAULT_PREFS;
   const prefs: Prefs = {
     ...basePrefs,
@@ -236,14 +248,19 @@ export const useStore = create<AppState>()((set, get) => {
         set(id === null ? { seatLock: null } : { seatLock: id, personaId: id });
       },
       setEra: (era) => {
-        set({ sim: buildScenario(era), clock: { ...get().clock, fastForwardTo: undefined } });
+        if (!DEMO_DATA) return; // the time machine only moves the demo
+        set({ sim: startSim(era), clock: { ...get().clock, fastForwardTo: undefined } });
         applyEvent({ type: EV.eraChanged, data: { era }, role: me().role, personaId: me().id });
         pushToast({ tone: 'info', title: 'Time machine', body: 'The floor now shows this phase of the roadmap.' });
       },
       resetDemo: () => {
-        removeKey(KEYS.session);
-        set({ sim: buildScenario(get().sim.era), missionsDone: [], celebrations: [], toasts: [], nightReportOpen: false, clock: { playing: true, perSecond: SPEEDS[0].perSecond } });
-        pushToast({ tone: 'good', title: 'Demo reset', body: 'Back to the start of the scenario. Missions cleared.' });
+        removeKey(SESSION_KEY);
+        set({ sim: startSim(get().sim.era), missionsDone: [], celebrations: [], toasts: [], nightReportOpen: false, clock: { playing: true, perSecond: SPEEDS[0].perSecond } });
+        pushToast(
+          DEMO_DATA
+            ? { tone: 'good', title: 'Demo reset', body: 'Back to the start of the scenario. Missions cleared.' }
+            : { tone: 'good', title: 'Started fresh', body: 'What this browser had saved is cleared.' },
+        );
       },
       setTheme: (theme) => {
         const prefs = { ...get().prefs, theme };
@@ -282,6 +299,12 @@ export const useStore = create<AppState>()((set, get) => {
       setSpeed: (perSecond) => set((s) => ({ clock: { ...s.clock, perSecond, playing: true } })),
       advanceReal: (seconds) => {
         const { clock, sim } = get();
+        if (!DEMO_DATA) {
+          // No simulation: the clock is the real one, moved once a minute.
+          const real = Date.now();
+          if (Math.floor(real / MINUTE_MS) !== Math.floor(sim.now / MINUTE_MS)) set({ sim: { ...sim, now: real } });
+          return;
+        }
         if (clock.fastForwardTo) {
           const target = clock.fastForwardTo;
           const step = Math.max(1, Math.round(FAST_FORWARD_PER_SECOND * seconds));
@@ -302,12 +325,14 @@ export const useStore = create<AppState>()((set, get) => {
         set({ sim: after, nightReportOpen: get().nightReportOpen || (after.nightReport !== before && Boolean(after.nightReport)) });
       },
       skipNight: () => {
+        if (!DEMO_DATA) return;
         const { sim } = get();
         const evening = istDayStart(sim.now) + 18 * HOUR;
         const target = nextMorning(Math.max(sim.now, evening));
         set((s) => ({ clock: { ...s.clock, fastForwardTo: target } }));
       },
       jumpHours: (hours) => {
+        if (!DEMO_DATA) return;
         const { sim } = get();
         set({ sim: advanceTo(sim, sim.now + hours * HOUR, NPC_FOR_ROLE) });
       },
@@ -374,7 +399,7 @@ export const useStore = create<AppState>()((set, get) => {
 if (typeof window !== 'undefined') {
   const save = throttle((s: AppState) => {
     const data: SessionSave = { version: STATE_VERSION, sim: s.sim, personaId: s.personaId, missionsDone: s.missionsDone };
-    writeJson(KEYS.session, data);
+    writeJson(SESSION_KEY, data);
   }, 4000);
   useStore.subscribe((s) => save(s));
 }

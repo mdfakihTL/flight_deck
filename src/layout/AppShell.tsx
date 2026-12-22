@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { DEMO_DATA } from '../config/demoData';
 import { useStore } from '../store/useStore';
 import { cn } from '../ui/cn';
 import { Toaster } from '../ui/Toaster';
@@ -54,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </AnimatePresence>
       <div className={cn('transition-[padding] duration-200', sidebarOpen ? 'lg:pl-62' : 'lg:pl-0')}>
         <TopBar onMenu={() => setMenu(true)} onMissions={() => setMissions(true)} />
-        <div className={cn('flex justify-end px-3 pt-3 sm:px-5', expert ? '2xl:hidden' : 'xl:hidden')}>
+        <div className={cn('flex justify-end px-3 pt-3 sm:px-5', expert && DEMO_DATA ? '2xl:hidden' : 'xl:hidden')}>
           <ViewToggles />
         </div>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-375 px-3 pt-6 pb-16 outline-none sm:px-6">
@@ -68,9 +69,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </motion.div>
         </main>
       </div>
-      <MissionsDrawer open={missions} onClose={() => setMissions(false)} />
-      <MissionCelebration />
-      <NightReportModal />
+      {DEMO_DATA && (
+        <>
+          <MissionsDrawer open={missions} onClose={() => setMissions(false)} />
+          <MissionCelebration />
+          <NightReportModal />
+        </>
+      )}
       <Toaster />
     </div>
   );

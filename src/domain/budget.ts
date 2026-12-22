@@ -22,6 +22,11 @@ export function usedRatio(b: Pick<DeptBudget, 'monthly' | 'spentMTD'>): number {
   return b.spentMTD / b.monthly;
 }
 
+/** No monthly amount and nothing spent: the budget was never set, which is not the same as used up. */
+export function isUnset(b: Pick<DeptBudget, 'monthly' | 'spentMTD'>): boolean {
+  return b.monthly <= 0 && b.spentMTD <= 0;
+}
+
 export function healthOf(ratio: number): BudgetHealth {
   if (ratio >= 1) return 'over';
   if (ratio >= 0.8) return 'warn';

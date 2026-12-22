@@ -1,5 +1,6 @@
 import { Eye, EyeOff, LogIn, Plane } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { DEMO_DATA } from '../config/demoData';
 import { PLAYABLE } from '../data/people';
 import { ROLES } from '../domain/roles';
 import { ThemeEffect } from '../layout/Effects';
@@ -154,7 +155,7 @@ export function LoginPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[12.5px] text-faint">Made-up people and demo data. Delulu Solutions · TLE AIdeathon 2026.</p>
+          <p className="mt-4 text-[12.5px] text-faint">{DEMO_DATA ? 'Made-up people and demo data. ' : 'Seat names are placeholders, not colleagues. '}Delulu Solutions · TLE AIdeathon 2026.</p>
         </section>
       </main>
     </div>

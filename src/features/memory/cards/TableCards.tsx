@@ -7,6 +7,7 @@ import { useStore } from '../../../store/useStore';
 import { Badge, type Tone } from '../../../ui/Badge';
 import { Button } from '../../../ui/Button';
 import { Card } from '../../../ui/Card';
+import { EmptyState } from '../../../ui/Layout';
 
 const STATUS: Record<TableCard['status'], { label: string; tone: Tone; icon: typeof CheckCircle2 }> = {
   approved: { label: 'Approved', tone: 'good', icon: CheckCircle2 },
@@ -78,6 +79,7 @@ export function TableCards() {
         Units, timezones, what each status value means, columns never to write directly. One short card for each of the 20 to 30 most-used tables. Agents may draft a card; a tech lead approves it before agents rely on it. A schema change to a carded table flags its card for review.
       </p>
       {!canApprove && <NeedRole permission="memory.cards" why="Only a tech lead approves table cards." />}
+      {cards.length === 0 && <EmptyState icon={<Table2 size={22} />} title="No table cards yet" body="Cards show here once agents or people draft them." />}
       <div className="grid gap-3 lg:grid-cols-2">
         {cards.map((c) => (
           <CardView key={c.table} card={c} canApprove={canApprove} />

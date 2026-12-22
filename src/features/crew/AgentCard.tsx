@@ -10,7 +10,7 @@ import { AgentAvatar } from '../../ui/Avatar';
 import { Badge } from '../../ui/Badge';
 import { cn } from '../../ui/cn';
 import { ProgressBar } from '../../ui/Meters';
-import { activeCountFor, costTone, pctText, phaseInfo } from './crewHelpers';
+import { activeCountFor, costTone, isRated, measuredPct, phaseInfo } from './crewHelpers';
 
 const RANK_TONE: Record<string, string> = { Captain: 'var(--good)', Pilot: 'var(--l2)', Cadet: 'var(--warn)', Rookie: 'var(--faint)' };
 
@@ -44,6 +44,7 @@ export function AgentCard({ agent }: { agent: Agent }) {
   const active = useStore((s) => activeCountFor(s.sim, agent.id));
   const planned = agent.status === 'planned';
   const rank = trustRank(agent.trust);
+  const rated = isRated(agent);
   const spendRatio = agent.budget.dailyCeiling > 0 ? agent.stats.costToday / agent.budget.dailyCeiling : 0;
   return (
     <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -75,16 +76,16 @@ export function AgentCard({ agent }: { agent: Agent }) {
             <div className="mt-3">
               <div className="mb-1 flex items-center justify-between text-[12px]">
                 <span className="font-semibold text-ink-2">
-                  Trust · <span className="text-ink">{rank}</span>
+                  Trust · <span className="text-ink">{rated ? rank : 'Not rated yet'}</span>
                 </span>
-                <span className="font-mono text-muted">{agent.trust}/100</span>
+                <span className="font-mono text-muted">{rated ? `${agent.trust}/100` : '–'}</span>
               </div>
-              <ProgressBar value={agent.trust / 100} color={RANK_TONE[rank]} height={6} label={`Trust ${agent.trust} of 100`} />
+              <ProgressBar value={agent.trust / 100} color={RANK_TONE[rank]} height={6} label={rated ? `Trust ${agent.trust} of 100` : 'Trust not rated yet'} />
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3">
               <Figure label="jobs done" value={agent.stats.jobsDone.toLocaleString('en-IN')} />
-              <Figure label="readback right" value={pctText(agent.stats.readbackMatch)} />
-              <Figure label="first pass" value={pctText(agent.stats.firstPass)} />
+              <Figure label="readback right" value={measuredPct(agent.stats, 'readbackMatch')} />
+              <Figure label="first pass" value={measuredPct(agent.stats, 'firstPass')} />
             </div>
             <div className="mt-3">
               <div className="mb-1 flex items-center justify-between text-[12px]">

@@ -1,6 +1,7 @@
 import { ArrowRight, Quote } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { TechReveal } from '../../components/RoleHints';
 import { TEAM_CONFLICTS, type ConflictArea, type Severity } from '../../domain/teamAgents';
 import { useCanOpen } from '../../store/hooks';
@@ -64,9 +65,9 @@ export function ConflictList() {
               <div className="mt-3 rounded-xl border border-[color-mix(in_srgb,var(--accent)_35%,transparent)] bg-accent-soft px-3 py-2.5">
                 <div className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-ink-2">FlightDeck’s answer</div>
                 <p className="mt-0.5 text-[13.5px] text-ink">{c.fix}</p>
-                {c.to && canOpen(c.to) && (
+                {c.to && (DEMO_DATA || !c.to.startsWith('/requests/')) && canOpen(c.to) && (
                   <Link to={c.to} className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-semibold text-accent hover:underline">
-                    See it in the demo <ArrowRight size={13} />
+                    {DEMO_DATA ? 'See it in the demo' : 'See it in FlightDeck'} <ArrowRight size={13} />
                   </Link>
                 )}
               </div>

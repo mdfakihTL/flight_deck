@@ -1,8 +1,9 @@
 import { Network } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { useStore } from '../../store/useStore';
 import { Tabs } from '../../ui/Controls';
-import { PageHeader, Section } from '../../ui/Layout';
+import { EmptyState, PageHeader, Section } from '../../ui/Layout';
 import { AtlasSection } from './atlas/AtlasSection';
 import { Lessons } from './cards/Lessons';
 import { TableCards } from './cards/TableCards';
@@ -24,6 +25,8 @@ export function MemoryPage() {
   const pendingLessons = useStore((s) => s.sim.lessons.filter((l) => l.status === 'proposed').length);
   const pendingCards = useStore((s) => s.sim.tableCards.filter((c) => c.status !== 'approved').length);
   const behind = useStore((s) => s.sim.repos.filter((r) => r.status !== 'synced').length);
+  const hasGraph = useStore((s) => s.sim.graph.nodes.length > 0);
+  const repoCount = useStore((s) => s.sim.repos.length);
   const setTab = (id: TabId) => setParams(id === 'atlas' ? {} : { tab: id }, { replace: true });
 
   return (
@@ -48,15 +51,17 @@ export function MemoryPage() {
           { id: 'gaps', label: 'Decisions & gaps' },
         ]}
       />
-      {tab === 'atlas' && <AtlasSection />}
+      {tab === 'atlas' && (hasGraph ? <AtlasSection /> : <EmptyState icon={<Network size={22} />} title="The project graph isn’t connected yet" body="It fills up when the graph’s indexer is connected to FlightDeck. Until then there is nothing to explore or ask here." />)}
       {tab === 'fresh' && (
         <>
           <Section detail title="Freshness, repo by repo" subtitle="Every answer an agent gets carries the commit the graph was at. If the graph is behind, it says so.">
-            <RepoSyncTable />
+            {repoCount > 0 ? <RepoSyncTable /> : <EmptyState title="No repos indexed yet" body="Each repo and branch shows here, with the commit the graph is at, once the indexer is connected." />}
           </Section>
-          <Section detail title="Watch the graph update" subtitle="Four things that change the graph, step by step: a merge, the nightly schema scan, a spec update, and a failed run.">
-            <UpdateSimulator />
-          </Section>
+          {DEMO_DATA && (
+            <Section detail title="Watch the graph update" subtitle="Four things that change the graph, step by step: a merge, the nightly schema scan, a spec update, and a failed run.">
+              <UpdateSimulator />
+            </Section>
+          )}
         </>
       )}
       {tab === 'lessons' && <Lessons />}

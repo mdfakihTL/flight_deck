@@ -1,4 +1,5 @@
 import { Hammer, Lightbulb, Scale, Upload } from 'lucide-react';
+import { DEMO_DATA } from '../../config/demoData';
 import { TEAM_BUILDS, TEAM_CONFLICTS, TEAM_DECISIONS, TEAM_PATTERNS } from '../../domain/teamAgents';
 import { LinkButton } from '../../ui/Button';
 import { Card } from '../../ui/Card';
@@ -87,7 +88,7 @@ export function TeamPage() {
           </>
         }
       />
-      <Section title="At a glance" subtitle="Real status today, separate from how the demo shows them running.">
+      <Section title="At a glance" subtitle={DEMO_DATA ? 'Real status today, separate from how the demo shows them running.' : 'Real status today.'}>
         <Overview />
       </Section>
       <Section detail title="Which roles have a real build behind them" subtitle="The Blueprint’s roles down the side, the team’s builds across the top.">

@@ -1,6 +1,7 @@
 import { ArrowLeft, Lock, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { DEMO_DATA } from '../config/demoData';
 import { useSuperAdmin } from '../auth/useAuth';
 import { PLAYABLE } from '../data/people';
 import { ROLES } from '../domain/roles';
@@ -77,7 +78,7 @@ function NotYourSeat({ screen }: { screen: ScreenAccess }) {
         <div className="mt-6">
           <p className="text-[14px] text-ink-2">No seat can open it with the current permissions.</p>
           <Button variant="primary" className="mt-3" icon={<RotateCcw size={15} />} onClick={resetDemo}>
-            Reset the demo
+            {DEMO_DATA ? 'Reset the demo' : 'Start fresh'}
           </Button>
         </div>
       )}

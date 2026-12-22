@@ -79,5 +79,5 @@ export const MIGRATION: MigrationStage[] = [
   { id: 'm1', era: 'pilot', title: 'Connect', what: 'Listen to TDRF, JIRA and CodeCommit. Every item gets a case file. Agents add, never overwrite.', exitWhen: 'Every pilot request has a case file, and no hand-off is done by hand for 4 weeks.' },
   { id: 'm2', era: 'scale', title: 'Co-pilot', what: 'FlightDeck becomes the main screen with two-way sync. Gates, comments and statuses can be done in either place.', exitWhen: '90% of gate decisions happen in FlightDeck, and the TDRF and JIRA feature checklist is matched.' },
   { id: 'm3', era: 'company', title: 'Own the record', what: 'New requests and stories are created in FlightDeck first; TDRF and JIRA receive copies.', exitWhen: 'Other departments run in FlightDeck only; reports read from FlightDeck.' },
-  { id: 'm4', era: 'unified', title: 'Retire', what: 'TDRF and JIRA become read-only archives. History is imported; old keys (TDRF-1042, LMS-311) still open the right case file.', exitWhen: 'Archive signed off by the Head of Tech and the TDRF owner.' },
+  { id: 'm4', era: 'unified', title: 'Retire', what: 'TDRF and JIRA become read-only archives. History is imported; old TDRF and JIRA keys still open the right case file.', exitWhen: 'Archive signed off by the Head of Tech and the TDRF owner.' },
 ];

@@ -1,6 +1,8 @@
 import { ArrowRight, Bot, Bug, CircleHelp, PenLine, Shuffle, Sparkles } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
+import { NEW_REQUEST_PATH } from '../../config/newRequest';
 import { STEPS } from '../../domain/pipeline';
 import { fmtDay, istParts } from '../../domain/time';
 import type { RequestItem } from '../../domain/types';
@@ -213,7 +215,7 @@ export function SimpleHome() {
           Welcome back, <span className="text-accent">{first}</span>
         </h1>
         <p className="mt-2 text-[16px] text-muted">
-          {n === 0 ? 'Nothing needs you right now.' : `${n === 1 ? 'One thing needs' : `${n} things need`} you today.`} Everything else is moving on its own.
+          {n === 0 ? 'Nothing needs you right now.' : `${n === 1 ? 'One thing needs' : `${n} things need`} you today.`} {DEMO_DATA && 'Everything else is moving on its own.'}
         </p>
       </header>
 
@@ -227,7 +229,7 @@ export function SimpleHome() {
             <Sparkles size={20} className="text-accent" aria-hidden="true" />
             <h3 className="mt-3 font-display text-[21px] font-bold text-ink">Ask for something new</h3>
             <p className="mt-1 mb-4 flex-1 text-[14px] text-muted">Write it the way you would message a colleague. Personal details are removed for you.</p>
-            <LinkButton to="/requests/new" icon={<PenLine size={15} />} className="self-start">New request</LinkButton>
+            <LinkButton to={NEW_REQUEST_PATH} icon={<PenLine size={15} />} className="self-start">New request</LinkButton>
           </Card>
         )}
         <AgentsAtWork />
@@ -259,8 +261,8 @@ export function SimpleHome() {
               <h3 className="flex items-center gap-2 font-display text-[16.5px] font-bold text-ink">
                 <Sparkles size={17} className="text-accent" aria-hidden="true" /> Ask for something
               </h3>
-              <p className="mt-1 mb-4 text-[14px] text-muted">Write it the way you would message a colleague. You can also email it or use Google Chat.</p>
-              <LinkButton to="/requests/new" variant="primary" icon={<PenLine size={15} />} className="w-full">New request</LinkButton>
+              <p className="mt-1 mb-4 text-[14px] text-muted">{DEMO_DATA ? 'Write it the way you would message a colleague. You can also email it or use Google Chat.' : 'Write it the way you would message a colleague. POA reads it and asks what it needs.'}</p>
+              <LinkButton to={NEW_REQUEST_PATH} variant="primary" icon={<PenLine size={15} />} className="w-full">New request</LinkButton>
             </Card>
           )}
           <Card className="grid grid-cols-2 gap-4">
@@ -270,8 +272,8 @@ export function SimpleHome() {
             </div>
             <div>
               <div className="font-display text-[32px] leading-none font-extrabold text-ink tabular-nums">
-                {k.avgAgeDays.toFixed(1)}
-                <span className="text-[17px] font-semibold text-muted"> days</span>
+                {k.open === 0 ? '–' : k.avgAgeDays.toFixed(1)}
+                {k.open > 0 && <span className="text-[17px] font-semibold text-muted"> days</span>}
               </div>
               <div className="mt-1.5 text-[13px] text-muted">average wait, target ≤10</div>
             </div>
@@ -279,15 +281,17 @@ export function SimpleHome() {
         </div>
       </div>
 
-      <SimpleFold title="More for your role" summary="Your role’s own panels, what happened overnight and your next mission.">
+      <SimpleFold title="More for your role" summary={DEMO_DATA ? 'Your role’s own panels, what happened overnight and your next mission.' : 'Your role’s own panels.'}>
         <div className="grid gap-4 xl:grid-cols-12">
-          <div className="xl:col-span-8">
+          <div className={DEMO_DATA ? 'xl:col-span-8' : 'xl:col-span-12'}>
             <RolePanel />
           </div>
-          <div className="space-y-4 xl:col-span-4">
-            <NextMission />
-            <WhileAway />
-          </div>
+          {DEMO_DATA && (
+            <div className="space-y-4 xl:col-span-4">
+              <NextMission />
+              <WhileAway />
+            </div>
+          )}
         </div>
       </SimpleFold>
     </div>

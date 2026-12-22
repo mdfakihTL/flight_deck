@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Gauge, OctagonX, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleDashed, Gauge, OctagonX, type LucideIcon } from 'lucide-react';
 import { healthOf, type BudgetHealth } from '../../domain/budget';
 import { cn } from '../../ui/cn';
 
@@ -21,8 +21,11 @@ export function healthColor(ratio: number): string {
   return HEALTH[healthOf(ratio)].color;
 }
 
-export function HealthBadge({ ratio, className }: { ratio: number; className?: string }) {
-  const h = HEALTH[healthOf(ratio)];
+const NOT_SET: HealthInfo = { label: 'Not set', plain: 'No budget set for this month yet.', color: 'var(--faint)', icon: CircleDashed };
+
+/** `unset`: no monthly amount and nothing spent, so there is nothing to call used up. */
+export function HealthBadge({ ratio, unset, className }: { ratio: number; unset?: boolean; className?: string }) {
+  const h = unset ? NOT_SET : HEALTH[healthOf(ratio)];
   const I = h.icon;
   return (
     <span

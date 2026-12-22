@@ -152,7 +152,7 @@ export function MemoryHero() {
       </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Facts in the graph (dev)" value={stats.facts} icon={<Network size={14} />} tone="var(--memory)" hint="Nodes across every repo, from parsers and the catalog" />
-        <Stat label="Repos and branches fresh" value={stats.synced} icon={<GitCommitHorizontal size={14} />} tone="var(--good)" compare={`of ${repos.length}`} hint={stats.behind.length ? `${stats.behind.map((r) => `${r.repo} ${r.branch}`).join(', ')} catching up` : 'Every answer is current'} />
+        <Stat label="Repos and branches fresh" value={stats.synced} icon={<GitCommitHorizontal size={14} />} tone="var(--good)" compare={`of ${repos.length}`} hint={stats.behind.length ? `${stats.behind.map((r) => `${r.repo} ${r.branch}`).join(', ')} catching up` : repos.length ? 'Every answer is current' : 'No repos connected yet'} />
         <Stat label="Rules every agent follows" value={stats.rules} icon={<BookCheck size={14} />} tone="var(--accent)" hint={stats.pending ? `${stats.pending} lesson${stats.pending > 1 ? 's' : ''} waiting for a tech lead` : 'No lessons waiting'} />
         <Stat label="Table cards approved" value={stats.cardsOk} icon={<Table2 size={14} />} tone="var(--test)" compare={`of ${cards.length}`} hint="What the schema can’t say: units, timezones, rules" />
       </div>

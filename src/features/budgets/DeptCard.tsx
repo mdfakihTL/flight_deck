@@ -1,5 +1,5 @@
 import { ArrowRight, Hourglass, ShieldQuestion } from 'lucide-react';
-import { POLICY_INFO, usedRatio } from '../../domain/budget';
+import { isUnset, POLICY_INFO, usedRatio } from '../../domain/budget';
 import { rupees } from '../../domain/format';
 import type { Department, DeptBudget } from '../../domain/types';
 import { Badge } from '../../ui/Badge';
@@ -26,7 +26,7 @@ export function DeptCard({ dept, budget, ctx, ownPipeline, onOpen }: DeptCardPro
       type="button"
       onClick={onOpen}
       className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-line-2 hover:shadow-pop focus-visible:outline-2"
-      aria-label={`${dept.name}: ${Math.round(ratio * 100)}% of the month’s AI budget used. Open details.`}
+      aria-label={isUnset(budget) ? `${dept.name}: no AI budget set yet. Open details.` : `${dept.name}: ${Math.round(ratio * 100)}% of the month’s AI budget used. Open details.`}
     >
       <span className="absolute inset-x-0 top-0 h-0.75" style={{ background: color }} aria-hidden="true" />
       <div className="flex items-start gap-3">
@@ -37,7 +37,7 @@ export function DeptCard({ dept, budget, ctx, ownPipeline, onOpen }: DeptCardPro
           <span className="block font-display text-[17px] font-bold leading-tight text-ink">{dept.name}</span>
           <span className="mt-0.5 block text-[12px] leading-snug text-muted">{ownPipeline ? 'Runs its own agent pipeline' : 'Raises requests to Technology'}</span>
         </span>
-        <HealthBadge ratio={ratio} />
+        <HealthBadge ratio={ratio} unset={isUnset(budget)} />
       </div>
 
       <div className="mt-3 flex items-center gap-3">
@@ -59,7 +59,7 @@ export function DeptCard({ dept, budget, ctx, ownPipeline, onOpen }: DeptCardPro
         <Badge icon={<ShieldQuestion size={12} />} title={POLICY_INFO[budget.policy].plain}>
           At 100%: {POLICY_INFO[budget.policy].label.toLowerCase()}
         </Badge>
-        <Badge>Cap {rupees(budget.requestCap)} / request</Badge>
+        <Badge>{budget.requestCap > 0 ? `Cap ${rupees(budget.requestCap)} / request` : 'No cap per request yet'}</Badge>
         {budget.topUp?.status === 'pending' && <Badge tone="warn">Top-up asked: {rupees(budget.topUp.amount)}</Badge>}
         {budget.topUp?.status === 'approved' && <Badge tone="good">Top-up approved</Badge>}
         <ArrowRight size={15} className="ml-auto text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

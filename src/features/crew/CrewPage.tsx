@@ -29,6 +29,7 @@ function CrewStats() {
       shared: subsLive.filter((s) => s.scope === 'shared').length,
       exclusive: subsLive.filter((s) => s.scope === 'exclusive').length,
       readback,
+      measured: live.some((a) => a.stats.jobsDone > 0),
       spent,
       ceiling,
     };
@@ -41,7 +42,7 @@ function CrewStats() {
       <Stat
         label="Readbacks right first time"
         value={Math.round(stats.readback * 100)}
-        format={(n) => `${Math.round(n)}%`}
+        format={(n) => (stats.measured ? `${Math.round(n)}%` : '–')}
         icon={<Repeat2 size={14} />}
         tone="var(--memory)"
         compare={`Spend today ${rupees(stats.spent)} of ${rupees(stats.ceiling)} in ceilings`}

@@ -1,4 +1,5 @@
 import { CircleHelp, FileText, GitMerge, Network, Puzzle, Target } from 'lucide-react';
+import { DEMO_DATA } from '../../../config/demoData';
 import { Badge } from '../../../ui/Badge';
 import { Card, CardHeader } from '../../../ui/Card';
 import { ProgressRing } from '../../../ui/Meters';
@@ -95,7 +96,7 @@ export function DecisionsGaps() {
               ))}
             </ul>
           </Card>
-          <Recall />
+          {DEMO_DATA && <Recall />}
         </div>
       </div>
       <ContextAgentCard />

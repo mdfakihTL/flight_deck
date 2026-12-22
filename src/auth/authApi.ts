@@ -15,14 +15,18 @@ const UserSchema = z.object({
 
 export type AuthUser = z.infer<typeof UserSchema>;
 
-const SessionSchema = z.object({ token: z.string().regex(/^fd_[A-Za-z0-9_-]{43}$/), expiresAt: z.string(), user: UserSchema });
-const MeSchema = z.object({ user: UserSchema, expiresAt: z.string().nullable() });
+/** App-wide switches, sent with every sign-in check. A server that doesn't send them yet means: no demo data. */
+const SettingsSchema = z.object({ demoData: z.boolean() });
+const settings = SettingsSchema.default({ demoData: false });
+
+const SessionSchema = z.object({ token: z.string().regex(/^fd_[A-Za-z0-9_-]{43}$/), expiresAt: z.string(), user: UserSchema, settings });
+const MeSchema = z.object({ user: UserSchema, expiresAt: z.string().nullable(), settings });
 
 export type Session = z.infer<typeof SessionSchema>;
 
 const BAD_ANSWER = 'FlightDeck’s server answered in a way the app does not understand. Is VITE_API_BASE_URL pointing at the API?';
 
-function checked<T>(r: ApiResult<unknown>, schema: z.ZodType<T>): ApiResult<T> {
+function checked<T>(r: ApiResult<unknown>, schema: z.ZodType<T, z.ZodTypeDef, unknown>): ApiResult<T> {
   if (!r.ok) return r;
   const parsed = schema.safeParse(r.data);
   return parsed.success ? { ok: true, data: parsed.data } : { ok: false, status: 200, code: 'bad_answer', message: BAD_ANSWER };
@@ -47,4 +51,9 @@ export async function changePassword(currentPassword: string, newPassword: strin
     await apiCall('/api/auth/password', { method: 'POST', body: { currentPassword, newPassword }, ...(fetchImpl ? { fetchImpl } : {}) }),
     z.object({ otherSessionsSignedOut: z.number().int().min(0) }),
   );
+}
+
+/** Super admin only (the server checks): the made-up demo data, on or off for everyone. */
+export async function saveDemoData(on: boolean, fetchImpl?: Fetch): Promise<ApiResult<{ settings: { demoData: boolean } }>> {
+  return checked(await apiCall('/api/admin/demo-data', { method: 'POST', body: { on }, ...(fetchImpl ? { fetchImpl } : {}) }), z.object({ settings: SettingsSchema }));
 }

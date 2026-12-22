@@ -12,6 +12,8 @@ const fail = (status: number, code: string, message: string): Response => json({
 const TOKEN = `fd_${'a'.repeat(43)}`;
 const KABIR = { id: 3, username: 'kabir', displayName: 'Kabir Rao', role: 'developer', personaId: 'kabir', superAdmin: false };
 const BOSS = { id: 12, username: 'superadmin', displayName: 'Super admin', role: 'super_admin', personaId: null, superAdmin: true };
+/** The unit tests load the app with the demo data on; the server must agree, or the page would load again. */
+const DEMO_ON = { demoData: true };
 const future = () => new Date(Date.now() + 3_600_000).toISOString();
 
 afterEach(() => {
@@ -62,7 +64,7 @@ describe('calling FlightDeck’s API', () => {
 
 describe('the sign-in calls', () => {
   it('sends the username in lower case and checks the answer before trusting it', async () => {
-    const fetchImpl = vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR }));
+    const fetchImpl = vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR, settings: DEMO_ON }));
     const r = await login(' Kabir ', 'pw-pw-pw-pw', fetchImpl);
     expect(r).toMatchObject({ ok: true, data: { token: TOKEN, user: KABIR } });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
@@ -73,7 +75,7 @@ describe('the sign-in calls', () => {
   });
 
   it('reads who is signed in, and signs out without a body', async () => {
-    expect(await fetchMe(async () => ok({ user: BOSS, expiresAt: future() }))).toMatchObject({ ok: true, data: { user: BOSS } });
+    expect(await fetchMe(async () => ok({ user: BOSS, expiresAt: future(), settings: DEMO_ON }))).toMatchObject({ ok: true, data: { user: BOSS } });
     const fetchImpl = vi.fn(async () => ok(null));
     await logout(fetchImpl);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
@@ -91,7 +93,7 @@ describe('the auth store', () => {
   });
 
   it('signs a seat account in, keeps the token, and holds it in its own seat', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR })));
+    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR, settings: DEMO_ON })));
     expect(await useAuth.getState().actions.signIn('kabir', 'pw-pw-pw-pw')).toBe(true);
     expect(useAuth.getState()).toMatchObject({ status: 'signedIn', user: KABIR, error: null, busy: false });
     expect(JSON.parse(localStorage.getItem(AUTH_KEY) ?? '{}').token).toBe(TOKEN);
@@ -101,7 +103,7 @@ describe('the auth store', () => {
   });
 
   it('lets the super admin sit in any seat', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: BOSS })));
+    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: BOSS, settings: DEMO_ON })));
     await useAuth.getState().actions.signIn('superadmin', 'pw-pw-pw-pw');
     expect(useStore.getState().seatLock).toBeNull();
     useStore.getState().actions.setPersona('sam');
@@ -117,7 +119,7 @@ describe('the auth store', () => {
 
   it('restores a saved sign-in, and drops it when the server says it ended', async () => {
     localStorage.setItem(AUTH_KEY, JSON.stringify({ token: TOKEN, expiresAt: future() }));
-    vi.stubGlobal('fetch', vi.fn(async () => ok({ user: KABIR, expiresAt: future() })));
+    vi.stubGlobal('fetch', vi.fn(async () => ok({ user: KABIR, expiresAt: future(), settings: DEMO_ON })));
     await useAuth.getState().actions.restore();
     expect(useAuth.getState()).toMatchObject({ status: 'signedIn', user: KABIR });
 
@@ -147,7 +149,7 @@ describe('the auth store', () => {
   });
 
   it('signs out: tells the server, forgets the token and frees the seat', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR })));
+    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR, settings: DEMO_ON })));
     await useAuth.getState().actions.signIn('kabir', 'pw-pw-pw-pw');
     const fetchStub = vi.fn(async () => ok(null));
     vi.stubGlobal('fetch', fetchStub);
@@ -159,7 +161,7 @@ describe('the auth store', () => {
   });
 
   it('shows the sign-in page again when a later call finds the sign-in ended', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR })));
+    vi.stubGlobal('fetch', vi.fn(async () => ok({ token: TOKEN, expiresAt: future(), user: KABIR, settings: DEMO_ON })));
     await useAuth.getState().actions.signIn('kabir', 'pw-pw-pw-pw');
     await apiCall('/api/radar/agents', { fetchImpl: async () => fail(401, 'unauthenticated', 'Your sign-in has ended. Sign in again.') });
     expect(useAuth.getState()).toMatchObject({ status: 'signedOut', error: 'Your sign-in has ended. Sign in again.' });

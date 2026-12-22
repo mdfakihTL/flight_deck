@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { adoptDemoData } from '../config/demoData';
 import { personaById } from '../data/people';
 import { setApiToken, setUnauthorizedHandler, wakeApi } from '../integrations/api';
 import { readJson, removeKey, writeJson } from '../store/persist';
@@ -77,6 +78,8 @@ export const useAuth = create<AuthState>()((set, get) => {
         }
         const me = await fetchMe();
         if (me.ok) {
+          // Loading again for the server's demo data setting: keep "checking" up, so no wrong screen flashes by.
+          if (adoptDemoData(me.data.settings.demoData)) return;
           seatFor(me.data.user);
           set({ status: 'signedIn', user: me.data.user, error: null });
           return;
@@ -98,6 +101,10 @@ export const useAuth = create<AuthState>()((set, get) => {
         }
         writeJson(AUTH_KEY, { token: r.data.token, expiresAt: r.data.expiresAt } satisfies Saved);
         setApiToken(r.data.token);
+        if (adoptDemoData(r.data.settings.demoData)) {
+          set({ status: 'checking', busy: false });
+          return true;
+        }
         seatFor(r.data.user);
         set({ status: 'signedIn', user: r.data.user, error: null, busy: false });
         return true;

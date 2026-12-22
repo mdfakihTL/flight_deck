@@ -1,3 +1,4 @@
+import { DEMO_DATA } from '../../config/demoData';
 import { normalizePath, OPPORTUNITY_RADAR_CONTEXT_PATH, OPPORTUNITY_RADAR_PATH, OPPORTUNITY_RADAR_UNDERSTAND_PATH } from '../../domain/screens';
 
 /**
@@ -29,7 +30,7 @@ export const SCREEN_GUIDES: readonly ScreenGuide[] = [
     path: '/requests',
     what: 'Every request, from the first message to the day it goes live.',
     steps: ['Search or filter to find a request.', 'Open one to see where it is and who it waits for.', 'Press “New request” to ask for something.'],
-    words: [['TDRF-1042', 'the request’s number, so everyone talks about the same thing.']],
+    words: [[DEMO_DATA ? 'TDRF-1042' : 'TDRF number', 'the request’s number, so everyone talks about the same thing.']],
   },
   {
     path: '/poa',

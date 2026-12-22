@@ -1,6 +1,7 @@
 import { ArrowLeft, SearchX } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { SimpleFold } from '../../components/SimpleFold';
 import { useRequest } from '../../store/hooks';
 import { LiveArchitectBanner } from '../architecture/LiveArchitectBanner';
@@ -26,7 +27,7 @@ export function RequestDetailPage() {
         <LinkButton to="/requests" variant="ghost" size="sm" icon={<ArrowLeft size={14} />} className="mb-3 -ml-2">
           All requests
         </LinkButton>
-        <EmptyState icon={<SearchX size={22} />} title="No request with that key" body="It may belong to another phase of the roadmap, or the demo was reset." action={<LinkButton to="/requests" variant="primary">Back to the board</LinkButton>} />
+        <EmptyState icon={<SearchX size={22} />} title="No request with that key" body={DEMO_DATA ? 'It may belong to another phase of the roadmap, or the demo was reset.' : 'Nothing with that key is in FlightDeck. Real requests are in Ask POA.'} action={<LinkButton to="/requests" variant="primary">Back to the board</LinkButton>} />
       </>
     );
   }

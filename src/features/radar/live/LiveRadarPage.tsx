@@ -1,5 +1,6 @@
 import { BookMarked, BookOpen, Bot, Loader2, Newspaper, Plus, Radar, RefreshCw, Telescope } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { DEMO_DATA } from '../../../config/demoData';
 import { OPPORTUNITY_RADAR_CONTEXT_PATH, OPPORTUNITY_RADAR_UNDERSTAND_PATH } from '../../../domain/screens';
 import type { AutomationId } from '../../../integrations/radarApi';
 import type { OpportunityKind } from '../../../domain/opportunity';
@@ -42,7 +43,9 @@ const anchorOf = (id: string): string => `live-idea-${id}`;
 const FLASH_MS = 2500;
 const JUMP_TRIES = 5;
 
+/** The walkthrough runs on sample data, so it goes with the demo data. */
 function UnderstandButton() {
+  if (!DEMO_DATA) return null;
   return (
     <LinkButton to={OPPORTUNITY_RADAR_UNDERSTAND_PATH} icon={<BookOpen size={15} />} data-testid="radar-understand">
       Understand this module
@@ -185,7 +188,7 @@ export function LiveRadarPage() {
           <EmptyState
             icon={<Radar size={22} />}
             title="The live Radar could not load"
-            body={<span data-testid="radar-load-failed">{radar.load.reason} The walkthrough on sample data still works.</span>}
+            body={<span data-testid="radar-load-failed">{radar.load.reason}{DEMO_DATA && ' The walkthrough on sample data still works.'}</span>}
             action={<div className="flex flex-wrap justify-center gap-2"><Button variant="primary" icon={<RefreshCw size={15} />} onClick={radar.reload}>Try again</Button><UnderstandButton /></div>}
           />
         )}

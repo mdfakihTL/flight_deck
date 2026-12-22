@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ok, later, seatUser, signIn, SUPER, TOKEN } from './session';
 
 interface Seen {
   authHeaders: (string | undefined)[];
@@ -13,26 +14,8 @@ const fileBytes = (text: string) => (globalThis as unknown as { Buffer: { from(s
 /** The Opportunity Radar's walkthrough on sample data ("Understand this module"). */
 const UNDERSTAND = '/opportunity-radar/understand';
 
-/** A stand-in sign-in token: e2e never talks to a real FlightDeck API. */
-const TOKEN = `fd_${'e'.repeat(43)}`;
-const ROLE_OF: Record<string, string> = {
-  asha: 'requester', rohan: 'product_owner', kabir: 'developer', farah: 'tech_lead', ishita: 'qa', vikram: 'manager',
-  rajiv: 'head_of_tech', neha: 'finance', sam: 'admin', imran: 'security', meera: 'cloud',
-};
-const SUPER = { id: 99, username: 'superadmin', displayName: 'Super admin', role: 'super_admin', personaId: null, superAdmin: true };
-const seatUser = (persona: string) => ({ id: 1, username: persona, displayName: persona, role: ROLE_OF[persona], personaId: persona, superAdmin: false });
-const ok = (data: unknown) => ({ json: { success: true, data } });
-const later = () => new Date(Date.now() + 3_600_000).toISOString();
-
 /** 'seat': the persona's own account, held in its seat. 'super': the super admin, sitting in the persona's seat via ?as=. */
 type Session = 'seat' | 'super' | 'none';
-
-async function signIn(page: Page, user: typeof SUPER | ReturnType<typeof seatUser>): Promise<void> {
-  await page.addInitScript(([key, token]) => {
-    window.localStorage.setItem(key, JSON.stringify({ token, expiresAt: new Date(Date.now() + 3_600_000).toISOString() }));
-  }, ['flightdeck:auth', TOKEN]);
-  await page.route('**/api/auth/me', (r) => r.fulfill(ok({ user, expiresAt: later() })));
-}
 
 /**
  * Stand-in Radar API: Open WebUI agents (each replies with its own id) and project memory, behind
@@ -61,7 +44,8 @@ async function mockAgents(page: Page): Promise<Seen> {
 /**
  * Open FlightDeck fresh, signed in, at a route. The Radar is the super admin's, so it opens as the
  * super admin sitting in the persona's seat; every other screen opens as the persona's own account.
- * The Radar's API is cut off unless a test mocks it first.
+ * The Radar's API is cut off unless a test mocks it first. These tests walk the demo data, so it is
+ * switched on; live-start.spec.ts covers the app without it.
  */
 async function open(page: Page, route: string, persona = 'rohan', extra = '', agents: 'off' | 'mocked' = 'off', session?: Session): Promise<string[]> {
   const errors: string[] = [];
@@ -70,7 +54,7 @@ async function open(page: Page, route: string, persona = 'rohan', extra = '', ag
     if (m.type() === 'error' && !m.text().includes('net::ERR_FAILED')) errors.push(m.text());
   });
   const who = session ?? (route.startsWith('/opportunity-radar') ? 'super' : 'seat');
-  if (who !== 'none') await signIn(page, who === 'super' ? SUPER : seatUser(persona));
+  if (who !== 'none') await signIn(page, who === 'super' ? SUPER : seatUser(persona), true);
   if (agents === 'off') await page.route('**/api/radar/**', (r) => r.abort());
   // The live Architecture Agent too, unless the test mocks it (Playwright tries the newest route first).
   if (agents === 'off') await page.route('**/api/architecture/**', (r) => r.abort());
@@ -469,6 +453,7 @@ test('chips on the live Radar show their whole text, never cut off with “…�
 });
 
 test('business context: experts drop in files and notes, pin the basics, and see what an agent would be told', async ({ page }) => {
+  await mockLiveRadar(page); // The last step goes back to the live Radar.
   const posts: { url: string; type: string; body: string }[] = [];
   const src = (over: Record<string, unknown>) => ({ kind: 'file', pinned: false, textChars: 1200, chunks: 1, truncated: false, masked: 0, version: 1, by: 'superadmin', createdAt: '2026-12-17T10:00:00.000Z', updatedAt: '2026-12-17T10:00:00.000Z', ...over });
   let sources: Record<string, unknown>[] = [];
@@ -940,7 +925,7 @@ test('a developer answers the live Architecture Agent; the tech lead signs the d
     return r.fulfill(ok({ decision: 'approved', revising: false }));
   });
   await page.route('**/api/architecture/runs/arch-0a1b2c3d4e', (r) => r.fulfill(ok(view())));
-  await signIn(page, seatUser('farah'));
+  await signIn(page, seatUser('farah'), true);
   await page.goto('/?reset=1&motion=reduced&session=seat-farah&as=farah#/architecture/arch-0a1b2c3d4e');
   await page.getByTestId('arch-approve').click();
   await expect(page.getByTestId('arch-decided')).toContainText('Farah Siddiqui');

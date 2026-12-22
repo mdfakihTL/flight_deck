@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { PLAYABLE } from '../../data/people';
 import { missionsFor } from '../../domain/missions';
 import { ROLES } from '../../domain/roles';
@@ -52,10 +53,12 @@ function SeatCard({ p, current, group, onPick, locked }: { p: Persona; current: 
         )}
       </span>
       <span className="mt-3 block text-[13px] leading-snug text-ink-2">{SEAT_SEES[p.role]}</span>
-      <span className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] text-muted">
-        <Trophy size={12} className="text-warn-ink" aria-hidden="true" />
-        First mission: {firstMission(p, perms)}
-      </span>
+      {DEMO_DATA && (
+        <span className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] text-muted">
+          <Trophy size={12} className="text-warn-ink" aria-hidden="true" />
+          First mission: {firstMission(p, perms)}
+        </span>
+      )}
     </button>
   );
 }

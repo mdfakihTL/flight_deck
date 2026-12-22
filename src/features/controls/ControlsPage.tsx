@@ -1,9 +1,11 @@
 import { BedDouble, CirclePause, CirclePlay, PauseCircle, SlidersHorizontal, Zap } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
+import { LocalOnlyNote } from '../../components/LocalOnlyNote';
+import { DEMO_DATA } from '../../config/demoData';
 import { useCanOpen } from '../../store/hooks';
 import { useStore } from '../../store/useStore';
 import { LinkButton } from '../../ui/Button';
-import { PageHeader, Section } from '../../ui/Layout';
+import { EmptyState, PageHeader, Section } from '../../ui/Layout';
 import { AgentPauseBoard } from './AgentPauseBoard';
 import { BreachDrill } from './BreachDrill';
 import { boardAgents, heldItems } from './controlsData';
@@ -25,6 +27,7 @@ export function ControlsPage() {
   const agents = useStore((s) => s.sim.agents);
   const requests = useStore((s) => s.sim.requests);
   const board = useMemo(() => boardAgents(agents), [agents]);
+  const hasProjects = useStore((s) => Object.keys(s.sim.switches).length > 0);
   const held = useMemo(() => heldItems(requests).length, [requests]);
   const canOpen = useCanOpen();
   return (
@@ -42,12 +45,13 @@ export function ControlsPage() {
           <Counter icon={<PauseCircle size={16} />} label="items held" value={held} />
         </div>
       </PageHeader>
+      <LocalOnlyNote>These switches aren’t connected to the real agents yet. Pausing here is remembered in this browser only; it does not stop POA or the Architecture Agent.</LocalOnlyNote>
       <Section
         title="Watch and self-heal"
         subtitle="Automatic fixes, per action, per project and per environment. Production switches belong to the manager."
-        actions={canOpen('/automations') ? <LinkButton to="/automations" size="sm" icon={<Zap size={14} />}>Make your own automation</LinkButton> : undefined}
+        actions={DEMO_DATA && canOpen('/automations') ? <LinkButton to="/automations" size="sm" icon={<Zap size={14} />}>Make your own automation</LinkButton> : undefined}
       >
-        <Switchboard />
+        {hasProjects ? <Switchboard /> : <EmptyState icon={<SlidersHorizontal size={20} />} title="No projects connected yet" body="Each project gets its own switches here, for dev, UAT and production, once it is connected to the pipeline." />}
       </Section>
       <Section title="Agents" subtitle="Pause one agent, or all of them.">
         <AgentPauseBoard />
@@ -55,9 +59,11 @@ export function ControlsPage() {
       <Section title="Held items" subtitle="Requests where agents are switched off, or that are waiting on hold.">
         <HeldItems />
       </Section>
-      <Section detail title="Breach drill" subtitle="Practise the first minutes of a personal-data incident.">
-        <BreachDrill />
-      </Section>
+      {DEMO_DATA && (
+        <Section detail title="Breach drill" subtitle="Practise the first minutes of a personal-data incident.">
+          <BreachDrill />
+        </Section>
+      )}
     </>
   );
 }

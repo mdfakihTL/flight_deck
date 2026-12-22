@@ -79,7 +79,8 @@ export function CompanyStrip() {
   const avgCost = useMemo(() => averageCost(requests), [requests]);
   const ceilings = useMemo(() => liveAgents({ agents } as Parameters<typeof liveAgents>[0]).reduce((s, a) => s + a.budget.dailyCeiling, 0), [agents]);
   const allocated = totalMonthly(budgets) + org.platformMonthly;
-  const used = org.monthlyCap > 0 ? spent / org.monthlyCap : 1;
+  const noCap = org.monthlyCap <= 0;
+  const used = noCap ? (spent > 0 ? 1 : 0) : spent / org.monthlyCap;
   const over = forecast > org.monthlyCap;
 
   return (
@@ -93,7 +94,7 @@ export function CompanyStrip() {
               <span className="font-display text-[34px] font-extrabold leading-none tracking-[-0.02em] text-ink">
                 <CountUp value={spent} format={(n) => rupees(n)} />
               </span>
-              <span className="text-[15px] font-semibold text-muted">spent of {rupees(org.monthlyCap)} cap</span>
+              <span className="text-[15px] font-semibold text-muted">{noCap ? 'spent · no company cap set yet' : `spent of ${rupees(org.monthlyCap)} cap`}</span>
             </div>
           </div>
           <div className="w-full max-w-115 flex-1">
@@ -120,7 +121,7 @@ export function CompanyStrip() {
         <Tile icon={<CalendarClock size={14} />} label="Forecast for the month" foot={
           <span className="inline-flex items-center gap-1.5">
             {over ? <AlertTriangle size={13} className="text-serious" /> : <CheckCircle2 size={13} className="text-good" />}
-            {over ? `Over the cap by ${rupees(forecast - org.monthlyCap)} at this pace` : 'Inside the cap at this pace'}
+            {noCap ? 'Set a cap to compare against' : over ? `Over the cap by ${rupees(forecast - org.monthlyCap)} at this pace` : 'Inside the cap at this pace'}
           </span>
         }>
           <CountUp value={forecast} format={(n) => rupees(n)} />

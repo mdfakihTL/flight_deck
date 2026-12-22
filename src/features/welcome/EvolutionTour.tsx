@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Bot, ClipboardList, Fuel, History, Inbox, Lock, Network, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { ERAS, MODES } from '../../domain/era';
 import { useCanOpen, useEra } from '../../store/hooks';
 import { LinkButton } from '../../ui/Button';
@@ -31,7 +32,7 @@ export function EvolutionStrip() {
             </h2>
           </div>
           <LinkButton to="/roadmap" variant="primary" icon={<History size={16} />}>
-            Open the time machine
+            {DEMO_DATA ? 'Open the time machine' : 'Open the roadmap'}
           </LinkButton>
         </div>
         <ol className="relative mt-7 grid gap-3 md:grid-cols-4">
@@ -93,10 +94,12 @@ export function TourRow() {
           );
         })}
       </ol>
-      <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-        <Trophy size={14} className="text-warn-ink" aria-hidden="true" />
-        Every role has missions. Open the trophy in the top bar to play them; each one lands on a point the jury asked about.
-      </p>
+      {DEMO_DATA && (
+        <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
+          <Trophy size={14} className="text-warn-ink" aria-hidden="true" />
+          Every role has missions. Open the trophy in the top bar to play them; each one lands on a point the jury asked about.
+        </p>
+      )}
     </section>
   );
 }

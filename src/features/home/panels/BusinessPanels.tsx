@@ -1,4 +1,5 @@
 import { ClipboardList, Copy, MessageCircleQuestion, PenLine, Target } from 'lucide-react';
+import { NEW_REQUEST_PATH } from '../../../config/newRequest';
 import type { RequestItem } from '../../../domain/types';
 import { usePersona } from '../../../store/hooks';
 import { isOpenRequest } from '../../../store/selectors';
@@ -25,7 +26,7 @@ export function RequesterPanel() {
       toLabel="All requests"
     >
       <RequestList items={open} empty="You have no open requests." limit={5} />
-      <LinkButton to="/requests/new" variant="primary" size="sm" className="mt-3" icon={<PenLine size={14} />}>
+      <LinkButton to={NEW_REQUEST_PATH} variant="primary" size="sm" className="mt-3" icon={<PenLine size={14} />}>
         Ask for something new
       </LinkButton>
     </Panel>

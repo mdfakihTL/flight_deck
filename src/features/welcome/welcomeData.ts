@@ -1,3 +1,4 @@
+import { DEMO_DATA } from '../../config/demoData';
 import type { Role } from '../../domain/types';
 
 /** Copy and numbers for the story page. Figures marked * are estimates until the Auditor validates the baseline. */
@@ -102,7 +103,9 @@ export interface TourStop {
 
 export const TOUR: TourStop[] = [
   { to: '/approvals', title: 'The morning list', body: 'Everything waiting for your yes, sorted by due date.', icon: 'inbox' },
-  { to: '/requests/r-1042', title: 'A case file', body: 'One request: every hand-off, readback and decision.', icon: 'case' },
+  DEMO_DATA
+    ? { to: '/requests/r-1042', title: 'A case file', body: 'One request: every hand-off, readback and decision.', icon: 'case' }
+    : { to: '/poa', title: 'Ask POA', body: 'Real requests: say what you need, answer its questions, approve the plan.', icon: 'case' },
   { to: '/crew', title: 'The crew map', body: 'Agents, subagents and walls, in harmony.', icon: 'crew' },
   { to: '/budgets', title: 'AI budgets', body: 'Fuel per department, with forecasts and top-ups.', icon: 'fuel' },
   { to: '/memory', title: 'Project memory', body: 'Ask the graph what else a change touches.', icon: 'graph' },

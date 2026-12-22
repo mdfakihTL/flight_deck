@@ -1,3 +1,4 @@
+import { DEMO_DATA } from '../../config/demoData';
 import { SimpleFold } from '../../components/SimpleFold';
 import { useExpert } from '../../store/hooks';
 import { Greeting } from './Greeting';
@@ -17,14 +18,16 @@ export function HomePage() {
     <div>
       <Greeting />
       <div className="grid gap-4 xl:grid-cols-12">
-        <div className="space-y-4 xl:col-span-8">
+        <div className={DEMO_DATA ? 'space-y-4 xl:col-span-8' : 'space-y-4 xl:col-span-12'}>
           <WaitingForYou />
           <RolePanel />
         </div>
-        <div className="space-y-4 xl:col-span-4">
-          <NextMission />
-          <WhileAway />
-        </div>
+        {DEMO_DATA && (
+          <div className="space-y-4 xl:col-span-4">
+            <NextMission />
+            <WhileAway />
+          </div>
+        )}
       </div>
       <SimpleFold className="mt-6" title="See the agents at work" summary="Your numbers, the live floor of every request, and what just happened.">
         <div className="mt-6">

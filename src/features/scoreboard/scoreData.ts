@@ -15,6 +15,13 @@ export interface Measure {
   estimate?: boolean;
 }
 
+const FROM_DEMO = ' · live demo floor';
+
+/** The same measure before anything real is measured: baseline and target stay, the demo's "now" goes. */
+export function unmeasured(m: Measure): Measure {
+  return { ...m, now: () => 'Not measured yet', progress: () => 0, source: m.source.replace(FROM_DEMO, ''), live: false, estimate: false };
+}
+
 const dp1 = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 

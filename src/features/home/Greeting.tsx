@@ -1,4 +1,5 @@
 import { Bot, Inbox, Moon, PenLine, Sun, UserRound } from 'lucide-react';
+import { NEW_REQUEST_PATH } from '../../config/newRequest';
 import { ROLES } from '../../domain/roles';
 import { isOfficeHours, istParts } from '../../domain/time';
 import { useCan, useNow, usePersona, usePlain } from '../../store/hooks';
@@ -54,7 +55,7 @@ export function Greeting() {
           </LinkButton>
         )}
         {canRaise && (
-          <LinkButton to="/requests/new" icon={<PenLine size={16} />}>
+          <LinkButton to={NEW_REQUEST_PATH} icon={<PenLine size={16} />}>
             New request
           </LinkButton>
         )}

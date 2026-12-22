@@ -2,6 +2,7 @@ import { AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Maximize2, Play } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { DEMO_DATA } from '../../../config/demoData';
 import { EV } from '../../../domain/missions';
 import { useActions, useNames } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
@@ -178,10 +179,15 @@ export function HarmonyMap({ mode = 'full', height, autoplay = true, onSelectAge
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
-      <Button variant="primary" size="sm" icon={<Play size={14} />} onClick={play.start} disabled={play.playing}>
-        {play.index >= 0 ? 'Play again' : 'Play a request'}
-      </Button>
-      <span className="hidden text-[12.5px] text-muted 2xl:inline">Watch one request cross the crew, gate by gate.</span>
+      {/* It plays a scripted request, so it comes and goes with the demo data. */}
+      {DEMO_DATA && (
+        <>
+          <Button variant="primary" size="sm" icon={<Play size={14} />} onClick={play.start} disabled={play.playing}>
+            {play.index >= 0 ? 'Play again' : 'Play a request'}
+          </Button>
+          <span className="hidden text-[12.5px] text-muted 2xl:inline">Watch one request cross the crew, gate by gate.</span>
+        </>
+      )}
       <div className="ml-auto flex flex-wrap items-center gap-2">
         <FilterChips value={filters} onChange={setFilters} />
         <ZoomControls zoom={zoom} />

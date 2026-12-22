@@ -1,6 +1,7 @@
 import { UserSearch } from 'lucide-react';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { LocalOnlyNote } from '../../components/LocalOnlyNote';
 import { useAgent } from '../../store/hooks';
 import { LinkButton } from '../../ui/Button';
 import { Tabs } from '../../ui/Controls';
@@ -45,6 +46,7 @@ export function AgentDetailPage() {
   return (
     <>
       <DetailHeader agent={agent} />
+      <LocalOnlyNote>This page isn’t connected to the real agents yet. Pausing, rolling back or changing limits here is remembered in this browser only; the agent itself keeps running as it is.</LocalOnlyNote>
       <Tabs tabs={tabs} value={tab} onChange={setTab} className="mb-5" />
       {tab === 'overview' && <OverviewTab agent={agent} />}
       {tab === 'brain' && <BrainTab agent={agent} />}

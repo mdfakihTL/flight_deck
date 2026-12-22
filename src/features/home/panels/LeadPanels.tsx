@@ -1,7 +1,8 @@
 import { Bot, Check, Crown, Fuel, KeyRound, Wallet, X } from 'lucide-react';
 import { useMemo } from 'react';
+import { DEMO_DATA } from '../../../config/demoData';
 import { DEPARTMENTS } from '../../../data/org';
-import { usedRatio } from '../../../domain/budget';
+import { isUnset, usedRatio } from '../../../domain/budget';
 import { isOpen } from '../../../domain/engine/commandApprovals';
 import { eraInfo } from '../../../domain/era';
 import { rupeesShort } from '../../../domain/format';
@@ -9,6 +10,7 @@ import { ROLES } from '../../../domain/roles';
 import { useActions, useCan } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
 import { Button } from '../../../ui/Button';
+import { cn } from '../../../ui/cn';
 import { FuelGauge, ProgressBar } from '../../../ui/Meters';
 import { LevelBadge } from '../../../components/badges';
 import { MiniStat, Panel } from './shared';
@@ -55,7 +57,7 @@ export function HeadOfTechPanel() {
         <div className="flex items-baseline justify-between text-[13px]">
           <span className="font-semibold text-ink-2">Spent this month</span>
           <span className="font-mono text-ink">
-            {rupeesShort(spent)} of {rupeesShort(org.monthlyCap)}
+            {rupeesShort(spent)} {org.monthlyCap > 0 ? `of ${rupeesShort(org.monthlyCap)}` : '· no cap set yet'}
           </span>
         </div>
         <ProgressBar className="mt-1.5" value={spent / Math.max(1, org.monthlyCap)} color="var(--good)" label="Company AI spend against the cap" />
@@ -83,17 +85,15 @@ export function FinancePanel() {
             if (!b) return null;
             return (
               <li key={d.id} className="flex flex-col items-center rounded-xl border border-line bg-surface-2 px-2 py-2.5 text-center">
-                <FuelGauge used={usedRatio(b)} size={92} />
-                <div className="-mt-1 text-[12.5px] font-bold text-ink">{d.short}</div>
-                <div className="text-[11.5px] text-muted">
-                  {rupeesShort(b.spentMTD)} / {rupeesShort(b.monthly)}
-                </div>
+                {!isUnset(b) && <FuelGauge used={usedRatio(b)} size={92} />}
+                <div className={cn('text-[12.5px] font-bold text-ink', !isUnset(b) && '-mt-1')}>{d.short}</div>
+                <div className="text-[11.5px] text-muted">{isUnset(b) ? 'No budget set yet' : `${rupeesShort(b.spentMTD)} / ${rupeesShort(b.monthly)}`}</div>
               </li>
             );
           })}
         </ul>
       </Panel>
-      <Panel icon={<Wallet size={18} />} eyebrow="Top-ups" title="Asking for more fuel" subtitle="Admission season pushes Admissions near its limit." to="/budgets" toLabel="Budgets">
+      <Panel icon={<Wallet size={18} />} eyebrow="Top-ups" title="Asking for more fuel" subtitle={DEMO_DATA ? 'Admission season pushes Admissions near its limit.' : 'A department asks here when its AI budget runs low.'} to="/budgets" toLabel="Budgets">
         {pending.length === 0 ? (
           <p className="text-[13px] text-muted">No top-ups waiting.</p>
         ) : (

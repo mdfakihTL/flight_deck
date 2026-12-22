@@ -1,4 +1,6 @@
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { DEMO_DATA } from './config/demoData';
+import { NEW_REQUEST_PATH } from './config/newRequest';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { ArchitecturePage } from './features/architecture/ArchitecturePage';
 import { ArchRunPage } from './features/architecture/ArchRunPage';
@@ -43,7 +45,7 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/requests" element={<RequestsPage />} />
-            <Route path="/requests/new" element={<NewRequestPage />} />
+            <Route path="/requests/new" element={DEMO_DATA ? <NewRequestPage /> : <Navigate to={NEW_REQUEST_PATH} replace />} />
             <Route path="/requests/:id" element={<RequestDetailPage />} />
             <Route path="/poa" element={<PoaRequestsPage />} />
             <Route path="/poa/new" element={<PoaNewRequestPage />} />
@@ -69,7 +71,7 @@ export function App() {
             <Route path="/roadmap" element={<RoadmapPage />} />
             {/* Super admin only: ScreenGate closes it to every other account, and the API refuses its calls. */}
             <Route path={OPPORTUNITY_RADAR_PATH} element={<LiveRadarPage />} />
-            <Route path={OPPORTUNITY_RADAR_UNDERSTAND_PATH} element={<RadarUnderstandPage />} />
+            <Route path={OPPORTUNITY_RADAR_UNDERSTAND_PATH} element={DEMO_DATA ? <RadarUnderstandPage /> : <Navigate to={OPPORTUNITY_RADAR_PATH} replace />} />
             <Route path={OPPORTUNITY_RADAR_CONTEXT_PATH} element={<ContextPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>

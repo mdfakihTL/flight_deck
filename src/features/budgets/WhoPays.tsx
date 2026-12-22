@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Bell, Building2, Flame, Receipt, Server, Zap } from 'lucide-react';
-import { usedRatio } from '../../domain/budget';
+import { isUnset, usedRatio } from '../../domain/budget';
 import { rupees } from '../../domain/format';
 import { useStore } from '../../store/useStore';
 import { Card } from '../../ui/Card';
@@ -19,7 +19,9 @@ const RULES = [
 /** The money rules in plain words (a gap the designs left open), plus the platform line. */
 export function WhoPays() {
   const org = useStore((s) => s.sim.org);
-  const ratio = usedRatio({ monthly: org.platformMonthly, spentMTD: org.platformSpentMTD });
+  const line = { monthly: org.platformMonthly, spentMTD: org.platformSpentMTD };
+  const unset = isUnset(line);
+  const ratio = unset ? 0 : usedRatio(line);
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       <Card>
@@ -45,7 +47,7 @@ export function WhoPays() {
             <div className="text-[12px] font-bold uppercase tracking-widest text-muted">Platform line</div>
             <div className="font-display text-[17px] font-bold text-ink">Technology · shared floor</div>
           </div>
-          <HealthBadge ratio={ratio} />
+          <HealthBadge ratio={ratio} unset={unset} />
         </div>
         <div className="mt-3 font-display text-[26px] font-extrabold text-ink tabular-nums">{rupees(org.platformSpentMTD)}</div>
         <div className="text-[13px] text-ink-2">of {rupees(org.platformMonthly)} this month</div>

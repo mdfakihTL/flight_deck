@@ -2,6 +2,7 @@ import { LayoutGroup, motion } from 'framer-motion';
 import { Activity, Bot, CircleAlert, Moon, UserRound } from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DEMO_DATA } from '../../config/demoData';
 import { FeedList } from '../../components/FeedList';
 import { RECIPE, stepById } from '../../domain/pipeline';
 import { isNight } from '../../domain/time';
@@ -119,7 +120,7 @@ function Legend() {
           {DOT_STYLE[k].word}
         </span>
       ))}
-      <span className="text-muted">Bigger dots are the guided-demo requests.</span>
+      {DEMO_DATA && <span className="text-muted">Bigger dots are the guided-demo requests.</span>}
     </div>
   );
 }

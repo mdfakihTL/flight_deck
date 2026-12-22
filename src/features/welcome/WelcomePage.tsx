@@ -1,3 +1,4 @@
+import { DEMO_DATA } from '../../config/demoData';
 import { EvolutionStrip, TourRow } from './EvolutionTour';
 import { KeyNumbers } from './KeyNumbers';
 import { SeatPicker } from './SeatPicker';
@@ -15,7 +16,7 @@ export function WelcomePage() {
       <EvolutionStrip />
       <TourRow />
       <footer className="mx-auto mt-4 max-w-325 border-t border-line pt-6 text-[12.5px] text-muted">
-        Made-up demo data: no real request, person or system is touched. Figures marked * are estimates until the Auditor validates them. Delulu Solutions · TLE AIdeathon 2026.
+        {DEMO_DATA && 'Made-up demo data: no real request, person or system is touched. '}Figures marked * are estimates until the Auditor validates them. Delulu Solutions · TLE AIdeathon 2026.
       </footer>
     </div>
   );

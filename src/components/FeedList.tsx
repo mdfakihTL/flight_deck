@@ -18,6 +18,7 @@ const TONE: Record<FeedTone, { icon: typeof Bot; color: string; word: string }> 
 export function FeedList({ limit = 10, items: itemsIn, compact }: { limit?: number; items?: FeedItem[]; compact?: boolean }) {
   const feed = useStore((s) => s.sim.feed);
   const items = (itemsIn ?? feed).slice(0, limit);
+  if (items.length === 0) return <p className="text-[13px] text-muted">Nothing yet.</p>;
   return (
     <ol className="relative space-y-1">
       <AnimatePresence initial={false}>

@@ -12,7 +12,7 @@ action goes into a **black box**. FlightDeck is where the people sit: they see e
 every gate and can pause anything.
 
 > FlightDeck opens **without demo data**: only real data shows, and screens that aren't connected yet say so.
-> Sign-in, Ask POA, the Architecture Agent and the Opportunity Radar go through FlightDeck's API. The made-up
+> Sign-in, live requests (five agents and the orchestrator), Jira and the Opportunity Radar go through FlightDeck's API. The made-up
 > demo (the scripted requests, budgets and crew history) is kept, and the super admin can bring it back: see
 > [Demo data](#demo-data). Money and capacity figures come from the Idea Pitch and the jury response and are
 > **estimates (\*)** until the baseline is validated.
@@ -20,7 +20,7 @@ every gate and can pause anything.
 ## Run it
 
 FlightDeck now has a server: **[flight_deck_backend](https://github.com/mdfakihTL/flight_deck_backend)**
-(sign-in, and the Opportunity Radar's agents and project memory). Run it next to the app:
+(sign-in, live requests with their agents and Jira, and the Opportunity Radar). Run it next to the app:
 
 ```bash
 # 1. the API (in the flight_deck_backend folder): see its README
@@ -110,25 +110,57 @@ be told. Each agent answer shows which business context it used.
 sample card and signal lives only there): the radar,
 the growth crew, Radar automations, the loop, how the score works and the scouts' rules. Nothing there is saved.
 
-### The live Architecture Agent
+### Live requests
 
-`#/architecture` is the team's own **Architecture Agent**, live, for developers, tech leads, the Head of Technology and
-the pipeline owner. It is where the Blueprint's **"Needs architect"** cases go: a request that breaks the pilot fence
-(a new app, new tables) gets a design before anything is built, and the tech lead signs it off at **H2**.
+`#/delivery` is the real pipeline, from "I need…" to an accepted release. Five agents do the writing: **POA**, the
+**Architecture agent**, the **Testing agent**, the **AWS DevOps agent** and the **Coding agent**. They run on Gemini 3.8 Flash
+in TLE's Open WebUI. The orchestrator, **Flight Control**, is plain rules with no AI. People decide at every gate, here or in Jira.
 
-- **Start** from a request marked Needs architect (the banner on its case file, or *Waiting for a design* on the
-  screen: the form is filled in from the request) or paste requirements of your own. The PII Shield removes emails,
-  phone numbers, Aadhaar and PAN on the server before the agent sees anything.
-- **Answer** its interview rounds: each question comes with the agent's options, the recommended one already picked
-  with its reason, plus your own words. Then a **readback**: write the document, or change something first.
-- **Read** the document: key decisions, what is still open, how many of the 62 mandatory standards it covers, and the
-  whole 19-section document (Mermaid diagrams shown as source; *Download .md* for a viewer).
-- **Decide (H2)**: the tech lead or the Head of Technology approves, asks for changes (the agent writes a new version
-  at once) or turns it down, never on a design they started.
+| Step | Who | What happens |
+|---|---|---|
+| Read the request | POA | Reads the words and files, looks up project memory, business context and past requests. |
+| Answer questions | the person who asked, a product owner or a tech lead | Only when POA is missing something it must know, or when the same thing seems to have been asked before. |
+| Approve the BRD | a product owner | Reads the BRD and, when a screen changes, a mockup. Approves, or says what to change. Nobody approves their own request. |
+| Design questions | a developer, a tech lead or the Head of Tech | Only when data or services change. The recommended answer is picked already, with its reason. A readback closes it. |
+| Write and approve the architecture | Architecture agent, then a tech lead or the Head of Tech | The document says how it stands against the 38 standards whose wording FlightDeck has, and that 24 of the 62 were not checked. |
+| Split into stories | POA | Stories with acceptance criteria, tests and what each one waits for. |
+| Write the tests | Testing agent | A test plan: hidden tests, smoke and load tests, and what people try by hand. Nobody has to approve it on its own. |
+| Plan the release | AWS DevOps agent | Steps, checks and the way back. It has no AWS access: people carry the plan out. |
+| Build | the team, with the Coding agent when a developer or tech lead asks | Stories move here or in Jira. Code is checked by the Testing agent, then reviewed by a person who did not ask for it. |
+| Accept and release | QA, not the person who asked | Accepts the result against the test plan, or sends chosen stories back with a reason. |
 
-The agent is a separate app (Python on Vercel). The browser never holds its key: FlightDeck's API relays every turn
-with its own client key (`/api/architecture/...`, see the API's README). A turn can take minutes, so the page polls
-while the agent works. Without the API's `ARCH_AGENT_URL` and `ARCH_AGENT_KEY`, the screen says it is not connected.
+- **Everything is on one page** (`#/delivery/:id`): the lifecycle with time spent at each step, what it waits for and who can
+  act, every version of every document (to read, or download as Word or Markdown), the stories with their code, the tests against
+  a test site, and the activity by people, agents and Jira. *The full record* adds the design decisions and *What the agents
+  read*: each job with the memory and context it was given, and what the agent looked up by itself.
+- **Two steps to a decision**: every yes or no (BRD, readback, architecture, code, result) starts with a choice between two cards
+  that say what happens next. Nothing is chosen at first, and choosing sends nothing. The one button that then appears names what it does.
+- **Go back a step**: a decision that was not meant can be taken back by whoever may take it. The dialog lists what is set aside and
+  what stays, and asks for a reason when somebody's work or approval goes with it. It is there until a planned story is finished.
+  The approval of a story's code, and the acceptance of the result, can be taken back too.
+- **Code of a story** (open a story): ask the Coding agent for it, follow it, read the files, see what the Testing agent found
+  (met, not met, cannot tell, security), then approve it or ask for changes. **The code is read, not run**, and the page says so.
+  Approving against a failed verdict needs a reason. With a repository, one button pushes the approved code to it for review.
+  No agent merges or deploys. What the hidden tests found shows only to seats that may see hidden tests.
+- **New projects** (*Where the code lives*): POA asks whether the code should live on GitHub or in-house AWS (CodeCommit). The private
+  repository is made when a developer asks for the first code, or with a button; until then its name and place can still be changed.
+  The card links to it and shows what the agents are told about it. How to connect either one: `docs/code-homes.md` in the backend repository.
+- **Smoke and load tests** run from the server against the test sites it was given (`CHECK_TARGETS`), when a person presses the button.
+- **Asked before?** While someone writes a new request, FlightDeck shows earlier ones like it. It never blocks raising one.
+- **The page follows by itself**: every few seconds while an agent works, less often while it waits for people. A document
+  version that arrives while the page is open has to be opened before it can be approved.
+- **Personal details** (emails, phone numbers, Aadhaar, PAN) are hidden on the server before an agent reads anything.
+- **Who sees what**: requesters see their own requests. What an agent was given from other people's requests shows only to
+  seats that follow every request.
+
+**Orchestrator** (`#/delivery/crew`, seats that follow every request): what Flight Control runs now and how much of today's limits
+is used, what is stuck and needs a person, and for every agent what it does, whether it is connected, what it works on, its queue,
+how its jobs went, which tools it can look things up with, its own instructions, and how often it had project memory, business context and past requests to read.
+It also lists the new projects and where each one's code lives.
+
+**Jira link** (`#/jira-link`, super admin): how in step the two are, *Sync now*, and which Jira account belongs to which seat. An
+approval made in Jira counts only from a linked account with that right. How it works, and how to set it up, is in the
+[API's README](https://github.com/mdfakihTL/flight_deck_backend).
 
 ### Radar agents in Open WebUI
 
@@ -207,7 +239,7 @@ Turn the [demo data](#demo-data) on first: these steps use the made-up requests.
 9. **Crew and subagents** (Sam, `/crew`, `/crew/subagents`, `/hangar`). Shared vs exclusive
    subagents; try to give the Hidden Test Writer to the Coding agent (the wall holds); build a new
    agent or import a team's agent card.
-10. **What our developers built** (`/team`). Five real builds, their true status (POA live but blocked by an empty model account, the Architecture Agent live in FlightDeck, the Context Agent built, the Build Agent design only), which Blueprint roles they already cover, and 16 conflicts with FlightDeck's recommended answer. Then switch to Farah: the team's Architecture Agent is interviewing her on TDRF-1065 in the morning list, and on TDRF-1065's case file *Design it with the live agent* runs the real one (`/architecture`).
+10. **What our developers built** (`/team`). Five real builds, their true status (POA live but blocked by an empty model account, the Architecture Agent, whose job FlightDeck's own agent now does live, the Context Agent built, the Build Agent design only), which Blueprint roles they already cover, and 16 conflicts with FlightDeck's recommended answer. Then switch to Farah: the team's Architecture Agent is interviewing her on TDRF-1065 in the morning list, and *Live requests* (`/delivery`) shows the real agents at work.
 11. **Memory** (`/memory`). Ask the graph what else writes `lead_activities.due_at` before anyone
    changes it; play "Code merge" and "Indexing fails" to see how the graph stays honest.
 12. **Skip the night** (top bar). 6 PM → 9 AM in seconds: agents keep working, every decision still
@@ -224,7 +256,9 @@ The trophy in the top bar lists **missions** for each role: short tasks that lan
 | Home | `/` | Role-aware day: waiting for you, while you were away, live work, next mission | Everyone |
 | Requests | `/requests`, `/requests/new`, `/requests/:id` | Departures board, plain-words capture with PII Shield, the case file with readbacks, artifacts behind walls, traceability | Everyone (walls decide what is inside) |
 | Approvals | `/approvals` | Morning list: H0–H6 gates, agent questions, `/confirm`, L2–L4 keys, top-ups, lessons | Everyone (only your decisions) |
-| Architecture (live) | `/architecture`, `/architecture/new`, `/architecture/:id` | Design "Needs architect" work with the team's Architecture Agent: interview, readback, document, H2 sign-off | Developer, tech lead, Head of Tech, pipeline owner |
+| Live requests | `/delivery`, `/delivery/new`, `/delivery/:id` | The real pipeline: ask, answer, approve the BRD and the architecture, follow the stories and their code, test, accept the result, see everything that happened | Everyone; requesters see their own |
+| Orchestrator | `/delivery/crew` | What the agents do now, what is stuck, how their jobs went, how memory and context work | Anyone who follows every request (not requester, finance) |
+| Jira link | `/jira-link` | Is Jira in step, *Sync now*, whose Jira account is whose seat | Super admin |
 | Crew | `/crew`, `/crew/agents/:id`, `/crew/subagents` | Crew map, agent character sheets, shared and exclusive subagents, what they share | Everyone |
 | Team agents | `/team` | What the developers built (POA, its UI/UX Design Agent, the Architecture Agent, the Repo Agent Relay's Context and Build agents): real status, where each fits, coverage of the Blueprint roles, conflicts to settle with recommended answers | Builders and people who run agents: developer, tech lead, Head of Tech, pipeline owner, security |
 | Hangar | `/hangar`, `/hangar/import` | Build an agent step by step, import a team's agent card | Pipeline owner |
@@ -322,7 +356,7 @@ src/
 From the developers' own agent pages (see `/team` for the full list with quotes):
 
 12. **One hub**: POA has its own orchestrator; it runs inside Flight Control as the plan-and-verify engine.
-13. **Data residency**: POA runs on Vercel with OpenAI and the Architecture Agent on a personal Claude Code login; in the pipeline both go through `ask_ai()` to Claude on Bedrock India.
+13. **Data residency**: the team's POA runs on Vercel with OpenAI and its Architecture Agent on a personal Claude Code login. FlightDeck's own agents run in TLE's Open WebUI on Gemini, with personal details hidden first. Moving them to Claude on Bedrock India is still to do.
 14. **Provider outages**: POA stopped on `429 insufficient_quota`; FlightDeck budgets each provider and fails over.
 15. **Names**: POA's verification levels L1–L4 become V1–V4, so L0–L4 always means who says yes.
 16. **One standards registry** for the Architecture Agent's 62 mandatory standards and the DevOps 18-item checklist.

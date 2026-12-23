@@ -1,5 +1,6 @@
 import { AlertTriangle, Brain, Cloud, Cpu, ShieldCheck } from 'lucide-react';
 import { ExpertOnly, TechReveal } from '../../../components/RoleHints';
+import { RUNNING_AGENT_IDS } from '../../../data/liveStart';
 import { checkerModelWarning } from '../../../domain/crew';
 import type { Agent } from '../../../domain/types';
 import { useStore } from '../../../store/useStore';
@@ -10,6 +11,23 @@ import { cn } from '../../../ui/cn';
 import { PROVIDER_INFO, TIER_INFO } from '../crewHelpers';
 
 const TIERS = ['fast', 'balanced', 'deep'] as const;
+
+/** The Blueprint gives each agent an AWS role. The agents that run today have none: FlightDeck's server does the reaching. */
+const PLANNED = 'Each agent has its own AWS role. The Coding agent can write only to its story branch; Testing agents only reach dev, UAT and sandboxes; nobody holds production credentials.';
+const TODAY = 'On live requests this agent has no access of its own: FlightDeck’s server gives it text and gets text back. The server holds the keys, and people carry out what changes a real system.';
+
+function LeastPrivilege({ agent }: { agent: Agent }) {
+  const runs = RUNNING_AGENT_IDS.has(agent.id);
+  const facts = runs ? ['no AWS access', 'no keys', 'every run is recorded'] : [agent.awsRole, 'bedrock: india-geo profile only', 'logs: append-only'];
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader icon={<Cpu size={18} />} eyebrow="Expert" title="Least privilege" subtitle={runs ? TODAY : PLANNED} />
+      <div className="flex flex-wrap gap-1.5 font-mono text-[12px]">
+        {facts.map((x) => <Badge key={x}>{x}</Badge>)}
+      </div>
+    </Card>
+  );
+}
 
 export function BrainTab({ agent }: { agent: Agent }) {
   const agents = useStore((s) => s.sim.agents);
@@ -57,14 +75,7 @@ export function BrainTab({ agent }: { agent: Agent }) {
         </TechReveal>
       </Card>
       <ExpertOnly>
-        <Card className="lg:col-span-2">
-          <CardHeader icon={<Cpu size={18} />} eyebrow="Expert" title="Least privilege" subtitle="Each agent has its own AWS role. The Coding agent can write only to its story branch; Testing agents only reach dev, UAT and sandboxes; nobody holds production credentials." />
-          <div className="flex flex-wrap gap-1.5 font-mono text-[12px]">
-            <Badge>{agent.awsRole}</Badge>
-            <Badge>bedrock: india-geo profile only</Badge>
-            <Badge>logs: append-only</Badge>
-          </div>
-        </Card>
+        <LeastPrivilege agent={agent} />
       </ExpertOnly>
     </div>
   );

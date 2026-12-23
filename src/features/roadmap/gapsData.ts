@@ -96,7 +96,7 @@ export const GAPS: GapItem[] = [
     id: 'team-control-plane',
     area: 'Process',
     gap: 'The team’s POA has its own orchestrator and gates next to Flight Control.',
-    adds: 'POA runs inside Flight Control as the plan-and-verify engine. Flight Control keeps H0–H6, L0–L4, walls, budgets and the black box.',
+    adds: 'FlightDeck runs its own POA, which writes and plans but decides nothing. Flight Control keeps H0–H6, L0–L4, walls, budgets and the black box.',
     to: '/team',
   },
   {
@@ -117,7 +117,7 @@ export const GAPS: GapItem[] = [
     id: 'needs-architect',
     area: 'Process',
     gap: 'The team’s Architecture Agent designs new data models, but the pilot fence forbids new tables.',
-    adds: 'It runs only on requests marked “Needs architect”, as a decision for the tech lead. Its interview questions arrive in the morning list.',
+    adds: 'FlightDeck’s own Architecture agent runs when a BRD needs new tables, columns or repositories, and a tech lead decides on its document before any story is written.',
     to: '/requests/r-1065',
     phase: 1,
   },

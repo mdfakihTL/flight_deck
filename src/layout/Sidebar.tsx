@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { ChevronDown, Lock, PanelLeftClose, Plane, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { DEMO_DATA } from '../config/demoData';
 import { actionableCount } from '../store/selectors';
 import { ROLES } from '../domain/roles';
 import type { Role } from '../domain/types';
@@ -12,7 +11,7 @@ import { useStore } from '../store/useStore';
 import { cn } from '../ui/cn';
 import { useSuperAdmin } from '../auth/useAuth';
 import { isSuperAdminPath, SUPER_ADMIN_PATHS } from '../domain/screens';
-import { NAV, SEAT_NAV, type NavGroup, type NavItem } from './nav';
+import { ALL_NAV, NAV, SEAT_NAV, type NavGroup, type NavItem } from './nav';
 
 function InboxBadge() {
   const persona = usePersona();
@@ -51,12 +50,12 @@ function useMyNav(): { groups: NavGroup[]; shown: number } {
 }
 
 /** Simple view: the everyday screens plus the few each role lives in. Everything else sits under "More". */
-const EVERYDAY = DEMO_DATA ? ['/', '/requests', '/approvals'] : ['/', '/poa', '/requests', '/approvals'];
+const EVERYDAY = ['/', '/delivery', '/delivery/crew', '/requests', '/approvals'];
 const ROLE_SCREENS: Record<Role, string[]> = {
   requester: [],
   product_owner: ['/scoreboard'],
-  developer: ['/architecture', '/crew'],
-  tech_lead: ['/architecture', '/automations', '/memory'],
+  developer: ['/crew'],
+  tech_lead: ['/automations', '/memory'],
   qa: ['/crew'],
   manager: ['/controls', '/scoreboard'],
   head_of_tech: ['/scoreboard', '/budgets'],
@@ -69,13 +68,17 @@ const ROLE_SCREENS: Record<Role, string[]> = {
 /** The super admin's own screens always sit in the short menu. */
 const SUPER_ADMIN_SCREENS = SUPER_ADMIN_PATHS;
 
+/** Another menu item lives under this one's address and is the open screen, so only that one is marked. */
+const nestedOpen = (item: NavItem, pathname: string): boolean => ALL_NAV.some((o) => o.to.startsWith(`${item.to}/`) && (pathname === o.to || pathname.startsWith(`${o.to}/`)));
+
 function NavItemLink({ item, compact }: { item: NavItem; compact?: boolean }) {
   const I = item.icon;
+  const { pathname } = useLocation();
   return (
     <li>
       <NavLink
         to={item.to}
-        end={item.to === '/'}
+        end={item.to === '/' || nestedOpen(item, pathname)}
         className={({ isActive }) =>
           cn(
             'group relative flex items-center gap-3 rounded-xl px-3 transition-colors',
@@ -137,6 +140,9 @@ function SimpleNav({ groups }: { groups: NavGroup[] }) {
   );
 }
 
+/** "An engineering manager", "A QA": the seat's name inside a sentence. */
+const seatWords = (label: string): string => `${/^[aeiou]/i.test(label) ? 'An' : 'A'} ${label === label.toUpperCase() ? label : label.toLowerCase()}`;
+
 /** docked: the wide-screen menu, which can be hidden. Without it: the phone drawer. */
 export function Sidebar({ docked }: { docked?: boolean }) {
   const persona = usePersona();
@@ -173,7 +179,7 @@ export function Sidebar({ docked }: { docked?: boolean }) {
         <p className="mt-auto flex items-start gap-2 px-3 text-[11.5px] leading-snug text-faint" data-testid="seat-screens">
           <Lock size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
-            A {ROLES[persona.role].label.toLowerCase()} sees {shown} of {SEAT_NAV.length} screens. Your sign-in sets your seat.
+            {seatWords(ROLES[persona.role].label)} sees {shown} of {SEAT_NAV.length} screens. Your sign-in sets your seat.
           </span>
         </p>
       )}

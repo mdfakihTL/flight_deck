@@ -1,5 +1,5 @@
 import { DEMO_DATA } from '../../config/demoData';
-import { normalizePath, OPPORTUNITY_RADAR_CONTEXT_PATH, OPPORTUNITY_RADAR_PATH, OPPORTUNITY_RADAR_UNDERSTAND_PATH } from '../../domain/screens';
+import { JIRA_LINK_PATH, normalizePath, OPPORTUNITY_RADAR_CONTEXT_PATH, OPPORTUNITY_RADAR_PATH, OPPORTUNITY_RADAR_UNDERSTAND_PATH } from '../../domain/screens';
 
 /**
  * Simple view: a short, plain guide at the top of every screen, for people who are not technical.
@@ -33,15 +33,33 @@ export const SCREEN_GUIDES: readonly ScreenGuide[] = [
     words: [[DEMO_DATA ? 'TDRF-1042' : 'TDRF number', 'the request’s number, so everyone talks about the same thing.']],
   },
   {
-    path: '/poa',
-    what: 'Real requests to POA and the team’s agents, and what they wait for.',
-    steps: ['Press “New request” to ask POA for something.', 'Open a request to answer POA’s questions or approve its plan.', 'If your seat can’t decide something, the card says who can.'],
-    words: [['POA', 'the agent that reads a request, asks what it needs, plans it and hands it to the other agents.'], AGENT],
+    path: '/delivery',
+    what: 'Real requests, from the first ask to finished work, and what each one waits for.',
+    steps: ['Press “New request” to ask for something.', 'Open one marked “Your turn” to answer, approve, review code or accept the result.', 'See everything people and agents did under Activity.'],
+    words: [['BRD', 'the document that says what is needed and why, in words everyone can check.'], AGENT],
   },
   {
-    path: '/poa/new',
-    what: 'Ask POA for something real, the way you would message a colleague.',
-    steps: ['Give it a short name.', 'Paste the requirement or describe it in your words.', 'Press “Send to POA”, then answer its questions on the next page.'],
+    path: '/delivery/new',
+    what: 'Ask for something real, the way you would message a colleague.',
+    steps: ['Give it a short name.', 'Say what you need in your words, or add a file that does.', 'Press “Send to POA” and follow it on the next page.'],
+    words: [['POA', 'the agent that reads a request, asks what it must know, writes the BRD and splits the work into stories.']],
+  },
+  {
+    path: '/delivery/crew',
+    what: 'Every agent, what it is doing right now, and what needs a person.',
+    steps: ['Look at “What needs somebody” first: each line opens its request.', 'See which agent is at work, and on what.', 'The last part says what every agent gets to read.'],
+    words: [['Flight Control', 'the rules that decide whose turn it is. It is not an AI.'], AGENT],
+  },
+  {
+    path: '/delivery/:id',
+    what: 'One request, start to finish: where it is, who it waits for, and everything that happened.',
+    steps: ['The lifecycle at the top shows which step it is at and how long each took.', 'If it is your turn, answer, approve or accept right there.', 'Open a story to see its code, read the documents, or write a comment.'],
+    words: [['Story', 'one piece of the work, small enough to build and test on its own.'], ['Architecture', 'the document that says how something will be built.']],
+  },
+  {
+    path: JIRA_LINK_PATH,
+    what: 'Whether FlightDeck and Jira are in step, and whose Jira account is whose.',
+    steps: ['Link each person’s Jira account to their seat, so their approvals in Jira count.', 'Press “Sync now” to look at Jira at once.', 'If it says “Not in step”, the reason is right below.'],
   },
   {
     path: '/requests/new',
@@ -127,12 +145,6 @@ export const SCREEN_GUIDES: readonly ScreenGuide[] = [
     steps: ['Four phases, from working next to TDRF and JIRA to replacing them.', 'Other departments join once their own pipeline is measured.', 'The folded parts list the details for each phase.'],
   },
   {
-    path: '/architecture',
-    what: 'A design for something new, before anyone builds it: the agent asks, you answer, the tech lead decides.',
-    steps: ['Pick a request marked “Needs architect” and press Design it, or start a new design.', 'Answer the agent’s questions. The recommended answer is picked: change only what you disagree with.', 'When the document is ready, the tech lead approves it or asks for changes.'],
-    words: [['Needs architect', 'the request asks for something new, like a new app or new tables, so it needs a design first.'], ['Readback', 'the agent lists what it understood, so you can correct it before it writes.'], ['H2', 'the yes point where the tech lead signs off the design.']],
-  },
-  {
     path: OPPORTUNITY_RADAR_PATH,
     what: 'Agents find new work for TLE; you decide what is worth building.',
     steps: ['Turn on autopilot: each morning the agents read the news and TLE’s own apps for ideas.', 'Check the new ideas: size the good ones, drop the rest.', 'Pick from the best ideas to build them.'],
@@ -155,6 +167,7 @@ export const SCREEN_GUIDES: readonly ScreenGuide[] = [
 /** The guide for a location. Detail pages (a request, an agent) get their own. */
 export function guideForPath(pathname: string): ScreenGuide | undefined {
   const clean = normalizePath(pathname);
+  if (/^\/delivery\/(?!(new|crew)$)[^/]+$/.test(clean)) return SCREEN_GUIDES.find((g) => g.path === '/delivery/:id');
   if (/^\/requests\/(?!new$)[^/]+$/.test(clean)) return SCREEN_GUIDES.find((g) => g.path === '/requests/:id');
   if (/^\/crew\/agents\/[^/]+$/.test(clean)) return SCREEN_GUIDES.find((g) => g.path === '/crew/agents/:id');
   let best: ScreenGuide | undefined;

@@ -69,6 +69,20 @@ async function send(url: string, init: RequestInit, opts: { fetchImpl: Fetch; ti
   }
 }
 
+/** A file from the API (a document as Word, say). The sign-in goes along, which a plain link could not do. */
+export async function apiFile(path: string, opts: { fetchImpl?: Fetch; timeoutMs?: number } = {}): Promise<ApiResult<Blob>> {
+  const { fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = opts;
+  const sentToken = token;
+  try {
+    const res = await send(apiUrl(path), { headers: sentToken ? { Authorization: `Bearer ${sentToken}` } : {} }, { fetchImpl, timeoutMs, again: API_BASE !== '' });
+    if (res.ok) return { ok: true, data: await res.blob() };
+    if (res.status === 401 && sentToken && sentToken === token) onUnauthorized?.();
+    return failure(res.status, 'error', res.status === 404 ? 'That document is not there any more.' : `The file could not be downloaded (HTTP ${res.status}).`);
+  } catch (e) {
+    return isTimeout(e) ? failure(0, 'timeout', 'The download took too long. Try again.') : failure(0, 'unreachable', 'FlightDeck’s server could not be reached. Check your connection and try again.');
+  }
+}
+
 /**
  * One call to the API. Never throws: a failure comes back as a plain reason. A 401 while signed
  * in means the sign-in ended, and the auth store is told.

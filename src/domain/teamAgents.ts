@@ -5,6 +5,9 @@
  *  - "Architecture Agent — How It Works (for agent builders)" (Claude Doc)
  * FlightDeck shows each build, where it fits the Blueprint, and the conflicts the team must settle.
  * Every claim below is taken from those pages; FlightDeck's recommendations are marked as such.
+ *
+ * FlightDeck does not use the builds below: since 23 Dec 2026 it runs its own POA, Architecture, Testing, AWS DevOps and
+ * Coding agents (flight_deck_backend, src/delivery), built on the ideas in these pages. This stays as the record of the team's work.
  */
 
 export type BuildStatus = 'live-blocked' | 'live' | 'demo' | 'built' | 'design';
@@ -62,7 +65,7 @@ export const TEAM_BUILDS: TeamBuild[] = [
     name: 'POA · Parsing & Orchestration Agent',
     what: 'Turns a requirement in any format into a verified plan of work, hands each task to an agent, checks every result itself and asks a person at the points that matter.',
     status: 'live-blocked',
-    statusNote: 'Live on Vercel, but every model call returns 429 insufficient_quota: the OpenAI account has no credits, so runs stop at requirement analysis. Their state is kept.',
+    statusNote: 'Live on Vercel, but every model call returns 429 insufficient_quota: the OpenAI account has no credits, so runs stop at requirement analysis. FlightDeck does not call it: it runs its own POA, built on this one’s checks.',
     source: POA_SRC,
     fills: [
       { agentId: 'intake', how: 'Parser sub-agents read BRDs, PDFs, DOCX, transcripts, e-mail, sheets, JSON and images; a parse verifier checks coverage and fidelity.' },
@@ -144,10 +147,10 @@ export const TEAM_BUILDS: TeamBuild[] = [
     name: 'Architecture Agent',
     what: 'Turns an application’s requirements into a reviewed architecture document, after interviewing the developer on the decisions that matter.',
     status: 'live',
-    statusNote: 'Deployed on Vercel with the Claude API backend, sessions in Postgres and a key per client (TDRF agent, POA, Open WebUI, FlightDeck). Live in FlightDeck on the Architecture screen: FlightDeck’s server relays each run with its own key, behind the PII Shield.',
+    statusNote: 'Deployed on Vercel with the Claude API backend, sessions in Postgres and a key per client (TDRF agent, POA, Open WebUI, FlightDeck). FlightDeck no longer calls it: it runs its own Architecture agent, built on this one’s interview, readback and standards table.',
     source: ARCH_SRC,
     fills: [
-      { agentId: 'architecture', how: 'The Phase 2 Architecture agent, built early: it answers the Blueprint’s “Needs architect” cases with a full design and a decision log.' },
+      { agentId: 'architecture', how: 'The first Phase 2 Architecture agent. FlightDeck’s own one follows its method: interview, readback, then the document.' },
       { agentId: 'specs', how: 'Writes the architecture half of Specs & Architect for new apps and big changes.' },
     ],
     flow: [
@@ -207,7 +210,7 @@ export const TEAM_BUILDS: TeamBuild[] = [
     name: 'Build Agent (Repo Agent Relay, part 2)',
     what: 'Reads the repo’s schematic, writes the change on its own branch, checks it in a sandbox and opens a pull request for a person to merge.',
     status: 'design',
-    statusNote: 'Design only. Not started: branch and PR logic, the Jira-agent handoff format, approval-rule templates on protected branches.',
+    statusNote: 'Design only. Not started: branch and PR logic, the Jira-agent handoff format, approval-rule templates on protected branches. FlightDeck does not wait for it: its own Coding agent writes the code of a story for a person to review, and can open a draft pull request. It has no sandbox yet, so that code is read, not run.',
     source: RELAY_SRC,
     fills: [{ agentId: 'coding', how: 'The Coding agent’s inner loop: Intake → Context → Plan → Generate → Verify → Package, with no merge rights.' }],
     flow: [
@@ -250,11 +253,11 @@ export const COVERAGE: CoverageRow[] = [
   { role: 'Intake', agentId: 'intake', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'none', note: 'POA parses any format; picking items (H0) and Google Chat, email and the Request app stay with Intake.' },
   { role: 'Requirements', agentId: 'requirements', poa: 'full', uiux: 'none', architecture: 'partial', context: 'none', build: 'none', note: 'POA’s requirement and gap analysis; the Architecture Agent’s digest tags facts stated or inferred.' },
   { role: 'UX/UI', agentId: 'uxui', poa: 'none', uiux: 'full', architecture: 'none', context: 'none', build: 'none', note: 'POA’s design agent is the UX/UI agent the jury asked for first.' },
-  { role: 'Specs & Architect', agentId: 'specs', poa: 'partial', uiux: 'none', architecture: 'partial', context: 'none', build: 'none', note: 'POA plans the tasks; the Architecture Agent writes the architecture. Nobody yet writes the test plan and unit tests first.' },
+  { role: 'Specs & Architect', agentId: 'specs', poa: 'partial', uiux: 'none', architecture: 'partial', context: 'none', build: 'none', note: 'POA plans the tasks; the Architecture Agent writes the architecture. On live requests, FlightDeck’s own Testing agent writes the test plan before any code.' },
   { role: 'Architecture', agentId: 'architecture', poa: 'none', uiux: 'none', architecture: 'full', context: 'none', build: 'none', note: 'Built ahead of Phase 2.' },
-  { role: 'AWS DevOps', agentId: 'devops', poa: 'none', uiux: 'none', architecture: 'none', context: 'partial', build: 'partial', note: 'The relay covers knowledge freshness and branch + PR; scan summaries, promotions, rollback and releases are not built.' },
-  { role: 'Coding', agentId: 'coding', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'full', note: 'Build Agent is a full design; POA routes tasks but has no coding agent registered.' },
-  { role: 'Testing', agentId: 'testing', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'partial', note: 'POA verifies results and runs tests; hidden acceptance tests, UAT guides and load tests are not built.' },
+  { role: 'AWS DevOps', agentId: 'devops', poa: 'none', uiux: 'none', architecture: 'none', context: 'partial', build: 'partial', note: 'The relay covers knowledge freshness and branch + PR; scan summaries, promotions and rollback are not built. FlightDeck’s own agent writes the release plan of a live request; it has no AWS access, so people carry it out.' },
+  { role: 'Coding', agentId: 'coding', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'full', note: 'Build Agent is a full design; POA routes tasks but has no coding agent registered. On live requests, FlightDeck’s own Coding agent writes the code of a story.' },
+  { role: 'Testing', agentId: 'testing', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'partial', note: 'POA verifies results and runs tests; hidden acceptance tests, UAT guides and load tests are not in the team’s builds. On live requests, FlightDeck’s own Testing agent writes the hidden tests and the UAT guide and reads the code against them; it does not run the code.' },
   { role: 'Flight Control', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'none', note: 'POA has an orchestrator with gates A and B; H0–H6, L0–L4, walls, budgets and the black box are FlightDeck’s.' },
 ];
 
@@ -340,7 +343,7 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
   {
     id: 'no-redaction', area: 'Security & privacy', severity: 'medium', builds: ['POA', 'Architecture Agent'],
     title: 'Injection is caught, but personal data isn’t removed',
-    conflict: 'POA flags text addressed to an AI and the Architecture Agent treats requirements as data, but neither removes personal data itself. FlightDeck’s server now removes it before a design reaches the Architecture Agent; requests sent to it directly (TDRF agent, Open WebUI) and POA’s intake are not covered. The DPDP review asks for redaction at intake (E1).',
+    conflict: 'POA flags text addressed to an AI and the Architecture Agent treats requirements as data, but neither removes personal data itself. FlightDeck’s own agents get text with personal details already removed; requests sent to the team’s agents directly are not covered. The DPDP review asks for redaction at intake (E1).',
     why: 'Once personal data is in a case file it spreads to plans, prompts and logs.',
     fix: 'Put the PII Shield (plain code, control E1) in front of POA’s intake and the Architecture Agent’s inputs.',
     to: '/requests/new',
@@ -445,7 +448,7 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
   {
     id: 'pilot-readiness', area: 'Maturity & cost', severity: 'medium', builds: ['Build Agent', 'Context Agent', 'POA', 'Architecture Agent'],
     title: 'What still stands between the builds and the pilot',
-    conflict: 'The Build Agent has no code, the Context Agent is not deployed, POA has no coding agent registered, and the Architecture Agent is live-tested to round 1. None has an evaluation set yet.',
+    conflict: 'The Build Agent has no code, the Context Agent is not deployed, POA has no coding agent registered, and the Architecture Agent is live-tested to round 1. None has an evaluation set yet. Live requests do not wait for them: FlightDeck runs its own five agents.',
     why: 'The pilot starts in January; the live run is 18–31 December.',
     fix: 'By 18 Dec: deploy the Context Agent on one pilot repo, register a coding agent with POA, run the Architecture Agent end to end on two past TDRF requests, and build 20–30 finished requests as an evaluation set for every agent.',
     to: '/roadmap',

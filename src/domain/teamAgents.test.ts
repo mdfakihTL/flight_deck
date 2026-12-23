@@ -38,7 +38,7 @@ describe('team builds', () => {
     expect(status('architecture')).toBe('trial');
     expect(buildScenario('scale').agents.find((a) => a.id === 'poa')?.status).toBe('live');
     const subs = new Map(s.subagents.map((x) => [x.id, x]));
-    expect(subs.get('poa-verifier')?.usedBy).toEqual(['poa']);
+    expect(subs.get('poa-planner')?.usedBy).toEqual(['poa']);
     expect(subs.get('build-sandbox')?.status).toBe('draft');
     for (const a of SEED_AGENTS) for (const id of a.subagentIds) expect(SEED_SUBAGENTS.some((x) => x.id === id), `${a.id} uses ${id}`).toBe(true);
   });

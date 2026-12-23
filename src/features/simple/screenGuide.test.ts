@@ -10,6 +10,8 @@ describe('Simple view page guides', () => {
   it('gives detail pages their own guide', () => {
     expect(guideForPath('/requests/r-1042')?.path).toBe('/requests/:id');
     expect(guideForPath('/requests/new')?.path).toBe('/requests/new');
+    expect(guideForPath('/delivery/REQ-1001')?.path).toBe('/delivery/:id');
+    expect(guideForPath('/delivery/crew')?.path).toBe('/delivery/crew');
     expect(guideForPath('/crew/agents/poa')?.path).toBe('/crew/agents/:id');
     expect(guideForPath('/crew/subagents')?.path).toBe('/crew');
   });

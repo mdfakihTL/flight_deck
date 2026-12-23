@@ -3,44 +3,48 @@
   "agent": {
     "id": "poa",
     "name": "POA",
-    "pitchName": "Parsing & Orchestration Agent (built by the team)",
-    "mission": "Turns a requirement in any format into a verified plan of work, routes each task to an agent and checks every result itself.",
+    "pitchName": "Parsing & Orchestration Agent (FlightDeck’s own)",
+    "mission": "Turns an ask in anyone’s words into a BRD people can approve, with a mockup when a screen changes, and then into stories that can each be tested.",
     "lane": "platform",
     "phase": 1,
-    "owner": "Team (POA)",
+    "owner": "FlightDeck",
     "icon": "workflow",
     "color": "#6A4CE2"
   },
   "brain": {
     "provider": "ai-api",
-    "model": "OpenAI gpt-4.1-mini (hosted today)",
-    "tier": "balanced",
-    "note": "Has an Anthropic backend too. FlightDeck routes it through ask_ai() to Claude on Bedrock India."
+    "model": "Gemini 3.8 Flash",
+    "tier": "fast",
+    "note": "Runs in TLE’s Open WebUI as flightdeck-poa, reached only through FlightDeck’s server. The Blueprint asks for Claude on Bedrock India: change the model there when it is ready."
   },
   "work": {
     "starts": [
-      "A request passes H0 (or is filed in TDRF)",
-      "A requester answers a clarification"
+      "Someone raises a live request, in FlightDeck or in Jira",
+      "Its questions are answered",
+      "The documents are approved"
     ],
     "reads": [
-      "Requirements in any format",
-      "The code (read-only scan: files, symbols, routes, SQL)",
-      "Agent manifests"
+      "The request and its files",
+      "Project memory: what TLE already has",
+      "Business context",
+      "Past requests",
+      "Comments, here and in Jira"
     ],
     "writes": [
-      "Requirements with verbatim quotes",
-      "Gap and impact analysis with file:line evidence",
-      "Task graph and versioned task contracts",
-      "Verification results V1–V4"
+      "Questions, only when it cannot go on without the answer. For a new project always: GitHub or in-house AWS?",
+      "BRD with the person’s own words quoted",
+      "Mockup of changed screens",
+      "Stories with acceptance criteria and tests, in order"
     ],
     "handsTo": [
-      "Flight Control (every task and result)",
-      "Product owner and tech lead (H2)"
+      "Product owner (H2)",
+      "Architecture agent",
+      "The team that builds"
     ],
     "never": [
-      "Lets a model override a failed deterministic check",
-      "Hands work to another agent outside Flight Control",
-      "Reuses unverified facts as knowledge"
+      "Quotes words the person did not write",
+      "Says something exists when project memory did not confirm it",
+      "Approves its own documents"
     ]
   },
   "crew": {
@@ -51,101 +55,101 @@
     "brings": [
       {
         "id": "poa-parsers",
-        "name": "Format Parsers",
-        "purpose": "One parser per format (BRD, PDF, DOCX, transcripts, e-mail, sheets, JSON, images) turns files into anchored segments; the parse verifier checks coverage, fidelity and injection.",
-        "kind": "ai",
+        "name": "File Reader",
+        "purpose": "Reads the words out of PDF, Word, PowerPoint, Excel, CSV, text, JSON and web files, and hides personal details before anyone else sees them. Plain code.",
+        "kind": "tool",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "Parse verifier"
+          "File readers",
+          "Personal-detail filter"
         ],
         "icon": "file-search"
       },
       {
+        "id": "poa-liaison",
+        "name": "Clarifier",
+        "purpose": "Asks the person only what the BRD cannot be written without, at most three rounds. What is still open after that is written down as an assumption.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": true,
+        "tools": [
+          "Questions in FlightDeck",
+          "Questions in Jira"
+        ],
+        "icon": "messages-square"
+      },
+      {
         "id": "poa-analyst",
         "name": "Requirement Analyst",
-        "purpose": "Requirements with acceptance criteria, rules, edge cases and verbatim source quotes. Stops at Gate A on contradictions or missing information.",
+        "purpose": "Requirements with acceptance criteria, rules, edge cases and the person’s own words. Code refuses a quote that is not in the request.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "Quote verifier",
-          "Coverage check"
+          "Quote check",
+          "Given-When-Then check"
         ],
         "icon": "list-checks"
       },
       {
         "id": "poa-gap",
-        "name": "Gap & Impact Analyst",
-        "purpose": "Classifies each requirement against the code as EXISTING, REUSE, EXTEND, NEW, CONFLICT or UNKNOWN, with file:line@revision evidence that must resolve.",
+        "name": "Gap Analyst",
+        "purpose": "Marks each requirement as there, partly there, new or unknown, from what project memory says. Without an answer from memory it says unknown.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "Project scanner (read-only)",
-          "Evidence validator"
+          "Project memory"
         ],
         "icon": "git-compare"
       },
       {
-        "id": "poa-planner",
-        "name": "Planner",
-        "purpose": "Solution design and a task graph. The DAG validator rejects cycles and missing coverage; a design task must come before any UI build.",
+        "id": "poa-mockup",
+        "name": "Mockup Drawer",
+        "purpose": "Draws the screens that are new or change as one web page, shown with scripts and outside links switched off.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "DAG validator",
-          "Design-phase rules"
+          "Page cleaner"
+        ],
+        "icon": "layout-template"
+      },
+      {
+        "id": "poa-planner",
+        "name": "Story Splitter",
+        "purpose": "Splits the approved documents into stories. Code refuses a plan that leaves a must-have requirement out or has stories waiting for each other in a circle.",
+        "kind": "ai",
+        "scope": "exclusive",
+        "wallSafe": false,
+        "tools": [
+          "Coverage check",
+          "Order check"
         ],
         "icon": "route"
       },
       {
-        "id": "poa-router",
-        "name": "Agent Router",
-        "purpose": "Picks the agent for each task by capability, measured reliability, cost and latency, from the agents registered with manifests.",
+        "id": "poa-jira",
+        "name": "Jira Link",
+        "purpose": "Keeps each live request, its documents, questions and stories the same here and in Jira, both ways. A move that breaks the rules is put back with the reason. Plain code.",
         "kind": "rules",
         "scope": "exclusive",
         "wallSafe": true,
         "tools": [
-          "Agent manifests",
-          "Policy engine"
+          "Jira API",
+          "Approval rules"
         ],
         "icon": "waypoints"
-      },
-      {
-        "id": "poa-verifier",
-        "name": "Task Verifier (V1–V4)",
-        "purpose": "V1 runs the tests and compares the real diff with the claimed one; V2 checks evidence per criterion; V3 an independent model review; V4 a person. (POA calls these L1–L4.)",
-        "kind": "rules",
-        "scope": "exclusive",
-        "wallSafe": false,
-        "tools": [
-          "Isolated git worktrees",
-          "Test runner"
-        ],
-        "icon": "file-check-2"
-      },
-      {
-        "id": "poa-liaison",
-        "name": "Requester Liaison",
-        "purpose": "Turns waiting points into typed questions for requesters and other teams’ apps, reads answers, and sends signed webhooks (HMAC-SHA256).",
-        "kind": "ai",
-        "scope": "exclusive",
-        "wallSafe": true,
-        "tools": [
-          "Requester API /v1",
-          "Webhook dispatcher"
-        ],
-        "icon": "messages-square"
       }
     ]
   },
   "contextPack": [
-    "Requirement sources (anchored segments)",
-    "Project scan",
-    "Approved designs (version hashes)",
-    "Agent registry"
+    "The request",
+    "Case file: answers, comments and decisions",
+    "Project memory",
+    "Business context",
+    "Past requests alike"
   ],
   "commands": [
     "read_code",
@@ -157,15 +161,17 @@
   },
   "readback": {
     "inputs": [
-      "Requirements in any format",
-      "The code (read-only scan: files, symbols, routes, SQL)",
-      "Agent manifests"
+      "The request and its files",
+      "Project memory: what TLE already has",
+      "Business context",
+      "Past requests",
+      "Comments, here and in Jira"
     ],
     "outputs": [
-      "Requirements with verbatim quotes",
-      "Gap and impact analysis with file:line evidence",
-      "Task graph and versioned task contracts",
-      "Verification results V1–V4"
+      "Questions, only when it cannot go on without the answer. For a new project always: GitHub or in-house AWS?",
+      "BRD with the person’s own words quoted",
+      "Mockup of changed screens",
+      "Stories with acceptance criteria and tests, in order"
     ]
   },
   "evals": {

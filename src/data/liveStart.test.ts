@@ -24,10 +24,20 @@ describe('the empty start (demo data off)', () => {
     expect([k.open, k.atGates, k.agentsWorking, k.spentMTD, k.valueMTD]).toEqual([0, 0, 0, 0, 0]);
   });
 
-  it('shows only the two agents that really run as live; the designed crew stays, as planned', () => {
-    expect(sim.agents.filter((a) => a.status === 'live').map((a) => a.id).sort()).toEqual(['architecture', 'poa']);
+  it('shows only the five agents that really run as live; the designed crew stays, as planned', () => {
+    expect(sim.agents.filter((a) => a.status === 'live').map((a) => a.id).sort()).toEqual(['architecture', 'coding', 'devops', 'poa', 'testing']);
     expect(sim.agents.filter((a) => a.status !== 'live').every((a) => a.status === 'planned')).toBe(true);
     expect(sim.agents.length).toBe(buildScenario('pilot').agents.length);
+  });
+
+  it('claims no helper that nobody has built, nor a right the live agents do not have', () => {
+    const live = sim.agents.filter((a) => a.status === 'live');
+    for (const id of ['branch-keeper', 'portal-filer', 'rollback-keeper', 'test-runner', 'build-sandbox']) {
+      expect(live.some((a) => a.subagentIds.includes(id)), id).toBe(false);
+      expect(sim.subagents.find((s) => s.id === id)?.status, id).not.toBe('live');
+    }
+    for (const id of ['hidden-test-writer', 'coding-engine', 'release-scribe']) expect(sim.subagents.find((s) => s.id === id)?.status, id).toBe('live');
+    for (const a of live) expect(a.commandIds, a.id).toEqual(['read_code', 'draft_doc']);
   });
 
   it('is the same every time apart from the clock', () => {

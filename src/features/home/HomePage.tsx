@@ -1,6 +1,7 @@
 import { DEMO_DATA } from '../../config/demoData';
 import { SimpleFold } from '../../components/SimpleFold';
 import { useExpert } from '../../store/hooks';
+import { LiveHome } from '../delivery/LiveHomeCard';
 import { Greeting } from './Greeting';
 import { LiveFeed, LiveFloor } from './LiveFloor';
 import { NextMission } from './NextMission';
@@ -19,6 +20,7 @@ export function HomePage() {
       <Greeting />
       <div className="grid gap-4 xl:grid-cols-12">
         <div className={DEMO_DATA ? 'space-y-4 xl:col-span-8' : 'space-y-4 xl:col-span-12'}>
+          <LiveHome />
           <WaitingForYou />
           <RolePanel />
         </div>

@@ -48,16 +48,16 @@ function ModeBanner() {
   );
 }
 
-/** Demo data off: this board mirrors TDRF and JIRA, which aren't connected yet. Real requests go through POA. */
+/** Demo data off: this board mirrors TDRF, which isn't connected yet. Real requests are in Live requests. */
 function NotConnected({ canCreate }: { canCreate: boolean }) {
   return (
     <EmptyState
       icon={<ClipboardList size={22} />}
       title="No requests here yet"
-      body="This board fills up once TDRF and JIRA are connected. Until then, real requests are raised and followed in Ask POA."
+      body="This board fills up once TDRF is connected. Until then, real requests are raised and followed in Live requests."
       action={
         <div className="flex flex-wrap justify-center gap-2">
-          <LinkButton to="/poa" variant={canCreate ? 'secondary' : 'primary'}>Open Ask POA</LinkButton>
+          <LinkButton to="/delivery" variant={canCreate ? 'secondary' : 'primary'}>Open Live requests</LinkButton>
           {canCreate && <LinkButton to={NEW_REQUEST_PATH} variant="primary" icon={<Plus size={15} />}>New request</LinkButton>}
         </div>
       }

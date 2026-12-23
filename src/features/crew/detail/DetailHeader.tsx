@@ -1,9 +1,10 @@
-import { ArrowLeft, CircleDashed, DraftingCompass, GitCommitVertical, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CircleDashed, GitCommitVertical, Pause, Play, RotateCcw, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DEMO_DATA } from '../../../config/demoData';
 import { LaneBadge } from '../../../components/badges';
 import { NeedRole } from '../../../components/RoleHints';
-import { ARCHITECTURE_PATH } from '../../../domain/architecture';
+import { RUNNING_AGENT_IDS } from '../../../data/liveStart';
+import { DELIVERY_PATH } from '../../../domain/delivery';
 import { LIFECYCLE } from '../../../domain/crew';
 import type { Agent, AgentStatus } from '../../../domain/types';
 import { useActions, useCan } from '../../../store/hooks';
@@ -117,9 +118,9 @@ export function DetailHeader({ agent }: { agent: Agent }) {
             {agent.source !== 'seed' && <Badge tone="memory">{agent.source === 'imported' ? 'Imported card' : 'Built in the Hangar'}</Badge>}
           </div>
           <p className="mt-3 max-w-[72ch] text-[15px] text-ink-2">{agent.mission}</p>
-          {agent.id === 'architecture' && (
-            <LinkButton className="mt-3" variant="primary" size="sm" to={ARCHITECTURE_PATH} icon={<DraftingCompass size={14} />} data-testid="arch-open-live">
-              Open the live agent
+          {RUNNING_AGENT_IDS.has(agent.id) && (
+            <LinkButton className="mt-3" variant="primary" size="sm" to={DELIVERY_PATH} icon={<Send size={14} />} data-testid="open-live-requests">
+              See its live requests
             </LinkButton>
           )}
         </div>

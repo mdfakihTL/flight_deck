@@ -9,6 +9,9 @@ const SCREENS: [string, string][] = [
   ['/', 'rajiv'],
   ['/', 'neha'],
   ['/requests', 'rohan'],
+  ['/delivery', 'asha'],
+  ['/delivery/new', 'asha'],
+  ['/delivery/crew', 'sam'],
   ['/approvals', 'farah'],
   ['/crew', 'sam'],
   ['/crew/agents/poa', 'sam'],
@@ -32,8 +35,8 @@ const SCREENS: [string, string][] = [
 /** Request keys, demo controls and demo wording. "eg TDRF-1065" in a form's hint is a format example, not data. */
 const MADE_UP = /\b(TDRF|CRM|LMS|FEES)-\d+|Skip the night|time machine|Next mission|First mission|demo floor|made-up demo|demo figure|sample data/i;
 
-/** The server's own screens (Radar, POA, Architecture) are cut off: this checks what the page brings by itself. */
-const cutOffLiveScreens = (page: Page) => page.route(/\/api\/(radar|poa|architecture)\//, (r) => r.abort());
+/** The server's own screens (Radar, live requests) are cut off: this checks what the page brings by itself. */
+const cutOffLiveScreens = (page: Page) => page.route(/\/api\/(radar|delivery)\//, (r) => r.abort());
 
 async function open(page: Page, route: string, persona: string, extra = ''): Promise<string[]> {
   const errors: string[] = [];
@@ -64,7 +67,7 @@ for (const depth of ['simple', 'expert']) {
 
 test('the empty screens fit a phone: nothing scrolls sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [route, persona] of [['/', 'neha'], ['/requests', 'rohan'], ['/budgets', 'neha'], ['/controls', 'vikram'], ['/memory', 'farah'], ['/scoreboard', 'rajiv'], ['/crew/agents/poa', 'sam']]) {
+  for (const [route, persona] of [['/', 'neha'], ['/requests', 'rohan'], ['/delivery', 'asha'], ['/delivery/new', 'asha'], ['/delivery/crew', 'sam'], ['/budgets', 'neha'], ['/controls', 'vikram'], ['/memory', 'farah'], ['/scoreboard', 'rajiv'], ['/crew/agents/poa', 'sam']]) {
     await open(page, route, persona);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), route).toBeLessThanOrEqual(0);
   }
@@ -73,8 +76,8 @@ test('the empty screens fit a phone: nothing scrolls sideways', async ({ page })
 test('the empty app says what is missing and where real work goes', async ({ page }) => {
   await open(page, '/requests', 'rohan');
   await expect(page.getByText('No requests here yet')).toBeVisible();
-  await page.getByRole('link', { name: 'Open Ask POA' }).click();
-  await expect(page).toHaveURL(/#\/poa$/);
+  await page.getByRole('link', { name: 'Open Live requests' }).click();
+  await expect(page).toHaveURL(/#\/delivery$/);
 
   await open(page, '/budgets', 'neha');
   await expect(page.getByText('Not set', { exact: true }).first()).toBeVisible();
@@ -82,7 +85,7 @@ test('the empty app says what is missing and where real work goes', async ({ pag
 
   await open(page, '/controls', 'vikram');
   await expect(page.getByText('No projects connected yet')).toBeVisible();
-  await expect(page.getByRole('note')).toContainText('does not stop POA or the Architecture Agent');
+  await expect(page.getByRole('note')).toContainText('does not stop the agents that work on live requests');
 
   await open(page, '/audit', 'imran');
   await expect(page.getByText('Nothing recorded yet')).toBeVisible();
@@ -95,7 +98,7 @@ test('the empty app says what is missing and where real work goes', async ({ pag
 
 test('old links to demo-only screens lead to the real ones', async ({ page }) => {
   await open(page, '/requests/new', 'asha');
-  await expect(page).toHaveURL(/#\/poa\/new$/);
+  await expect(page).toHaveURL(/#\/delivery\/new$/);
   await open(page, '/opportunity-radar/understand', 'rohan');
   await expect(page).toHaveURL(/#\/opportunity-radar$/);
   await expect(page.getByTestId('radar-understand')).toHaveCount(0);

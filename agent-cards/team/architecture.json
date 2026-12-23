@@ -3,51 +3,51 @@
   "agent": {
     "id": "architecture",
     "name": "Architecture",
-    "pitchName": "Architecture Agent (built by the team)",
-    "mission": "Turns requirements into a reviewed architecture document after a short multiple-choice interview, and proves all 62 mandatory standards.",
+    "pitchName": "Architecture agent (FlightDeck’s own)",
+    "mission": "Turns an approved BRD into an architecture document: it asks about the decisions that matter, reads every one back, then writes.",
     "lane": "build",
     "phase": 2,
-    "owner": "Team (Architecture Agent)",
+    "owner": "FlightDeck",
     "icon": "network",
-    "color": "#F47230",
-    "artifactUrl": "https://claude.ai/artifact/DFSpfrKaL4oXSEsJQfxnTb"
+    "color": "#F47230"
   },
   "brain": {
-    "provider": "bedrock-india",
-    "model": "Claude Sonnet 5.5",
-    "tier": "balanced",
-    "note": "Deployed with the Claude API backend; live in FlightDeck through its server. In the pipeline it moves to ask_ai() on Claude in Bedrock India."
+    "provider": "ai-api",
+    "model": "Gemini 3.8 Flash",
+    "tier": "fast",
+    "note": "Runs in TLE’s Open WebUI as flightdeck-architect, reached only through FlightDeck’s server. The Blueprint asks for Claude on Bedrock India: change the model there when it is ready."
   },
   "work": {
     "starts": [
-      "A request is marked “Needs architect” (it breaks the pilot fence)",
-      "A new app or a big change"
+      "A product owner approves a BRD that needs new tables, columns, repositories or projects",
+      "A tech lead asks for changes to a design"
     ],
     "reads": [
-      "Requirements and attached files (as data, never instructions)",
-      "The 28-decision catalogue",
-      "62 mandatory standards",
-      "Project graph"
+      "The approved BRD and the case file",
+      "Tables, APIs and features TLE already has, looked up in project memory",
+      "Business context",
+      "Past requests",
+      "The repository of a new project",
+      "The standards FlightDeck has the wording of (38 of 62)"
     ],
     "writes": [
       "Interview rounds (recommended option first)",
       "Readback of every decision",
       "19-section architecture document with Mermaid diagrams",
-      "§18 standards compliance table"
+      "§18 standards table, with what was not checked said out loud"
     ],
     "handsTo": [
       "Tech lead (H2)"
     ],
     "never": [
-      "Writes the document before a confirmed readback",
-      "Offers an option that breaks a mandatory standard",
+      "Writes the document before a person confirms the readback",
+      "Says a standard is met when it was not checked",
       "Approves its own design"
     ]
   },
   "crew": {
     "uses": [
       "kg-navigator",
-      "code-mapper",
       "pii-shield",
       "cost-meter"
     ],
@@ -55,48 +55,49 @@
       {
         "id": "arch-interviewer",
         "name": "Decision Interviewer",
-        "purpose": "Triages 28 catalogue decisions, then asks 3–5 rounds of multiple-choice questions, recommended option first with a reason from this project.",
+        "purpose": "Settles what the BRD and TLE’s standards already answer, asks people about the rest with a recommendation first, and reads every decision back.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "ask_questions",
-          "Decision catalogue"
+          "Decision list",
+          "Readback"
         ],
         "icon": "messages-square"
       },
       {
         "id": "arch-standards",
         "name": "Standards Checker",
-        "purpose": "Refuses a document whose §18 table misses any of the 62 mandatory standards, or has an exception without a reason and an approver. Plain code.",
+        "purpose": "Refuses a document that skips a standard, or has an exception without a reason. It has the wording of 38 of the 62 standards and says so in every document. Plain code.",
         "kind": "rules",
         "scope": "exclusive",
         "wallSafe": true,
         "tools": [
-          "check_compliance()"
+          "Standards list"
         ],
         "icon": "shield-check"
       },
       {
         "id": "arch-writer",
         "name": "Architecture Writer",
-        "purpose": "Writes the 19-section document with Mermaid diagrams, only after a confirmed readback (write_architecture_doc is refused until then).",
+        "purpose": "Writes the 19-section document with diagrams, a part at a time, only after a person confirms the readback.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "write_architecture_doc"
+          "Section checks",
+          "Diagram check"
         ],
         "icon": "scroll-text"
       }
     ]
   },
   "contextPack": [
-    "Requirements digest ([stated] / [inferred])",
-    "Decision catalogue",
-    "Mandatory standards",
-    "Project graph (2 steps out)",
-    "Decision records"
+    "Approved BRD",
+    "Case file: answers, comments and decisions",
+    "Project memory",
+    "Business context",
+    "Past requests alike"
   ],
   "commands": [
     "read_code",
@@ -108,16 +109,18 @@
   },
   "readback": {
     "inputs": [
-      "Requirements and attached files (as data, never instructions)",
-      "The 28-decision catalogue",
-      "62 mandatory standards",
-      "Project graph"
+      "The approved BRD and the case file",
+      "Tables, APIs and features TLE already has, looked up in project memory",
+      "Business context",
+      "Past requests",
+      "The repository of a new project",
+      "The standards FlightDeck has the wording of (38 of 62)"
     ],
     "outputs": [
       "Interview rounds (recommended option first)",
       "Readback of every decision",
       "19-section architecture document with Mermaid diagrams",
-      "§18 standards compliance table"
+      "§18 standards table, with what was not checked said out loud"
     ]
   },
   "evals": {

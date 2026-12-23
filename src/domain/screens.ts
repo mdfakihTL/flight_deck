@@ -9,7 +9,7 @@ import type { Permission, Role } from './types';
  */
 
 export type ScreenId =
-  | 'home' | 'requests' | 'poa' | 'approvals' | 'architecture' | 'crew' | 'team' | 'hangar' | 'memory'
+  | 'home' | 'requests' | 'delivery' | 'orchestrator' | 'approvals' | 'crew' | 'team' | 'hangar' | 'memory'
   | 'budgets' | 'rules' | 'controls' | 'automations' | 'audit' | 'scoreboard' | 'roadmap';
 
 export interface ScreenAccess {
@@ -33,10 +33,9 @@ const APPROVERS: readonly Permission[] = [
 export const SCREENS: readonly ScreenAccess[] = [
   { id: 'home', path: '/', label: 'Home', everyone: true, why: 'Everyone starts here.' },
   { id: 'requests', path: '/requests', label: 'Requests', everyone: true, why: 'Everyone raises and follows requests; walls decide what each person sees inside.' },
-  { id: 'poa', path: '/poa', label: 'Ask POA', everyone: true, why: 'Everyone can follow their requests to POA; the server decides who raises, answers and approves what.' },
+  { id: 'delivery', path: '/delivery', label: 'Live requests', everyone: true, why: 'Everyone can follow their live requests; the server decides who raises, answers and approves what.' },
+  { id: 'orchestrator', path: '/delivery/crew', label: 'Orchestrator', anyOf: ['request.viewAll'], why: 'It shows every agent and every live request at once, so it is for people who follow all requests.' },
   { id: 'approvals', path: '/approvals', label: 'Approvals', everyone: true, why: 'Everyone has decisions to make; the list only shows yours.' },
-  // Live: the team's Architecture Agent through FlightDeck's API, which checks the same roles on every call.
-  { id: 'architecture', path: '/architecture', label: 'Architecture', roles: ['developer', 'tech_lead', 'head_of_tech', 'admin'], why: 'It is for the people who design and sign off new systems: developers, tech leads, the Head of Technology and the pipeline owner.' },
   { id: 'crew', path: '/crew', label: 'Crew', everyone: true, why: 'Everyone can see which agents work on their requests.' },
   { id: 'team', path: '/team', label: 'Team agents', anyOf: ['agents.manage', 'agents.pause', 'see.buildPrompts'], why: 'It is for the people who build, run or stop agents.' },
   { id: 'hangar', path: '/hangar', label: 'Hangar', anyOf: ['agents.manage'], roles: ['admin'], why: 'Only the pipeline owner adds or changes agents.' },
@@ -61,7 +60,9 @@ export const OPPORTUNITY_RADAR_PATH = '/opportunity-radar';
 export const OPPORTUNITY_RADAR_UNDERSTAND_PATH = `${OPPORTUNITY_RADAR_PATH}/understand`;
 /** Business context: subject experts teach the Radar's agents how TLE works. */
 export const OPPORTUNITY_RADAR_CONTEXT_PATH = `${OPPORTUNITY_RADAR_PATH}/context`;
-export const SUPER_ADMIN_PATHS: readonly string[] = [OPPORTUNITY_RADAR_PATH];
+/** The Jira link: whether FlightDeck and Jira are in step, and whose Jira account is which seat. */
+export const JIRA_LINK_PATH = '/jira-link';
+export const SUPER_ADMIN_PATHS: readonly string[] = [OPPORTUNITY_RADAR_PATH, JIRA_LINK_PATH];
 
 /** Lower-case, no query or hash, single slashes, no trailing slash. The router ignores case, so the gate must too. */
 export function normalizePath(pathname: string): string {

@@ -12,13 +12,21 @@ import { SEED_SUBAGENTS } from './subagents';
  * spend, history, lessons, the project graph) starts empty.
  */
 
-/** The team's builds that really run today, through FlightDeck's API. Every other agent is still a design. */
-export const RUNNING_AGENT_IDS: ReadonlySet<string> = new Set(['poa', 'architecture']);
+/** FlightDeck's own agents, which work the live requests through its server. Every other agent is still a design. */
+export const RUNNING_AGENT_IDS: ReadonlySet<string> = new Set(['poa', 'architecture', 'testing', 'devops', 'coding']);
+
+/** Helpers the Blueprint gives these agents that nobody has built: they need AWS, a pipeline, a browser or a sandbox, and the live agents have none of those. */
+const NOT_BUILT: ReadonlySet<string> = new Set([
+  'branch-keeper', 'scan-explainer', 'rollback-keeper', 'portal-filer', 'notifier', 'code-mapper', 'sql-reader', 'test-runner', 'bug-repro', 'build-sandbox', 'build-selfdiff',
+]);
 
 const NO_STATS: AgentStats = { jobsDone: 0, readbackMatch: 0, firstPass: 0, avgMinutes: 0, costToday: 0, costMonth: 0, tokensMonth: 0, active: 0 };
 
 function liveAgents(): Agent[] {
-  return SEED_AGENTS.map((a) => ({ ...a, status: RUNNING_AGENT_IDS.has(a.id) ? ('live' as const) : ('planned' as const), trust: 0, stats: NO_STATS }));
+  return SEED_AGENTS.map((a) => {
+    const runs = RUNNING_AGENT_IDS.has(a.id);
+    return { ...a, status: runs ? ('live' as const) : ('planned' as const), trust: 0, stats: NO_STATS, subagentIds: runs ? a.subagentIds.filter((id) => !NOT_BUILT.has(id)) : a.subagentIds };
+  });
 }
 
 function liveSubagents(agents: readonly Agent[]): Subagent[] {

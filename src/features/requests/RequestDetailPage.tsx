@@ -4,7 +4,6 @@ import { useParams } from 'react-router-dom';
 import { DEMO_DATA } from '../../config/demoData';
 import { SimpleFold } from '../../components/SimpleFold';
 import { useRequest } from '../../store/hooks';
-import { LiveArchitectBanner } from '../architecture/LiveArchitectBanner';
 import { LinkButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/Layout';
 import { ArtifactModal } from './detail/ArtifactModal';
@@ -27,7 +26,7 @@ export function RequestDetailPage() {
         <LinkButton to="/requests" variant="ghost" size="sm" icon={<ArrowLeft size={14} />} className="mb-3 -ml-2">
           All requests
         </LinkButton>
-        <EmptyState icon={<SearchX size={22} />} title="No request with that key" body={DEMO_DATA ? 'It may belong to another phase of the roadmap, or the demo was reset.' : 'Nothing with that key is in FlightDeck. Real requests are in Ask POA.'} action={<LinkButton to="/requests" variant="primary">Back to the board</LinkButton>} />
+        <EmptyState icon={<SearchX size={22} />} title="No request with that key" body={DEMO_DATA ? 'It may belong to another phase of the roadmap, or the demo was reset.' : 'Nothing with that key is in FlightDeck. Real requests are in Live requests.'} action={<LinkButton to="/requests" variant="primary">Back to the board</LinkButton>} />
       </>
     );
   }
@@ -42,7 +41,6 @@ export function RequestDetailPage() {
       <StepTimeline request={request} />
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
         <div className="min-w-0">
-          <LiveArchitectBanner request={request} />
           <RightNowPanel request={request} onOpenArtifact={setOpenId} />
           <SimpleFold title="The full record" summary={`${request.messages.length} messages between people, agents and Flight Control, in order.`}>
             <CaseFile request={request} />

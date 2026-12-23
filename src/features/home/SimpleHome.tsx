@@ -18,6 +18,7 @@ import { TimeAgo } from '../../ui/Layout';
 import { ProgressBar } from '../../ui/Meters';
 import { isClosed, stepIndex } from '../requests/shared/requestHelpers';
 import { greetingFor, useInbox, useKpis } from './homeHooks';
+import { LiveHomeCard, useLiveHome } from '../delivery/LiveHomeCard';
 import { NextMission } from './NextMission';
 import { RolePanel } from './RolePanel';
 import { targetOf } from './WaitingForYou';
@@ -204,7 +205,8 @@ export function SimpleHome() {
   const mine = useMyRequests();
   const todo = inbox.filter((i) => i.canAct);
   const first = persona.name.split(' ')[0];
-  const n = todo.length;
+  const live = useLiveHome();
+  const n = todo.length + live.yours.length;
   return (
     <div className="space-y-5">
       <header>
@@ -219,12 +221,14 @@ export function SimpleHome() {
         </p>
       </header>
 
+      <LiveHomeCard {...live} />
+
       <div className="grid gap-4 lg:grid-cols-3">
-        {todo.length === 0 && <AllClear />}
+        {n === 0 && <AllClear />}
         {todo.slice(0, 2).map((item, i) => (
           <TodoCard key={item.id} item={item} first={i === 0} />
         ))}
-        {todo.length === 1 && canRaise && (
+        {canRaise && (todo.length === 1 || !DEMO_DATA) && (
           <Card className="flex flex-col">
             <Sparkles size={20} className="text-accent" aria-hidden="true" />
             <h3 className="mt-3 font-display text-[21px] font-bold text-ink">Ask for something new</h3>
@@ -241,7 +245,8 @@ export function SimpleHome() {
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      {/* Counts and requests of the demo floor. Without it, the live requests above are all there is. */}
+      {DEMO_DATA && <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card>
           <div className="mb-1 flex items-center gap-2">
             <h3 className="font-display text-[16.5px] font-bold text-ink">{mine.title}</h3>
@@ -261,7 +266,7 @@ export function SimpleHome() {
               <h3 className="flex items-center gap-2 font-display text-[16.5px] font-bold text-ink">
                 <Sparkles size={17} className="text-accent" aria-hidden="true" /> Ask for something
               </h3>
-              <p className="mt-1 mb-4 text-[14px] text-muted">{DEMO_DATA ? 'Write it the way you would message a colleague. You can also email it or use Google Chat.' : 'Write it the way you would message a colleague. POA reads it and asks what it needs.'}</p>
+              <p className="mt-1 mb-4 text-[14px] text-muted">Write it the way you would message a colleague. You can also email it or use Google Chat.</p>
               <LinkButton to={NEW_REQUEST_PATH} variant="primary" icon={<PenLine size={15} />} className="w-full">New request</LinkButton>
             </Card>
           )}
@@ -279,7 +284,7 @@ export function SimpleHome() {
             </div>
           </Card>
         </div>
-      </div>
+      </div>}
 
       <SimpleFold title="More for your role" summary={DEMO_DATA ? 'Your role’s own panels, what happened overnight and your next mission.' : 'Your role’s own panels.'}>
         <div className="grid gap-4 xl:grid-cols-12">

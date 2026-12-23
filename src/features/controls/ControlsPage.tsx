@@ -45,7 +45,7 @@ export function ControlsPage() {
           <Counter icon={<PauseCircle size={16} />} label="items held" value={held} />
         </div>
       </PageHeader>
-      <LocalOnlyNote>These switches aren’t connected to the real agents yet. Pausing here is remembered in this browser only; it does not stop POA or the Architecture Agent.</LocalOnlyNote>
+      <LocalOnlyNote>These switches aren’t connected to the real agents yet. Pausing here is remembered in this browser only; it does not stop the agents that work on live requests. To stop a live request, put it on hold.</LocalOnlyNote>
       <Section
         title="Watch and self-heal"
         subtitle="Automatic fixes, per action, per project and per environment. Production switches belong to the manager."

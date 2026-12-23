@@ -2,9 +2,6 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { DEMO_DATA } from './config/demoData';
 import { NEW_REQUEST_PATH } from './config/newRequest';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
-import { ArchitecturePage } from './features/architecture/ArchitecturePage';
-import { ArchRunPage } from './features/architecture/ArchRunPage';
-import { NewDesignPage } from './features/architecture/NewDesignPage';
 import { AuditPage } from './features/audit/AuditPage';
 import { AutomationsPage } from './features/automations/AutomationsPage';
 import { BudgetsPage } from './features/budgets/BudgetsPage';
@@ -13,13 +10,15 @@ import { AgentDetailPage } from './features/crew/AgentDetailPage';
 import { CrewPage } from './features/crew/CrewPage';
 import { SubagentsPage } from './features/crew/SubagentsPage';
 import { TeamPage } from './features/team/TeamPage';
+import { JiraLinkPage } from './features/delivery/JiraLinkPage';
+import { LiveRequestPage } from './features/delivery/LiveRequestPage';
+import { LiveRequestsPage } from './features/delivery/LiveRequestsPage';
+import { NewLiveRequestPage } from './features/delivery/NewLiveRequestPage';
+import { OrchestratorPage } from './features/delivery/OrchestratorPage';
 import { HangarPage } from './features/hangar/HangarPage';
 import { ImportCardPage } from './features/hangar/ImportCardPage';
 import { HomePage } from './features/home/HomePage';
 import { MemoryPage } from './features/memory/MemoryPage';
-import { PoaNewRequestPage } from './features/poa/PoaNewRequestPage';
-import { PoaRequestPage } from './features/poa/PoaRequestPage';
-import { PoaRequestsPage } from './features/poa/PoaRequestsPage';
 import { NotFoundPage } from './features/PageStub';
 import { NewRequestPage } from './features/requests/NewRequestPage';
 import { RequestDetailPage } from './features/requests/RequestDetailPage';
@@ -30,7 +29,7 @@ import { RoadmapPage } from './features/roadmap/RoadmapPage';
 import { RulesPage } from './features/rules/RulesPage';
 import { ScoreboardPage } from './features/scoreboard/ScoreboardPage';
 import { WelcomePage } from './features/welcome/WelcomePage';
-import { OPPORTUNITY_RADAR_CONTEXT_PATH, OPPORTUNITY_RADAR_PATH, OPPORTUNITY_RADAR_UNDERSTAND_PATH } from './domain/screens';
+import { JIRA_LINK_PATH, OPPORTUNITY_RADAR_CONTEXT_PATH, OPPORTUNITY_RADAR_PATH, OPPORTUNITY_RADAR_UNDERSTAND_PATH } from './domain/screens';
 import { ContextPage } from './features/radar/context/ContextPage';
 import { AuthGate } from './auth/AuthGate';
 import { AppShell } from './layout/AppShell';
@@ -47,14 +46,12 @@ export function App() {
             <Route path="/requests" element={<RequestsPage />} />
             <Route path="/requests/new" element={DEMO_DATA ? <NewRequestPage /> : <Navigate to={NEW_REQUEST_PATH} replace />} />
             <Route path="/requests/:id" element={<RequestDetailPage />} />
-            <Route path="/poa" element={<PoaRequestsPage />} />
-            <Route path="/poa/new" element={<PoaNewRequestPage />} />
-            <Route path="/poa/:id" element={<PoaRequestPage />} />
+            {/* Live: five agents on FlightDeck's server, in step with Jira, and the orchestrator that routes between them. */}
+            <Route path="/delivery" element={<LiveRequestsPage />} />
+            <Route path="/delivery/new" element={<NewLiveRequestPage />} />
+            <Route path="/delivery/crew" element={<OrchestratorPage />} />
+            <Route path="/delivery/:id" element={<LiveRequestPage />} />
             <Route path="/approvals" element={<ApprovalsPage />} />
-            {/* Live: the team's Architecture Agent through FlightDeck's API. */}
-            <Route path="/architecture" element={<ArchitecturePage />} />
-            <Route path="/architecture/new" element={<NewDesignPage />} />
-            <Route path="/architecture/:id" element={<ArchRunPage />} />
             <Route path="/crew" element={<CrewPage />} />
             <Route path="/crew/agents/:id" element={<AgentDetailPage />} />
             <Route path="/crew/subagents" element={<SubagentsPage />} />
@@ -73,6 +70,7 @@ export function App() {
             <Route path={OPPORTUNITY_RADAR_PATH} element={<LiveRadarPage />} />
             <Route path={OPPORTUNITY_RADAR_UNDERSTAND_PATH} element={DEMO_DATA ? <RadarUnderstandPage /> : <Navigate to={OPPORTUNITY_RADAR_PATH} replace />} />
             <Route path={OPPORTUNITY_RADAR_CONTEXT_PATH} element={<ContextPage />} />
+            <Route path={JIRA_LINK_PATH} element={<JiraLinkPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </AppShell>

@@ -56,8 +56,8 @@ async function open(page: Page, route: string, persona = 'rohan', extra = '', ag
   const who = session ?? (route.startsWith('/opportunity-radar') ? 'super' : 'seat');
   if (who !== 'none') await signIn(page, who === 'super' ? SUPER : seatUser(persona), true);
   if (agents === 'off') await page.route('**/api/radar/**', (r) => r.abort());
-  // The live Architecture Agent too, unless the test mocks it (Playwright tries the newest route first).
-  if (agents === 'off') await page.route('**/api/architecture/**', (r) => r.abort());
+  // The live requests too, unless the test mocks them (Playwright tries the newest route first).
+  if (agents === 'off') await page.route('**/api/delivery/**', (r) => r.abort());
   // The session is in the query too, so a new session always loads the page afresh (a hash-only change would not).
   await page.goto(`/?reset=1&motion=reduced&session=${who}&as=${persona}${extra}#${route}`);
   await expect(page.locator(who === 'none' ? 'h1' : 'main h1').first()).toBeVisible();
@@ -71,8 +71,10 @@ const ROUTES: [string, string][] = [
   ['/requests/new', 'asha'],
   ['/requests/r-1042', 'ishita'],
   ['/approvals', 'farah'],
-  ['/architecture', 'farah'],
-  ['/architecture/new', 'kabir'],
+  ['/delivery', 'farah'],
+  ['/delivery/new', 'kabir'],
+  ['/delivery/REQ-1001', 'farah'],
+  ['/delivery/crew', 'farah'],
   ['/crew', 'sam'],
   ['/crew/agents/poa', 'sam'],
   ['/crew/subagents', 'sam'],
@@ -92,12 +94,18 @@ const ROUTES: [string, string][] = [
   ['/opportunity-radar/context', 'rohan'],
 ];
 
-test('every screen renders with a heading and no errors', async ({ page }) => {
-  for (const [route, persona] of ROUTES) {
-    const errors = await open(page, route, persona);
-    expect(errors, `${route} as ${persona}`).toEqual([]);
-  }
-});
+// In halves, so they can run side by side.
+const HALF = Math.ceil(ROUTES.length / 2);
+const PARTS = [ROUTES.slice(0, HALF), ROUTES.slice(HALF)];
+
+for (const [part, routes] of PARTS.entries()) {
+  test(`every screen renders with a heading and no errors (part ${part + 1})`, async ({ page }) => {
+    for (const [route, persona] of routes) {
+      const errors = await open(page, route, persona);
+      expect(errors, `${route} as ${persona}`).toEqual([]);
+    }
+  });
+}
 
 test('only the super admin can open the Opportunity Radar, and only the super admin sees it in the menu', async ({ page }) => {
   for (const persona of ['asha', 'rajiv', 'sam']) {
@@ -845,16 +853,18 @@ test('the crew map opens full screen, zooms, and closes with Esc', async ({ page
   await expect(page.getByTestId('crew-map')).toBeVisible();
 });
 
-test('no screen scrolls sideways on a phone or a laptop', async ({ page }) => {
+for (const [part, routes] of PARTS.entries()) {
   for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const [route, persona] of ROUTES) {
-      await open(page, route, persona);
-      const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(extra, `${route} as ${persona} at ${width}px`).toBeLessThanOrEqual(1);
-    }
+    test(`no screen scrolls sideways at ${width}px (part ${part + 1})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [route, persona] of routes) {
+        await open(page, route, persona);
+        const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(extra, `${route} as ${persona} at ${width}px`).toBeLessThanOrEqual(1);
+      }
+    });
   }
-});
+}
 
 test('the menu can be hidden and brought back', async ({ page }) => {
   await open(page, '/scoreboard', 'rajiv');
@@ -882,53 +892,4 @@ test('Simple view gives a calm Home and a short menu; Expert shows everything', 
   await page.getByRole('radiogroup', { name: 'How much detail' }).first().getByRole('radio', { name: 'Expert' }).click();
   await expect(page.getByText('Morning list').first()).toBeVisible();
   await expect(nav.getByText('Agents', { exact: true })).toBeVisible();
-});
-
-test('a developer answers the live Architecture Agent; the tech lead signs the design off', async ({ page }) => {
-  const run = { id: 'arch-0a1b2c3d4e', title: 'Online exam-centre booking for learners', requestRef: 'TDRF-1065', docVersion: 0, decision: null, startedBy: { id: 1, name: 'Kabir Rao' }, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
-  const round = { title: 'Round 1 · B Shape', kind: 'interview', questions: [{ id: 'B1', header: 'Style', question: 'How should it be built?', multiSelect: false, options: [
-    { label: 'Modular monolith (Recommended)', description: 'Team of 6.', recommended: true }, { label: 'Microservices', description: '', recommended: false }] }] };
-  const doc = { filename: 'exam-booking-architecture.md', markdown: '# Exam booking\n\n## 1. Context\nBookings for 300 centres.\n\n| ID | Status |\n|---|---|\n| SEC-01 | Met |', version: 1, compliance: { met: 62, exception: 0, total: 62 }, keyDecisions: ['Modular monolith'], openQuestions: [] };
-  let state: 'asking' | 'written' | 'approved' = 'asking';
-  const sent: unknown[] = [];
-  const view = () => state === 'asking'
-    ? { run: { ...run, status: 'awaiting_input' }, session: { status: 'awaiting_input', waitingForAnswers: true, events: [{ type: 'text', text: 'Digest: 300 centres.' }, { type: 'questions', round }], openRound: round }, can: { answer: true, revise: false, retry: false, decide: false, decideWhy: 'Only the tech lead or the Head of Technology signs off a design.' } }
-    : { run: { ...run, status: 'completed', docVersion: 1, decision: state === 'approved' ? 'approved' : null },
-        session: { status: 'completed', waitingForAnswers: false, events: [{ type: 'document', version: 1, filename: doc.filename }], document: doc, ...(state === 'approved' ? { approval: { decision: 'approved', decidedBy: 'Farah Siddiqui', role: 'tech lead', documentVersion: 1 } } : {}) },
-        can: { answer: false, revise: true, retry: false, decide: state === 'written', ...(state === 'written' ? {} : { decideWhy: 'There is no document to decide on yet.' }) } };
-  await page.route('**/api/architecture/runs/arch-0a1b2c3d4e/answers', (r) => {
-    sent.push(r.request().postDataJSON());
-    state = 'written';
-    return r.fulfill({ status: 202, json: { success: true, data: { run: { ...run, status: 'working' } } } });
-  });
-  await page.route('**/api/architecture/runs/arch-0a1b2c3d4e/decision', (r) => {
-    sent.push(r.request().postDataJSON());
-    state = 'approved';
-    return r.fulfill(ok({ decision: 'approved', revising: false }));
-  });
-  await page.route('**/api/architecture/runs/arch-0a1b2c3d4e', (r) => r.fulfill(ok(view())));
-
-  await page.route('**/api/radar/**', (r) => r.abort());
-  const errors = await open(page, '/architecture/arch-0a1b2c3d4e', 'kabir', '', 'mocked', 'seat');
-  await expect(page.getByTestId('arch-round')).toBeVisible();
-  await expect(page.getByRole('radio', { name: /Modular monolith/ })).toHaveAttribute('aria-checked', 'true');
-  await page.getByTestId('arch-send-answers').click();
-  await expect(page.getByTestId('arch-document')).toBeVisible();
-  expect(sent[0]).toEqual({ answers: [{ id: 'B1', selected: ['Modular monolith (Recommended)'] }] });
-  await expect(page.getByTestId('arch-compliance')).toContainText('All 62 mandatory standards covered');
-
-  // The tech lead decides (Kabir started it, so he cannot).
-  await page.unrouteAll({ behavior: 'ignoreErrors' });
-  await page.route('**/api/architecture/runs/arch-0a1b2c3d4e/decision', (r) => {
-    sent.push(r.request().postDataJSON());
-    state = 'approved';
-    return r.fulfill(ok({ decision: 'approved', revising: false }));
-  });
-  await page.route('**/api/architecture/runs/arch-0a1b2c3d4e', (r) => r.fulfill(ok(view())));
-  await signIn(page, seatUser('farah'), true);
-  await page.goto('/?reset=1&motion=reduced&session=seat-farah&as=farah#/architecture/arch-0a1b2c3d4e');
-  await page.getByTestId('arch-approve').click();
-  await expect(page.getByTestId('arch-decided')).toContainText('Farah Siddiqui');
-  expect(sent[1]).toEqual({ decision: 'approved', comment: '', docVersion: 1 });
-  expect(errors).toEqual([]);
 });

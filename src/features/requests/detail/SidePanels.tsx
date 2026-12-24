@@ -3,6 +3,7 @@ import { ExpertOnly } from '../../../components/RoleHints';
 import { LaneBadge } from '../../../components/badges';
 import { personaById } from '../../../data/people';
 import { HOURS_SAVED_PER_REQUEST, RUPEES_PER_PERSON_HOUR, isUnset, usedRatio } from '../../../domain/budget';
+import { endedEarly } from '../../../domain/ended';
 import { compact, pct, rupees } from '../../../domain/format';
 import { canSeeArtifact, ROLES } from '../../../domain/roles';
 import { fmtDuration, MINUTE } from '../../../domain/time';
@@ -84,9 +85,11 @@ export function CostPanel({ request }: { request: RequestItem }) {
           <strong className="font-semibold text-ink">{fmtDuration(request.nightMinutes * MINUTE)}</strong> of agent work happened while people slept.
         </span>
       </div>
-      <p className="mt-2 text-[12.5px] text-muted">
-        When it lands: about {HOURS_SAVED_PER_REQUEST} people-hours back (≈ {rupees(value)} of time at ₹{RUPEES_PER_PERSON_HOUR}/h).
-      </p>
+      {!endedEarly(request) && (
+        <p className="mt-2 text-[12.5px] text-muted">
+          When it lands: about {HOURS_SAVED_PER_REQUEST} people-hours back (≈ {rupees(value)} of time at ₹{RUPEES_PER_PERSON_HOUR}/h).
+        </p>
+      )}
       <ExpertOnly>
         <p className="mt-2 font-mono text-[12px] text-muted">
           tokens {compact(request.tokens)} · rate ₹175 per 1M · {cap > 0 ? `cap ₹${cap}/request` : 'no cap per request'}

@@ -1,9 +1,11 @@
-import { FastForward, FlaskConical, Hammer, PartyPopper, Pause, Play, Terminal, Timer } from 'lucide-react';
+import { FastForward, FlaskConical, OctagonX, PartyPopper, Pause, Play, Terminal, Timer } from 'lucide-react';
+import { Fragment } from 'react';
 import { NeedRole } from '../../../components/RoleHints';
 import { DEMO_DATA } from '../../../config/demoData';
 import { primaryAgentId } from '../../../domain/engine/steps';
-import { stepById } from '../../../domain/pipeline';
-import { fmtDuration, MINUTE } from '../../../domain/time';
+import { endedEarly, type EndedEarly } from '../../../domain/ended';
+import { STEPS, stepById } from '../../../domain/pipeline';
+import { fmtDayTime, fmtDuration, MINUTE } from '../../../domain/time';
 import type { Agent, RequestItem } from '../../../domain/types';
 import { useActions, useCan, useNames, useSending } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
@@ -128,14 +130,37 @@ export function HoldPanel({ request }: { request: RequestItem }) {
   );
 }
 
+/** Over before it went live: what happened, where, when and why. */
+function EndedPanel({ request, ended }: { request: RequestItem; ended: EndedEarly }) {
+  const why = lastMessage(request, 'ACK')?.text ?? (DEMO_DATA ? 'The requester was told why, in the channel they used.' : 'The case file says why.');
+  const facts: [string, string][] = [['When', fmtDayTime(ended.at)], ...(ended.step ? [['Where', `Step ${ended.index + 1} of ${STEPS.length}: ${ended.step.label}`] as [string, string]] : []), ['Why', why]];
+  return (
+    <div role="group" aria-label="How it ended" className="flex items-start gap-3 rounded-2xl border border-line-2 bg-surface-2 p-4">
+      <OctagonX size={20} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+      <div className="min-w-0">
+        <div className="font-display text-[18px] font-extrabold text-ink">{request.outcome ?? ended.word}</div>
+        <dl className="mt-1 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[13px]">
+          {facts.map(([name, text]) => (
+            <Fragment key={name}>
+              <dt className="font-semibold text-ink-2">{name}</dt>
+              <dd className="break-words text-muted">{text}</dd>
+            </Fragment>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}
+
 export function ClosedPanel({ request }: { request: RequestItem }) {
-  const released = request.outcome === 'Released and closed';
+  const ended = endedEarly(request);
+  if (ended) return <EndedPanel request={request} ended={ended} />;
   return (
     <div className="flex items-start gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--good)_45%,transparent)] bg-[color-mix(in_srgb,var(--good)_8%,var(--surface))] p-4">
-      {released ? <PartyPopper size={22} className="text-good" aria-hidden="true" /> : <Hammer size={20} className="text-muted" aria-hidden="true" />}
+      <PartyPopper size={22} className="text-good" aria-hidden="true" />
       <div>
         <div className="font-display text-[18px] font-extrabold text-ink">{request.outcome ?? 'Closed'}</div>
-        <div className="text-[13px] text-muted">{released ? (DEMO_DATA ? 'The requester heard it is live, in the channel they first used. The project graph added the feature to the catalogue.' : 'It is live. The release notes say where to find it, and how to go back.') : DEMO_DATA ? 'The requester was told why, in the channel they used.' : lastMessage(request, 'ACK')?.text ?? 'The case file says why.'}</div>
+        <div className="text-[13px] text-muted">{DEMO_DATA ? 'The requester heard it is live, in the channel they first used. The project graph added the feature to the catalogue.' : 'It is live. The release notes say where to find it, and how to go back.'}</div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { deptById } from '../../../data/org';
 import { displayName } from '../../../data/people';
 import { DEMO_DATA } from '../../../config/demoData';
+import { endedEarly, type Ending } from '../../../domain/ended';
 import { integrationMode } from '../../../domain/era';
 import { STEPS, stepById } from '../../../domain/pipeline';
 import { fmtDuration } from '../../../domain/time';
@@ -16,8 +17,9 @@ export function isOverdue(r: Pick<RequestItem, 'status' | 'dueAt'>, now: number)
   return !isClosed(r) && r.dueAt < now;
 }
 
-/** "in 3 d", "late 2 d", "Done" */
-export function dueText(r: Pick<RequestItem, 'status' | 'dueAt'>, now: number): { text: string; late: boolean } {
+/** "in 3 d", "late 2 d", "Done"; a dash for one that ended before it went live. */
+export function dueText(r: Ending & Pick<RequestItem, 'dueAt'>, now: number): { text: string; late: boolean } {
+  if (endedEarly(r)) return { text: '–', late: false };
   if (isClosed(r)) return { text: 'Done', late: false };
   if (r.dueAt < now) return { text: `Late ${fmtDuration(now - r.dueAt)}`, late: true };
   return { text: `in ${fmtDuration(r.dueAt - now)}`, late: false };

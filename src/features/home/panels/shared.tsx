@@ -54,7 +54,7 @@ export function RequestMini({ r, extra }: { r: RequestItem; extra?: ReactNode })
         <div className="flex items-center gap-2">
           <span className="shrink-0 font-mono text-[11.5px] font-bold text-muted">{r.key}</span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{r.title}</span>
-          <StatusPill status={r.status} className="hidden shrink-0 sm:inline-flex" />
+          <StatusPill status={r.status} outcome={r.outcome} className="hidden shrink-0 sm:inline-flex" />
         </div>
         <StepTrack request={r} size="sm" className="mt-2" />
         <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-ink-2">

@@ -1,8 +1,9 @@
 import { LayoutGroup, motion } from 'framer-motion';
-import { Bot, CheckCircle2, UserRound } from 'lucide-react';
+import { Bot, CheckCircle2, OctagonX, UserRound } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusPill } from '../../../components/badges';
+import { endedEarly, endedWhere } from '../../../domain/ended';
 import { RECIPE } from '../../../domain/pipeline';
 import { HOUR } from '../../../domain/time';
 import type { RequestItem } from '../../../domain/types';
@@ -15,7 +16,7 @@ import { columnOf, type StageColumn } from './filters';
 
 const COLUMNS: { id: StageColumn; label: string; plain: string }[] = [
   ...RECIPE.map((r) => ({ id: r.id as StageColumn, label: r.label, plain: r.plain })),
-  { id: 'done', label: 'Done', plain: 'Live, closed and learned from.' },
+  { id: 'done', label: 'Done', plain: 'Live and learned from, or ended on the way.' },
 ];
 
 interface CardProps {
@@ -28,7 +29,8 @@ const StageCard = memo(function StageCard({ request: r, nowHour, names }: CardPr
   const w = waitingOn(r, names);
   const plain = usePlain();
   const due = dueText(r, nowHour * HOUR);
-  const I = w.who === 'agent' ? Bot : w.who === 'person' ? UserRound : CheckCircle2;
+  const early = endedEarly(r) !== null;
+  const I = w.who === 'agent' ? Bot : w.who === 'person' ? UserRound : early ? OctagonX : CheckCircle2;
   return (
     <motion.div layout layoutId={`stage-${r.id}`} transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
       <Link to={`/requests/${r.id}`} className="block rounded-2xl border border-line bg-surface p-3 shadow-card transition-[border-color,transform] hover:-translate-y-0.5 hover:border-line-2">
@@ -38,12 +40,12 @@ const StageCard = memo(function StageCard({ request: r, nowHour, names }: CardPr
         </div>
         <div className="mt-1 line-clamp-2 text-[13.5px] leading-snug font-semibold text-ink">{r.title}</div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <StatusPill status={r.status} />
+          <StatusPill status={r.status} outcome={r.outcome} />
           {due.late && <span className="text-[11.5px] font-semibold text-bad-ink">{due.text}</span>}
         </div>
         <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-2">
-          <I size={13} className={w.who === 'agent' ? 'text-agent' : w.who === 'person' ? 'text-person' : 'text-good'} aria-hidden="true" />
-          <span className="truncate">{plain(w.text)}</span>
+          <I size={13} className={w.who === 'agent' ? 'text-agent' : w.who === 'person' ? 'text-person' : early ? 'text-muted' : 'text-good'} aria-hidden="true" />
+          <span className="truncate">{endedWhere(r) || plain(w.text)}</span>
         </div>
       </Link>
     </motion.div>

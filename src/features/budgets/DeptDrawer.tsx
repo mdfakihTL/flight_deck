@@ -56,7 +56,7 @@ function TopRequests({ budget }: { budget: DeptBudget }) {
             <span className="w-20 shrink-0 font-mono text-[12px] font-semibold text-muted">{r.key}</span>
             <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{r.title}</span>
             <span className="hidden sm:block">
-              <StatusPill status={r.status} />
+              <StatusPill status={r.status} outcome={r.outcome} />
             </span>
             <span className="w-16 shrink-0 text-right font-mono text-[13px] text-ink tabular-nums">{rupees(r.cost)}</span>
             <ArrowUpRight size={14} className="shrink-0 text-muted" aria-hidden="true" />

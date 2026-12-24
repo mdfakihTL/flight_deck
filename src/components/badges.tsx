@@ -1,4 +1,5 @@
 import { Bot, Bug, CircleHelp, Lock, Shuffle, UserRound } from 'lucide-react';
+import { wasStopped } from '../domain/ended';
 import { LEVELS } from '../domain/levels';
 import { GATE_INFO, STATUSES } from '../domain/pipeline';
 import { LANES } from '../domain/roles';
@@ -69,11 +70,11 @@ const STATUS_DOT: Record<string, string> = {
   neutral: 'var(--faint)',
 };
 
-export function StatusPill({ status, className }: { status: StatusId; className?: string }) {
+export function StatusPill({ status, outcome, className }: { status: StatusId; outcome?: string; className?: string }) {
   const s = STATUSES[status];
   return (
     <Badge dot={STATUS_DOT[s.tone]} className={className}>
-      {s.label}
+      {wasStopped({ status, outcome }) ? 'Stopped' : s.label}
     </Badge>
   );
 }

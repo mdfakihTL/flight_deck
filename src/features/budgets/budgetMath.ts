@@ -1,4 +1,5 @@
 import { DEMO_DATA } from '../../config/demoData';
+import { endedEarly } from '../../domain/ended';
 import { STEPS, stepById } from '../../domain/pipeline';
 import { DAY, daysInMonth, fmtDay, istParts, istTime } from '../../domain/time';
 import type { Agent, DeptBudget, Era, RequestItem } from '../../domain/types';
@@ -100,7 +101,8 @@ export interface AgentShare {
 }
 
 function stepWeights(r: RequestItem): { id: string; w: number }[] {
-  const closed = r.status === 'closed' || r.status === 'not_taken';
+  // One that ended on the way only went through the steps up to there.
+  const closed = (r.status === 'closed' || r.status === 'not_taken') && !endedEarly(r);
   const current = stepById(r.stepId).order;
   return STEPS.filter((s) => s.kind === 'agent' && (closed || s.order <= current)).flatMap((s) => {
     if (s.id === 'build' && r.buildWay === 'A') return [];

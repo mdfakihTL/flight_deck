@@ -59,6 +59,16 @@ describe('budget maths', () => {
     expect(averageCost([])).toBe(0);
   });
 
+  it('charges a stopped request only to the agents it came to', () => {
+    const sim = buildScenario('pilot');
+    const ops = sim.budgets.find((b) => b.dept === 'ops')!;
+    const one = sim.requests.find((r) => r.dept === 'ops' && r.cost > 0)!;
+    const agentsOf = (over: Partial<typeof one>) => agentSpendSplit([{ ...one, buildWay: 'B', ...over }], sim.agents, ops).map((x) => x.agentId);
+    expect(agentsOf({ stepId: 'close', status: 'closed', outcome: 'Released and closed' })).toContain('coding');
+    expect(agentsOf({ stepId: 'spec', status: 'not_taken', outcome: 'Stopped' })).toContain('specs');
+    expect(agentsOf({ stepId: 'spec', status: 'not_taken', outcome: 'Stopped' })).not.toContain('coding');
+  });
+
   it('plan figures match the Blueprint (7 agents)', () => {
     expect(PLAN.pilot.roi).toBe(4.5);
     expect(PLAN.pilot.costPerMonth).toBe(38 * EXPECTED_PER_REQUEST + 15_000);

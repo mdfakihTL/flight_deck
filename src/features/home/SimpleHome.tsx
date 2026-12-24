@@ -2,8 +2,9 @@ import { ArrowRight, Bot, Bug, CircleHelp, PenLine, Shuffle, Sparkles } from 'lu
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DEMO_DATA } from '../../config/demoData';
+import { endedEarly, endedWhere, wasStopped } from '../../domain/ended';
 import { STEPS } from '../../domain/pipeline';
-import { fmtDay, istParts } from '../../domain/time';
+import { fmtDay, fmtDayTime, istParts } from '../../domain/time';
 import type { RequestItem } from '../../domain/types';
 import { SimpleFold } from '../../components/SimpleFold';
 import { activeCountsKey, isLiveAgent, parseCounts } from '../crew/crewHelpers';
@@ -48,12 +49,21 @@ export function Pill({ tone, children }: { tone: PillTone; children: string }) {
 }
 
 function requestPill(r: RequestItem): { tone: PillTone; word: string } {
-  if (isClosed(r)) return { tone: 'good', word: r.status === 'closed' ? 'Delivered' : 'Not taken' };
+  const early = endedEarly(r);
+  if (early) return { tone: 'muted', word: early.word };
+  if (isClosed(r)) return { tone: 'good', word: 'Delivered' };
   if (r.stepState === 'question') return { tone: 'warn', word: 'A question' };
   if (r.stepState === 'readback') return { tone: 'accent', word: 'In progress' };
   if (r.stepState === 'hold') return { tone: 'muted', word: 'On hold' };
   if (STEPS[stepIndex(r.stepId)]?.kind === 'gate') return { tone: 'accent', word: 'Waiting for a yes' };
   return { tone: 'accent', word: 'In progress' };
+}
+
+/** What a finished request says under its title: where and when, for one that never went live. */
+function endText(r: RequestItem): string {
+  const early = endedEarly(r);
+  if (!early) return r.outcome ?? 'Finished';
+  return `${wasStopped(r) ? endedWhere(r) : r.outcome ?? early.word}, ${fmtDayTime(early.at)}`;
 }
 
 const KIND_ICON = { bug: Bug, question: CircleHelp, change: Shuffle } as const;
@@ -73,7 +83,7 @@ function RequestRow({ r }: { r: RequestItem }) {
         </span>
         <span className="min-w-0">
           <span className="block truncate text-[15px] font-semibold text-ink">{r.title}</span>
-          <span className="block truncate text-[13px] text-muted">{done ? r.outcome ?? 'Finished' : plain(waitingOn(r, names).text)}</span>
+          <span className="block truncate text-[13px] text-muted">{done ? endText(r) : plain(waitingOn(r, names).text)}</span>
           {!done && <ProgressBar className="mt-2" value={progress} height={5} label={`${r.title}: ${Math.round(progress * 100)}% of the way`} />}
         </span>
         <Pill tone={pill.tone}>{pill.word}</Pill>

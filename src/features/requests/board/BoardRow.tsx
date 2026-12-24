@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusPill } from '../../../components/badges';
 import { StepTrack } from '../../../components/StepTrack';
+import { endedWhere } from '../../../domain/ended';
 import { rupees } from '../../../domain/format';
 import { STEPS } from '../../../domain/pipeline';
 import { HOUR } from '../../../domain/time';
@@ -64,7 +65,7 @@ function BoardRowInner({ request: r, era, nowHour, names, highlight }: BoardRowP
         <KeyChips request={r} era={era} limit={2} />
         <span className="xl:hidden">
           <FlipBox flipKey={r.status}>
-            <StatusPill status={r.status} />
+            <StatusPill status={r.status} outcome={r.outcome} />
           </FlipBox>
         </span>
       </div>
@@ -79,13 +80,13 @@ function BoardRowInner({ request: r, era, nowHour, names, highlight }: BoardRowP
       </div>
       <div className="hidden xl:block">
         <FlipBox flipKey={r.status}>
-          <StatusPill status={r.status} />
+          <StatusPill status={r.status} outcome={r.outcome} />
         </FlipBox>
       </div>
       <div className="min-w-0">
         <StepTrack request={r} size="sm" />
         <div className="mt-1 truncate text-[11.5px] text-muted">
-          {closed ? r.outcome ?? 'Closed' : `Step ${i + 1} of ${STEPS.length} · ${STEPS[i]?.label ?? ''}`}
+          {closed ? endedWhere(r) || (r.outcome ?? 'Closed') : `Step ${i + 1} of ${STEPS.length} · ${STEPS[i]?.label ?? ''}`}
           {r.reworkCount > 0 && ` · ↺ ${r.reworkCount}`}
         </div>
       </div>

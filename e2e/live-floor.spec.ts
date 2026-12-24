@@ -110,6 +110,28 @@ test('one request goes from a message to the Coding agent, on the same screens a
   expect(errors).toEqual([]);
 });
 
+test('a stopped request stands where it stopped, and nowhere looks live', async ({ page }) => {
+  const at = Date.now() - 95 * 60_000;
+  await serveFloor(page, serverRequest({ stepId: 'test', status: 'not_taken', stepState: 'done', outcome: 'Stopped', stepStartedAt: at, messages: [serverMessage(1), serverMessage(2, { type: 'ACK', to: 'asha', text: 'Stopped by Farah Siddiqui: repo not present', at })] }, { canStop: false, canReopen: true }));
+  const errors = await openLive(page, '/requests/REQ-1001', 'asha', '&depth=simple');
+  await expect(page.getByRole('heading', { name: 'This request was stopped' })).toBeVisible();
+  const stages = page.getByRole('list', { name: 'Milestones' }).getByRole('listitem');
+  await expect(stages.nth(3)).toContainText('stopped here');
+  await expect(stages.nth(4)).toHaveAttribute('data-state', 'todo');
+  await expect(page.getByRole('group', { name: 'How it ended' })).toContainText('Step 11 of 15: Test in dev, promote to UAT');
+  await expect(page.getByText('repo not present').first()).toBeVisible();
+  await expect(page.getByText(/has landed|Everyone involved was told/)).toHaveCount(0);
+  await openLive(page, '/requests', 'asha', '&depth=simple');
+  await expect(page.getByText('Stopped at step 11 of 15')).toBeVisible();
+  await openLive(page, '/', 'asha', '&depth=simple');
+  await expect(page.getByText(/^Stopped at step 11 of 15, /)).toBeVisible();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await sideways(page), `${width}px`).toBeLessThanOrEqual(1);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('a refusal is shown in the server’s words, and an agent that gave up is started again', async ({ page }) => {
   const server = await serveFloor(page, serverRequest(), (a) => (a.act === 'gate' ? { refuse: { status: 409, code: 'stale', message: 'This gate opened again after you looked.' } } : serverRequest({ stepId: 'spec', stepState: 'working' })));
   await openLive(page, '/requests/REQ-1001', 'rohan');

@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
-import { Check, RotateCcw, TowerControl } from 'lucide-react';
+import { Check, RotateCcw, TowerControl, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { endedEarly, endedWhere } from '../../../domain/ended';
 import { STEPS } from '../../../domain/pipeline';
+import { fmtDayTime } from '../../../domain/time';
 import type { Agent, RequestItem, StepDef } from '../../../domain/types';
 import { useExpert } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
@@ -14,7 +16,16 @@ import { ProgressRing } from '../../../ui/Meters';
 import { firstName, isClosed, signersOf, stepIndex, stepProgress } from '../shared/requestHelpers';
 import { SimpleJourney } from './SimpleJourney';
 
-type NodeState = 'done' | 'current' | 'todo';
+type NodeState = 'done' | 'current' | 'ended' | 'todo';
+
+/** Over the step at which a request ended without going live. */
+function EndMark() {
+  return (
+    <span className="absolute -right-0.5 -bottom-0.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-surface bg-ink-2 text-surface">
+      <X size={9} strokeWidth={4} aria-hidden="true" />
+    </span>
+  );
+}
 
 function GateNode({ step, state, request }: { step: StepDef; state: NodeState; request: RequestItem }) {
   const signers = step.gate ? signersOf(request, step.gate) : [];
@@ -31,6 +42,7 @@ function GateNode({ step, state, request }: { step: StepDef; state: NodeState; r
           aria-hidden="true"
         />
         <span className={cn('relative font-mono text-[12px] font-extrabold', state === 'done' ? 'text-white' : 'text-ink')}>{step.gate}</span>
+        {state === 'ended' && <EndMark />}
       </div>
       {state === 'done' && signers.length > 0 && (
         <span className="flex -space-x-1.5" title={signers.map((s) => firstName(s.personaId)).join(', ')}>
@@ -70,6 +82,7 @@ function AgentNode({ step, state, request, agents }: { step: StepDef; state: Nod
             <Check size={9} strokeWidth={4} aria-hidden="true" />
           </span>
         )}
+        {state === 'ended' && <EndMark />}
       </div>
       {agents.length > 1 && !wayA && (
         <span className="flex -space-x-1.5">
@@ -94,8 +107,9 @@ export function StepTimeline({ request }: { request: RequestItem }) {
 function FullTimeline({ request }: { request: RequestItem }) {
   const allAgents = useStore((s) => s.sim.agents);
   const scroller = useRef<HTMLDivElement>(null);
-  const current = stepIndex(request.stepId);
-  const closed = isClosed(request);
+  const early = endedEarly(request);
+  const current = early?.index ?? stepIndex(request.stepId);
+  const landed = isClosed(request) && !early;
 
   useEffect(() => {
     const box = scroller.current;
@@ -108,18 +122,18 @@ function FullTimeline({ request }: { request: RequestItem }) {
       <div className="px-5 pt-5">
         <CardHeader
           eyebrow="The journey"
-          title={closed ? 'Landed' : `Step ${current + 1} of ${STEPS.length}: ${STEPS[current]?.label}`}
-          subtitle="Agents work around the clock (squares). People decide at the diamonds. Every hand-off between them goes through Flight Control."
+          title={early ? `${endedWhere(request)}${early.step ? `: ${early.step.label}` : ''}` : landed ? 'Landed' : `Step ${current + 1} of ${STEPS.length}: ${STEPS[current]?.label}`}
+          subtitle={early ? `It ended on ${fmtDayTime(early.at)} and did not go live.` : 'Agents work around the clock (squares). People decide at the diamonds. Every hand-off between them goes through Flight Control.'}
           actions={request.reworkCount > 0 ? <Badge tone="warn" icon={<RotateCcw size={12} />}>{request.reworkCount} rework loop{request.reworkCount > 1 ? 's' : ''}</Badge> : undefined}
         />
       </div>
       <div ref={scroller} className="overflow-x-auto px-5 pb-5">
         <ol className="relative flex min-w-max items-start">
           {STEPS.map((s, i) => {
-            const state: NodeState = closed || i < current ? 'done' : i === current ? 'current' : 'todo';
+            const state: NodeState = landed || i < current ? 'done' : i > current ? 'todo' : early ? 'ended' : 'current';
             const agents = (s.agentIds ?? []).map((id) => allAgents.find((a) => a.id === id)).filter((a): a is Agent => Boolean(a) && a?.status !== 'planned');
             return (
-              <li key={s.id} data-current={state === 'current'} className="relative flex w-26 flex-col items-center text-center">
+              <li key={s.id} data-state={state} data-current={state === 'current' || state === 'ended'} className="relative flex w-26 flex-col items-center text-center">
                 {i < STEPS.length - 1 && (
                   <span className="absolute top-6 left-[calc(50%+26px)] h-0.5 w-[calc(100%-52px)] rounded-full bg-line-2" aria-hidden="true">
                     {state === 'done' && <motion.span className="block h-full rounded-full" style={{ background: laneVar(s.lane) }} initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 0.5, delay: i * 0.03 }} />}
@@ -127,8 +141,9 @@ function FullTimeline({ request }: { request: RequestItem }) {
                 )}
                 {s.kind === 'gate' ? <GateNode step={s} state={state} request={request} /> : <AgentNode step={s} state={state} request={request} agents={agents} />}
                 <span className="mt-1.5 h-1 w-8 rounded-full" style={{ background: laneVar(s.lane), opacity: state === 'todo' ? 0.35 : 1 }} aria-hidden="true" />
-                <span className={cn('mt-1 px-1 text-[11.5px] leading-tight font-semibold', state === 'todo' ? 'text-faint' : 'text-ink-2', state === 'current' && 'text-ink')}>{s.label}</span>
-                {state === 'current' && !closed && <span className="mt-0.5 rounded-full bg-accent-soft px-1.5 text-[10.5px] font-bold text-ink">now</span>}
+                <span className={cn('mt-1 px-1 text-[11.5px] leading-tight font-semibold', state === 'todo' ? 'text-faint' : 'text-ink-2', (state === 'current' || state === 'ended') && 'text-ink')}>{s.label}</span>
+                {state === 'current' && <span className="mt-0.5 rounded-full bg-accent-soft px-1.5 text-[10.5px] font-bold text-ink">now</span>}
+                {state === 'ended' && <span className="mt-0.5 rounded-full bg-surface-3 px-1.5 text-[10.5px] font-bold text-ink-2">{early?.word === 'Stopped' ? 'stopped here' : 'ended here'}</span>}
               </li>
             );
           })}

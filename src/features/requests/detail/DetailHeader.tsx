@@ -34,7 +34,7 @@ export function DetailHeader({ request: r }: { request: RequestItem }) {
             <KeyChips request={r} era={era} size="md" linked />
             <KindBadge kind={r.kind} />
             <FlipBox flipKey={r.status}>
-              <StatusPill status={r.status} />
+              <StatusPill status={r.status} outcome={r.outcome} />
             </FlipBox>
             <Badge tone={r.priority === 'urgent' || r.priority === 'high' ? 'warn' : 'neutral'}>{PRIORITIES[r.priority].label} priority</Badge>
             {!closed && <Badge tone={due.late ? 'bad' : 'neutral'}>Due {due.text}</Badge>}

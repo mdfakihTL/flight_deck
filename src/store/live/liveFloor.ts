@@ -158,6 +158,8 @@ export function createLiveFloor(h: FloorHandle): { actions: Overrides; agents: F
     },
     decideGate: (id, choice, note) => {
       const r = find(id);
+      // H3 is no signature: its two choices are the two ways to build.
+      if (r?.stepId === 'h3') return choice === stepById('h3').options?.[1] ? actions.buildMyself(id) : actions.agentBuild(id);
       const gate = r ? stepById(r.stepId).gate : undefined;
       if (r && gate) void send(id, () => api.signGate(id, { gate, choice, note: note ?? '', since: r.stepStartedAt }), (after) => afterGate(r, after, choice));
     },

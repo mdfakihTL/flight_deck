@@ -3,6 +3,7 @@ import { FileText, Radar } from 'lucide-react';
 import { GateBadge } from '../../../components/badges';
 import { NeedRole } from '../../../components/RoleHints';
 import { endedEarly } from '../../../domain/ended';
+import { waitsItsTurn } from '../../../domain/turn';
 import { stepById } from '../../../domain/pipeline';
 import type { RequestItem } from '../../../domain/types';
 import { DEMO_DATA } from '../../../config/demoData';
@@ -71,7 +72,7 @@ function titleOf(r: RequestItem, w: ReturnType<typeof waitingOn>): string {
   const ended = endedEarly(r);
   if (ended) return { Stopped: 'This request was stopped', 'Not taken up': 'This request was not taken up', Closed: 'This request is closed' }[ended.word];
   if (isClosed(r)) return 'This request has landed';
-  if (r.stepState === 'hold') return 'On hold';
+  if (r.stepState === 'hold') return waitsItsTurn(r) ? 'Waits its turn' : 'On hold';
   if (r.stepState === 'question') return w.text;
   if (w.who === 'agent') return 'Agents at work';
   return r.stepState === 'working' ? w.text : `Waiting for ${w.text.replace(/^H\d: /, '')}`;

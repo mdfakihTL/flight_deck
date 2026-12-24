@@ -8,6 +8,8 @@ export const OPTION_PLAIN: Readonly<Record<string, string>> = {
   'Close with a reason': 'It stops here, and the person who asked is told why.',
   Approve: 'Your signature is in. With both, the stories go to JIRA.',
   'Ask for changes': 'The agents write the next version with your words.',
+  'Way B: /agent build': 'The Coding agent reads back what it will change and waits for your /confirm.',
+  'Way A: I’ll build it': 'You build with your own AI assistant. The spec pack is in the branch.',
   'Approve and merge': 'The change goes in, and the Testing agent checks it.',
   'Request changes': 'It goes back to Build with your words.',
   Accept: 'It does what was asked.',
@@ -28,9 +30,10 @@ export interface NoteAsk {
 const FREE: NoteAsk = { label: 'Note for the case file (optional)', placeholder: 'Add a note (optional)', needed: false, ok: () => true, missing: '' };
 const why = (label: string, placeholder: string): NoteAsk => ({ label, placeholder, needed: true, ok: (n) => n.length >= 3, missing: 'Say it in a few words first.' });
 
-/** `strict`: on the real floor somebody works with these words next, so a no needs them. */
-export function noteFor(stepId: StepId, choice: string, strict: boolean): NoteAsk {
+/** `strict`: on the real floor somebody works with these words next, so a no needs them. Null: nobody would read a note. */
+export function noteFor(stepId: StepId, choice: string, strict: boolean): NoteAsk | null {
   if (!strict) return FREE;
+  if (stepId === 'h3') return null;
   if (choice.startsWith('Merge')) return { label: 'Which request is it the same as?', placeholder: 'eg REQ-1001', needed: true, ok: (n) => /\bREQ-\d{1,9}\b/i.test(n), missing: 'Give the number of that request, eg REQ-1001.' };
   switch (choice) {
     case 'Close with a reason':

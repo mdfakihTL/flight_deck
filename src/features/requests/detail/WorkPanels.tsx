@@ -4,6 +4,7 @@ import { NeedRole } from '../../../components/RoleHints';
 import { DEMO_DATA } from '../../../config/demoData';
 import { primaryAgentId } from '../../../domain/engine/steps';
 import { endedEarly, type EndedEarly } from '../../../domain/ended';
+import { waitsItsTurn } from '../../../domain/turn';
 import { STEPS, stepById } from '../../../domain/pipeline';
 import { fmtDayTime, fmtDuration, MINUTE } from '../../../domain/time';
 import type { Agent, RequestItem } from '../../../domain/types';
@@ -109,8 +110,9 @@ export function HoldPanel({ request }: { request: RequestItem }) {
   /** Somebody put it on hold, or an agent gave up: a person starts it again. */
   const manual = reason.startsWith('Held by');
   const stopped = reason.startsWith('Stopped after');
-  const budget = /budget|ceiling|cap of/i.test(reason);
-  const approval = /approval/i.test(reason);
+  const turn = waitsItsTurn(request);
+  const budget = !turn && /budget|ceiling|cap of/i.test(reason);
+  const approval = !turn && /approval/i.test(reason);
   return (
     <div className="space-y-3">
       <div className="flex items-start gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--warn)_55%,transparent)] bg-[color-mix(in_srgb,var(--warn)_10%,var(--surface))] p-3">
@@ -118,6 +120,7 @@ export function HoldPanel({ request }: { request: RequestItem }) {
         <div>
           <div className="text-[14.5px] font-bold text-ink">{reason}</div>
           <div className="text-[12.5px] text-muted">
+            {turn && 'It goes on by itself. Nobody has to press anything here.'}
             {budget && 'Budget holds clear by themselves after a top-up, or at midnight for agent ceilings. Nothing is lost.'}
             {approval && 'It moves on the moment the approval is given. Find it in the Approvals list.'}
             {manual && 'Flight Control resumes it from exactly where it stopped.'}

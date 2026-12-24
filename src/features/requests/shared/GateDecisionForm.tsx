@@ -80,17 +80,19 @@ function Decide({ request, options, compact, onSend }: { request: RequestItem; o
           );
         })}
       </div>
-      {choice && ask && (
+      {choice && (
         <div className="space-y-2.5">
-          <label className="block">
-            <span className="mb-1 block text-[12.5px] font-semibold text-ink-2">{ask.label}</span>
-            <input className={cn(inputClass, compact && 'py-1.5')} placeholder={ask.placeholder} value={note} onChange={(e) => setNote(e.target.value)} />
-          </label>
+          {ask && (
+            <label className="block">
+              <span className="mb-1 block text-[12.5px] font-semibold text-ink-2">{ask.label}</span>
+              <input className={cn(inputClass, compact && 'py-1.5')} placeholder={ask.placeholder} value={note} onChange={(e) => setNote(e.target.value)} />
+            </label>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant={choice === go ? 'good' : 'primary'} size={compact ? 'sm' : 'md'} disabled={missing || sending} icon={sending ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}>
               Confirm: {choice}
             </Button>
-            {missing && <span className="text-[12.5px] text-muted">{ask.missing}</span>}
+            {missing && <span className="text-[12.5px] text-muted">{ask?.missing}</span>}
           </div>
         </div>
       )}

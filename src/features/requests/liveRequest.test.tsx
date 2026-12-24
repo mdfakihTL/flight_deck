@@ -97,6 +97,16 @@ describe('one request on the real floor', () => {
     await waitFor(() => expect(sent[0]).toMatchObject({ path: '/hold', body: { on: false } }));
   });
 
+  it('one that waits for another request says so, and that nobody has to press anything', async () => {
+    const holdReason = 'Waits for REQ-1000, which is being built in the same project, “budget-approval”. When that is merged, this one starts from its code.';
+    await open(serverRequest({ stepId: 'branch', stepState: 'hold', holdReason }), 'farah');
+    expect(await screen.findByText(holdReason)).toBeInTheDocument();
+    expect(screen.getByText('Waits its turn')).toBeInTheDocument();
+    expect(screen.getByText('It goes on by itself. Nobody has to press anything here.')).toBeInTheDocument();
+    expect(screen.queryByText(/Budget holds clear|the moment the approval is given/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Resume' })).toBeNull();
+  });
+
   it('takes a decision back only after asking once more', async () => {
     const sent = await open(serverRequest({ stepId: 'spec', stepState: 'working' }, { takeBack: { gate: 'H1', stage: 'h1' } }), 'rohan');
     fireEvent.click(await button('Take back the decision at H1'));

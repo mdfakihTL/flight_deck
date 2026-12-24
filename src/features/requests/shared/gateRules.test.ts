@@ -10,22 +10,22 @@ describe('the words a decision needs', () => {
   it('a no needs a few words on the real floor, a yes never does', () => {
     for (const s of STEPS.filter((x) => x.options && x.id !== 'h0' && x.id !== 'h3')) {
       const [go, ...others] = s.options!;
-      expect(noteFor(s.id, go, true).needed, go).toBe(false);
+      expect(noteFor(s.id, go, true)?.needed, go).toBe(false);
       for (const o of others.filter((x) => x !== 'Not yet')) {
         const ask = noteFor(s.id, o, true);
-        expect([ask.needed, ask.ok('no'), ask.missing.length > 5], o).toEqual([true, false, true]);
-        expect(noteFor(s.id, o, false).needed, o).toBe(false);
+        expect([ask?.needed, ask?.ok('no'), (ask?.missing.length ?? 0) > 5], o).toEqual([true, false, true]);
+        expect(noteFor(s.id, o, false)?.needed, o).toBe(false);
       }
     }
   });
 
   it('merging needs the number of the other request', () => {
     const ask = noteFor('h1', 'Merge with existing', true);
-    expect([ask.ok('the other one'), ask.ok('REQ-1001'), ask.ok('same as req-12, I think')]).toEqual([false, true, true]);
+    expect([ask?.ok('the other one'), ask?.ok('REQ-1001'), ask?.ok('same as req-12, I think')]).toEqual([false, true, true]);
   });
 
   it('says what every choice does', () => {
-    for (const s of STEPS.filter((x) => x.options && x.id !== 'h0' && x.id !== 'h3')) for (const o of s.options!) expect(OPTION_PLAIN[o], o).toBeTruthy();
+    for (const s of STEPS.filter((x) => x.options && x.id !== 'h0')) for (const o of s.options!) expect(OPTION_PLAIN[o], o).toBeTruthy();
   });
 });
 

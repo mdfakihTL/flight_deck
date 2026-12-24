@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DEMO_DATA } from '../../config/demoData';
 import { endedEarly, endedWhere, wasStopped } from '../../domain/ended';
+import { waitsItsTurn } from '../../domain/turn';
 import { STEPS } from '../../domain/pipeline';
 import { fmtDay, fmtDayTime, istParts } from '../../domain/time';
 import type { RequestItem } from '../../domain/types';
@@ -54,7 +55,7 @@ function requestPill(r: RequestItem): { tone: PillTone; word: string } {
   if (isClosed(r)) return { tone: 'good', word: 'Delivered' };
   if (r.stepState === 'question') return { tone: 'warn', word: 'A question' };
   if (r.stepState === 'readback') return { tone: 'accent', word: 'In progress' };
-  if (r.stepState === 'hold') return { tone: 'muted', word: 'On hold' };
+  if (r.stepState === 'hold') return { tone: 'muted', word: waitsItsTurn(r) ? 'Waits its turn' : 'On hold' };
   if (STEPS[stepIndex(r.stepId)]?.kind === 'gate') return { tone: 'accent', word: 'Waiting for a yes' };
   return { tone: 'accent', word: 'In progress' };
 }

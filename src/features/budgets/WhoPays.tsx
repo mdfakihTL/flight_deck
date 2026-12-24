@@ -50,7 +50,7 @@ export function WhoPays() {
           <HealthBadge ratio={ratio} unset={unset} />
         </div>
         <div className="mt-3 font-display text-[26px] font-extrabold text-ink tabular-nums">{rupees(org.platformSpentMTD)}</div>
-        <div className="text-[13px] text-ink-2">of {rupees(org.platformMonthly)} this month</div>
+        <div className="text-[13px] text-ink-2">{unset ? 'this month, no budget set yet' : `of ${rupees(org.platformMonthly)} this month`}</div>
         <ProgressBar className="mt-3" value={ratio} color={healthColor(ratio)} label="Platform line used" />
         <ul className="mt-4 space-y-1.5 text-[12.5px] text-ink-2">
           <li>• AWS for the floor: workers, queues, Step Functions, database</li>

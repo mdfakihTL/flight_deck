@@ -1,13 +1,8 @@
 /**
- * What the team's developers actually built, from their own agent pages (read 30 Nov – 1 Dec 2026):
- *  - POA Handbook (PDF): the Parsing & Orchestration Agent, its UI/UX Design Agent and sub-agents
- *  - Repo Agent Relay (PDF): the Context Agent (built) and the Build Agent (design only)
- *  - "Architecture Agent — How It Works (for agent builders)" (Claude Doc)
- * FlightDeck shows each build, where it fits the Blueprint, and the conflicts the team must settle.
- * Every claim below is taken from those pages; FlightDeck's recommendations are marked as such.
- *
- * FlightDeck does not use the builds below: since 23 Dec 2026 it runs its own POA, Architecture, Testing, AWS DevOps and
- * Coding agents (flight_deck_backend, src/delivery), built on the ideas in these pages. This stays as the record of the team's work.
+ * What the team's developers built and FlightDeck keeps, from the Repo Agent Relay page (read 30 Nov 2026): the Context
+ * Agent (built) and the Build Agent (design only). FlightDeck shows each build, where it fits the Blueprint, and the
+ * conflicts the team must settle. Every claim below is taken from that page; FlightDeck's recommendations are marked
+ * as such. The team's POA and Architecture Agent are not used any more: the Blueprint's own agents do that work.
  */
 
 export type BuildStatus = 'live-blocked' | 'live' | 'demo' | 'built' | 'design';
@@ -50,136 +45,9 @@ export interface TeamBuild {
   ownerDecisions: string[];
 }
 
-const POA_SRC: TeamSource = { title: 'POA Handbook', kind: 'pdf', file: 'agent-cards/sources/POA-Handbook.pdf' };
 const RELAY_SRC: TeamSource = { title: 'Repo Agent Relay', kind: 'pdf', file: 'agent-cards/sources/Repo-Agent-Relay.pdf' };
-const ARCH_SRC: TeamSource = {
-  title: 'Architecture Agent — How It Works (for agent builders)',
-  kind: 'doc',
-  file: 'agent-cards/sources/Architecture-Agent.md',
-  url: 'https://claude.ai/artifact/DFSpfrKaL4oXSEsJQfxnTb',
-};
 
 export const TEAM_BUILDS: TeamBuild[] = [
-  {
-    id: 'poa',
-    name: 'POA · Parsing & Orchestration Agent',
-    what: 'Turns a requirement in any format into a verified plan of work, hands each task to an agent, checks every result itself and asks a person at the points that matter.',
-    status: 'live-blocked',
-    statusNote: 'Live on Vercel, but every model call returns 429 insufficient_quota: the OpenAI account has no credits, so runs stop at requirement analysis. FlightDeck does not call it: it runs its own POA, built on this one’s checks.',
-    source: POA_SRC,
-    fills: [
-      { agentId: 'intake', how: 'Parser sub-agents read BRDs, PDFs, DOCX, transcripts, e-mail, sheets, JSON and images; a parse verifier checks coverage and fidelity.' },
-      { agentId: 'requirements', how: 'Requirement analysis with verbatim source quotes, and gap and impact analysis against the code (EXISTING, REUSE, EXTEND, NEW, CONFLICT, UNKNOWN).' },
-      { agentId: 'specs', how: 'Plans the work as a task graph; a DAG validator rejects cycles and missing coverage, and design comes before UI build tasks.' },
-      { agentId: 'testing', how: 'Verifies results itself: runs the tests in an isolated worktree and compares the real diff with what the agent claims (levels L1–L4 in POA, shown as V1–V4 here).' },
-    ],
-    flow: [
-      { step: 'Intake', detail: 'Parser sub-agent per format; parse verifier; a failure stops for a person.' },
-      { step: 'Requirement analysis', detail: 'Requirements with acceptance criteria and verbatim quotes. Gate A stops on contradictions or missing information.' },
-      { step: 'Gap and impact', detail: 'Each requirement classified against the code, with file:line@revision evidence that must resolve.' },
-      { step: 'Plan', detail: 'Task graph routed to agents by capability. Gate B: plan approval by a person.' },
-      { step: 'Contracts and execution', detail: 'Immutable, versioned task contracts; build tasks run in isolated git worktrees.' },
-      { step: 'Verification and recovery', detail: 'L1 deterministic, L2 evidence, L3 independent model review, L4 a person. Up to 3 retries with feedback.' },
-      { step: 'Done', detail: 'A run report with requirements, decisions, tasks, verification and cost.' },
-    ],
-    can: [
-      'Read requirements in any format and flag text addressed to an AI as prompt injection',
-      'Check every model answer against a schema and deterministic checks ("the model proposes; code decides")',
-      'Register other teams’ agents with a TOML manifest and route tasks by capability, reliability, cost and latency',
-      'Take requests from other teams through a Requester API with signed webhooks',
-    ],
-    cannot: [
-      'Build code on the hosted version: no coding agent is registered yet',
-      'Render design images on Vercel (no browser there)',
-      'Let a model override a failed deterministic check',
-    ],
-    numbers: [
-      { label: 'Automated tests', value: '106 passing' },
-      { label: 'Sub-agents', value: '14 in 4 layers' },
-      { label: 'Retry limit', value: '3 attempts' },
-      { label: 'Policy limits per run', value: '30 tasks · 3 parallel · $5 model spend' },
-    ],
-    runsOn: [
-      { label: 'Hosting', value: 'Vercel (poa-control-room) · local: poa serve' },
-      { label: 'Model', value: 'OpenAI gpt-4.1-mini hosted; Anthropic backend available (Opus 5.5 / Haiku 5.5 roles)' },
-      { label: 'Store', value: 'Postgres (Neon) hosted · SQLite locally' },
-      { label: 'Ways in', value: 'Control Room dashboard · Mochi / Granola / tickets (/api/intake) · Requester API /v1' },
-    ],
-    gates: [
-      { theirs: 'Gate A · clarifications', ours: 'Agent questions (UNABLE) in the morning list, to the PO or requester' },
-      { theirs: 'Gate B · plan approval', ours: 'H2 · tech lead approves the plan and spec' },
-      { theirs: 'UI design approval', ours: 'H2 · product owner approves the mockup version' },
-      { theirs: 'Manual verification (L4)', ours: 'H5 · QA and requester accept in UAT' },
-      { theirs: 'Blocked task', ours: 'ESCALATE to the named owner' },
-    ],
-    limits: ['Hosted version runs only the design agent', 'Hosted design model is gpt-4.1-mini', 'Previews use project tokens, not real components'],
-    ownerDecisions: ['Add OpenAI credits or switch the hosted backend to Anthropic', 'Rotate the OpenAI key that was shared in chat', 'Register a coding agent for UI, backend and test tasks', 'Create client tokens for more requesting teams'],
-  },
-  {
-    id: 'uiux-design',
-    name: 'UI/UX Design Agent (inside POA)',
-    what: 'No UI is built until a person approves a specific design version: it proposes an interactive preview, takes change requests and hands the approved version to the coding agent.',
-    status: 'live',
-    statusNote: 'Live everywhere POA runs, with the modern-saas preview standard; approval is bound to version hashes.',
-    source: POA_SRC,
-    fills: [{ agentId: 'uxui', how: 'This is the UX/UI agent the jury asked for first: a clickable preview before any code, approved by a person.' }],
-    flow: [
-      { step: 'Design first', detail: 'Every UI build task depends on a UI_DESIGN task for the same requirements.' },
-      { step: 'Inputs', detail: 'An inventory of the existing UI (tokens, components, routes) plus 33 design resources.' },
-      { step: 'Checks', detail: 'Self-contained preview; browser checks at 1440, 768 and 390 px before a person sees it.' },
-      { step: 'Versions and approval', detail: 'Immutable V1, V2…; approval recorded as design:Txx@vN with SHA-256 hashes.' },
-      { step: 'Handoff', detail: 'The build contract carries the approved design; hashes re-checked at dispatch.' },
-    ],
-    can: ['Make interactive previews with empty, error and mobile states', 'Keep locked decisions across change requests', 'Reopen a design when a coding agent can’t follow it'],
-    cannot: ['Skip a person’s approval', 'Use a new library without a justification shown to the approver'],
-    numbers: [
-      { label: 'Design resources', value: '33' },
-      { label: 'Versions per design', value: 'up to 8' },
-      { label: 'Checked widths', value: '1440 · 768 · 390 px' },
-    ],
-    runsOn: [{ label: 'Runs', value: 'In-process inside POA, read-only' }],
-    gates: [{ theirs: 'Design approval (design:Txx@vN)', ours: 'H2 · product owner, bound to the mockup version' }],
-    limits: ['No PNG images on Vercel', 'Previews use the project’s tokens, not its real React components'],
-    ownerDecisions: ['Provide the Lovable project or its index.css and tailwind config for exact styles'],
-  },
-  {
-    id: 'architecture-agent',
-    name: 'Architecture Agent',
-    what: 'Turns an application’s requirements into a reviewed architecture document, after interviewing the developer on the decisions that matter.',
-    status: 'live',
-    statusNote: 'Deployed on Vercel with the Claude API backend, sessions in Postgres and a key per client (TDRF agent, POA, Open WebUI, FlightDeck). FlightDeck no longer calls it: it runs its own Architecture agent, built on this one’s interview, readback and standards table.',
-    source: ARCH_SRC,
-    fills: [
-      { agentId: 'architecture', how: 'The first Phase 2 Architecture agent. FlightDeck’s own one follows its method: interview, readback, then the document.' },
-      { agentId: 'specs', how: 'Writes the architecture half of Specs & Architect for new apps and big changes.' },
-    ],
-    flow: [
-      { step: 'Digest', detail: 'Actors, data, integrations, numbers and gaps, each fact tagged [stated] or [inferred].' },
-      { step: 'Interview', detail: '3–5 rounds of up to 4 multiple-choice questions from a 28-decision catalogue, recommended option first.' },
-      { step: 'Readback', detail: 'A decision table, assumptions and open questions; nothing is written until the developer confirms.' },
-      { step: 'Write', detail: 'A 19-section document with Mermaid diagrams and a compliance table for 62 mandatory standards.' },
-      { step: 'Report', detail: 'Key decisions, open questions and next steps in chat; the document is not pasted.' },
-    ],
-    can: ['Refuse to write the document before a confirmed readback (enforced in code)', 'Check that all 62 standards have a row in §18 before saving', 'Treat requirements as data and flag embedded instructions'],
-    cannot: ['Offer an option that breaks a mandatory standard', 'Write outside its output folder', 'Give legal advice on DPDP (it says so)'],
-    numbers: [
-      { label: 'Mandatory standards', value: '62 (SEC, VAL, DB, SCL, RES, BLD, OPS, DPD)' },
-      { label: 'Decision catalogue', value: '28 decisions in 7 groups' },
-      { label: 'Question budget', value: '3–5 rounds, ≤16 questions' },
-      { label: 'Cost per run', value: '$0.50–1 on Sonnet 5.5 (≈₹45–90)' },
-    ],
-    runsOn: [
-      { label: 'App', value: 'Python + FastAPI, one-page web UI (about 850 lines)' },
-      { label: 'Model', value: 'Claude Sonnet 5.5 on the Messages API (deployed); Claude Code CLI for laptop demos' },
-      { label: 'Behaviour', value: 'Four skill files (.claude/skills/architecture-agent/), cached as the system prompt' },
-    ],
-    gates: [
-      { theirs: 'Readback round (Write / Change / Add)', ours: 'Its answers come from the tech lead as agent questions; the document then goes to H2 (tech lead)' },
-      { theirs: 'Standards exception (reason + approver)', ours: 'Recorded with the approver; a production-affecting exception is L4 (security exception)' },
-    ],
-    limits: ['Sessions live in memory; one process; no login', 'No evaluation set yet', 'Defaults in the standards (3 lakh users, p95 300/800 ms, 70% coverage) still to confirm'],
-    ownerDecisions: ['Confirm the standards defaults and the TDRF gate ID', 'Legal review of the DPDP guidance', 'Build 10–20 BRDs as an evaluation set'],
-  },
   {
     id: 'context-agent',
     name: 'Context Agent (Repo Agent Relay, part 1)',
@@ -210,7 +78,7 @@ export const TEAM_BUILDS: TeamBuild[] = [
     name: 'Build Agent (Repo Agent Relay, part 2)',
     what: 'Reads the repo’s schematic, writes the change on its own branch, checks it in a sandbox and opens a pull request for a person to merge.',
     status: 'design',
-    statusNote: 'Design only. Not started: branch and PR logic, the Jira-agent handoff format, approval-rule templates on protected branches. FlightDeck does not wait for it: its own Coding agent writes the code of a story for a person to review, and can open a draft pull request. It has no sandbox yet, so that code is read, not run.',
+    statusNote: 'Design only. Not started: branch and PR logic, the Jira-agent handoff format, approval-rule templates on protected branches.',
     source: RELAY_SRC,
     fills: [{ agentId: 'coding', how: 'The Coding agent’s inner loop: Intake → Context → Plan → Generate → Verify → Package, with no merge rights.' }],
     flow: [
@@ -241,24 +109,20 @@ export type Cover = 'full' | 'partial' | 'none';
 export interface CoverageRow {
   role: string;
   agentId?: string;
-  poa: Cover;
-  uiux: Cover;
-  architecture: Cover;
   context: Cover;
   build: Cover;
   note: string;
 }
 
 export const COVERAGE: CoverageRow[] = [
-  { role: 'Intake', agentId: 'intake', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'none', note: 'POA parses any format; picking items (H0) and Google Chat, email and the Request app stay with Intake.' },
-  { role: 'Requirements', agentId: 'requirements', poa: 'full', uiux: 'none', architecture: 'partial', context: 'none', build: 'none', note: 'POA’s requirement and gap analysis; the Architecture Agent’s digest tags facts stated or inferred.' },
-  { role: 'UX/UI', agentId: 'uxui', poa: 'none', uiux: 'full', architecture: 'none', context: 'none', build: 'none', note: 'POA’s design agent is the UX/UI agent the jury asked for first.' },
-  { role: 'Specs & Architect', agentId: 'specs', poa: 'partial', uiux: 'none', architecture: 'partial', context: 'none', build: 'none', note: 'POA plans the tasks; the Architecture Agent writes the architecture. On live requests, FlightDeck’s own Testing agent writes the test plan before any code.' },
-  { role: 'Architecture', agentId: 'architecture', poa: 'none', uiux: 'none', architecture: 'full', context: 'none', build: 'none', note: 'Built ahead of Phase 2.' },
-  { role: 'AWS DevOps', agentId: 'devops', poa: 'none', uiux: 'none', architecture: 'none', context: 'partial', build: 'partial', note: 'The relay covers knowledge freshness and branch + PR; scan summaries, promotions and rollback are not built. FlightDeck’s own agent writes the release plan of a live request; it has no AWS access, so people carry it out.' },
-  { role: 'Coding', agentId: 'coding', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'full', note: 'Build Agent is a full design; POA routes tasks but has no coding agent registered. On live requests, FlightDeck’s own Coding agent writes the code of a story.' },
-  { role: 'Testing', agentId: 'testing', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'partial', note: 'POA verifies results and runs tests; hidden acceptance tests, UAT guides and load tests are not in the team’s builds. On live requests, FlightDeck’s own Testing agent writes the hidden tests and the UAT guide and reads the code against them; it does not run the code.' },
-  { role: 'Flight Control', poa: 'partial', uiux: 'none', architecture: 'none', context: 'none', build: 'none', note: 'POA has an orchestrator with gates A and B; H0–H6, L0–L4, walls, budgets and the black box are FlightDeck’s.' },
+  { role: 'Intake', agentId: 'intake', context: 'none', build: 'none', note: 'Not in the team’s builds; FlightDeck’s own agent does it.' },
+  { role: 'Requirements', agentId: 'requirements', context: 'none', build: 'none', note: 'Not in the team’s builds; FlightDeck’s own agent does it.' },
+  { role: 'UX/UI', agentId: 'uxui', context: 'none', build: 'none', note: 'Not in the team’s builds; FlightDeck’s own agent does it.' },
+  { role: 'Specs & Architect', agentId: 'specs', context: 'none', build: 'none', note: 'Not in the team’s builds. FlightDeck’s own agent writes the BRD, the design and the tech spec.' },
+  { role: 'AWS DevOps', agentId: 'devops', context: 'partial', build: 'partial', note: 'The relay covers knowledge freshness and branch + PR; scan summaries, promotions, rollback and releases are not built.' },
+  { role: 'Coding', agentId: 'coding', context: 'none', build: 'full', note: 'Build Agent is a full design of the Coding agent’s inner loop, with no code yet.' },
+  { role: 'Testing', agentId: 'testing', context: 'none', build: 'partial', note: 'The Build Agent checks its own change; hidden acceptance tests, UAT guides and load tests stay with Testing.' },
+  { role: 'Flight Control', context: 'none', build: 'none', note: 'H0–H6, L0–L4, walls, budgets and the black box are FlightDeck’s.' },
 ];
 
 // ---------------------------------------------------------------- conflicts to settle
@@ -284,108 +148,14 @@ export interface TeamConflict {
 
 export const TEAM_CONFLICTS: TeamConflict[] = [
   {
-    id: 'two-control-planes', area: 'Orchestration', severity: 'high', builds: ['POA'],
-    title: 'Two orchestrators: POA and Flight Control',
-    conflict: 'POA has its own orchestrator that routes tasks to agents, issues contracts and runs gates A and B. The Blueprint makes Flight Control the only route between agents and people.',
-    why: 'Two hubs means two places where a hand-off can happen off the record, and two sets of gates to keep in step.',
-    fix: 'Flight Control stays the one hub for the whole lifecycle (H0–H6, L0–L4, walls, budgets, black box). POA runs inside it as the plan-and-verify engine for the Prepare and Decide stages; its executor calls go through Flight Control readbacks.',
-    to: '/crew',
-    sources: [
-      { doc: 'POA Handbook', quote: 'Orchestrator · router, contracts, worktrees' },
-      { doc: 'Blueprint v4', quote: 'It is the only route between agents, and between agents and people.' },
-    ],
-  },
-  {
-    id: 'poa-offshore', area: 'Security & privacy', severity: 'high', builds: ['POA', 'UI/UX Design Agent'],
-    title: 'POA sends requirements to OpenAI from Vercel',
-    conflict: 'POA’s hosted version runs on Vercel and calls OpenAI gpt-4.1-mini, with its store on Neon. The DPDP review allows model calls only through the Bedrock India profile inside TLE’s AWS account.',
-    why: 'Requirements and screenshots often carry personal data; once it leaves India and TLE’s account, DPDP safeguards are hard to prove.',
-    fix: 'Move POA into TLE’s AWS (EKS) and point its model roles at Claude on Bedrock India (it already has an Anthropic backend). Until then, feed it no real personal data.',
-    to: '/team',
-    sources: [
-      { doc: 'POA Handbook', quote: 'MODEL BACKEND (HOSTED) OpenAI · gpt-4.1-mini' },
-      { doc: 'DPDP review', quote: 'Allow only the India geographic inference profile or in-region endpoints; deny the global profile and other regions' },
-    ],
-  },
-  {
-    id: 'poa-credits', area: 'Maturity & cost', severity: 'high', builds: ['POA'],
-    title: 'POA is stopped by an empty model account',
-    conflict: 'Every POA model call returns 429 insufficient_quota, so runs stop at requirement analysis. Nothing in POA warns before the money runs out.',
-    why: 'A pipeline that never sleeps can’t depend on someone noticing an empty account.',
-    fix: 'One ask_ai() adapter for every agent, with a budget per provider in FlightDeck, alerts at 80%, and an automatic switch to the second provider when one returns quota errors.',
-    to: '/budgets',
-    sources: [{ doc: 'POA Handbook', quote: 'Every model call returns 429 insufficient_quota ("You have no credits remaining").' }],
-  },
-  {
-    id: 'key-in-chat', area: 'Security & privacy', severity: 'high', builds: ['POA'],
-    title: 'An API key was shared in chat',
-    conflict: 'POA’s owner decisions include rotating the OpenAI key that was shared in chat. The Blueprint keeps secrets only in the approved secrets store.',
-    why: 'A key in chat can be used by anyone who sees it, and every call is billed and logged against TLE.',
-    fix: 'Rotate it now. FlightDeck refuses agent manifests with pasted secrets: they must say auth_ref = "env:NAME".',
-    to: '/hangar/import',
-    sources: [
-      { doc: 'POA Handbook', quote: 'Rotate the OpenAI key that was shared in chat' },
-      { doc: 'Blueprint v4', quote: 'Secrets stay in the approved deployment form and secrets store, never in Git, the KB or a prompt.' },
-    ],
-  },
-  {
-    id: 'arch-login', area: 'Security & privacy', severity: 'high', builds: ['Architecture Agent'],
-    title: 'The Architecture Agent’s model runs outside India',
-    conflict: 'The deployed agent calls Anthropic’s own API, not Claude on Bedrock in an India region; its README marks Bedrock India as unverified. Sessions are now in Postgres and every caller has its own key. The Blueprint keeps models inside TLE’s AWS account.',
-    why: 'Company requirements are processed outside India and outside TLE’s AWS account, which DPDP and the Blueprint do not allow for real project data.',
-    fix: 'Add a Bedrock client to the agent (ask_ai() on Claude in Bedrock India) and check the model is offered there without cross-region inference. Until then, run it only on made-up or already public requirements.',
-    to: '/crew/agents/architecture',
-    sources: [
-      { doc: 'Architecture Agent', quote: 'The app’s api backend calls Anthropic’s first-party API, not Bedrock, so requirements and briefs sent through it are processed outside India.' },
-      { doc: 'Blueprint v4', quote: 'Models | Amazon Bedrock, inside TLE’s own AWS account' },
-    ],
-  },
-  {
-    id: 'no-redaction', area: 'Security & privacy', severity: 'medium', builds: ['POA', 'Architecture Agent'],
-    title: 'Injection is caught, but personal data isn’t removed',
-    conflict: 'POA flags text addressed to an AI and the Architecture Agent treats requirements as data, but neither removes personal data itself. FlightDeck’s own agents get text with personal details already removed; requests sent to the team’s agents directly are not covered. The DPDP review asks for redaction at intake (E1).',
-    why: 'Once personal data is in a case file it spreads to plans, prompts and logs.',
-    fix: 'Put the PII Shield (plain code, control E1) in front of POA’s intake and the Architecture Agent’s inputs.',
-    to: '/requests/new',
-    sources: [
-      { doc: 'POA Handbook', quote: 'Text addressed to an AI inside a source is flagged as prompt injection' },
-      { doc: 'DPDP review', quote: 'Redact at intake. Detect and redact personal data, and block student-record attachments, before anything reaches the case file.' },
-    ],
-  },
-  {
-    id: 'level-names', area: 'Standards & quality', severity: 'medium', builds: ['POA'],
-    title: 'Two meanings of “L1–L4”',
-    conflict: 'POA uses L1–L4 for verification (deterministic, evidence, model review, a person). The jury response uses L0–L4 for approval by impact (cashier → owner).',
-    why: 'A jury member hearing “L3” would not know whether it means a model review or a manager’s approval.',
-    fix: 'FlightDeck calls POA’s verification levels V1–V4. L0–L4 always means who says yes.',
-    to: '/rules',
-    sources: [
-      { doc: 'POA Handbook', quote: 'L3 Independent model review against the contract, business rules, edge cases and the approved design' },
-      { doc: 'Jury response', quote: 'L3 Ask the manager' },
-    ],
-  },
-  {
-    id: 'three-rulebooks', area: 'Standards & quality', severity: 'medium', builds: ['Architecture Agent', 'POA', 'Build Agent'],
+    id: 'three-rulebooks', area: 'Standards & quality', severity: 'medium', builds: ['Build Agent'],
     title: 'Three rulebooks for “good engineering”',
-    conflict: 'The Architecture Agent proves 62 mandatory standards, the DevOps Engineering Standards have an 18-item pre-PR checklist, POA has its own risk floors, and the Build Agent reads “one shared coding standards doc”.',
+    conflict: 'Engineering management agreed 62 mandatory architecture standards, the DevOps Engineering Standards have an 18-item pre-PR checklist, and the Build Agent reads “one shared coding standards doc”.',
     why: 'Agents could pass one rulebook and fail another, and nobody knows which wins.',
-    fix: 'One standards registry with stable IDs: the 18 checklist items get IDs next to the 62, every agent proves compliance by ID (the Architecture Agent’s §18 pattern), and Flight Control checks the table.',
+    fix: 'One standards registry with stable IDs: the 18 checklist items get IDs next to the 62, every agent proves compliance by ID, and Flight Control checks the table.',
     to: '/team',
     sources: [
-      { doc: 'Architecture Agent', quote: 'Every architecture must meet 62 mandatory standards, agreed with engineering management.' },
       { doc: 'Blueprint v4', quote: 'The 18-item pre-PR checklist, split between agents and people' },
-    ],
-  },
-  {
-    id: 'pilot-fence', area: 'Standards & quality', severity: 'medium', builds: ['Architecture Agent'],
-    title: 'Designing new data models inside the pilot fence',
-    conflict: 'The Architecture Agent designs data models, ERDs and services. In the pilot, the fence allows no new tables, columns, repos or projects; such needs stop as “Needs architect”.',
-    why: 'An agent could design what the pilot is not allowed to build.',
-    fix: 'In the pilot it runs only on requests marked “Needs architect”, and its document is a decision for the tech lead, not an input to a build.',
-    to: '/requests/r-1065',
-    sources: [
-      { doc: 'Architecture Agent', quote: 'Data model | Mermaid ERD, PII category and retention per entity, index table, DB roles and protection' },
-      { doc: 'Blueprint v4', quote: 'The need breaks the fence (new table, new column, new repo or project): it stops and marks it Needs architect.' },
     ],
   },
   {
@@ -425,11 +195,11 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
     ],
   },
   {
-    id: 'walls-tests', area: 'Standards & quality', severity: 'medium', builds: ['Build Agent', 'POA'],
+    id: 'walls-tests', area: 'Standards & quality', severity: 'medium', builds: ['Build Agent'],
     title: 'Builders checking their own work',
     conflict: 'The Build Agent verifies its own change in a sandbox before handing over. The jury asked that whoever builds never certifies, and that hidden acceptance tests stay with QA.',
     why: 'Self-checks are useful, but they are not independent proof.',
-    fix: 'The Build Agent’s sandbox runs lint, unit tests and build only. Hidden acceptance tests run in the test lane, and POA’s verifier sits on the test side of the wall, on a different model from the builders.',
+    fix: 'The Build Agent’s sandbox runs lint, unit tests and build only. Hidden acceptance tests run in the test lane, on the test side of the wall.',
     to: '/rules',
     sources: [
       { doc: 'Repo Agent Relay', quote: 'a self-check pass before anything reaches a human' },
@@ -437,36 +207,14 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
     ],
   },
   {
-    id: 'three-formats', area: 'Interfaces', severity: 'low', builds: ['POA', 'Architecture Agent'],
-    title: 'Three ways to describe an agent',
-    conflict: 'POA registers agents with TOML manifests, the Architecture Agent lives in Claude Code skill files, and FlightDeck uses JSON agent cards.',
-    why: 'Each new agent would need describing three times.',
-    fix: 'FlightDeck now imports POA manifests directly (Hangar → Import), and agent cards link skill files through artifactUrl. One registry, many formats.',
-    to: '/hangar/import',
-    sources: [{ doc: 'POA Handbook', quote: 'Agents are registered with a TOML manifest in agents/ (schema AgentManifest ).' }],
-  },
-  {
-    id: 'pilot-readiness', area: 'Maturity & cost', severity: 'medium', builds: ['Build Agent', 'Context Agent', 'POA', 'Architecture Agent'],
+    id: 'pilot-readiness', area: 'Maturity & cost', severity: 'medium', builds: ['Build Agent', 'Context Agent'],
     title: 'What still stands between the builds and the pilot',
-    conflict: 'The Build Agent has no code, the Context Agent is not deployed, POA has no coding agent registered, and the Architecture Agent is live-tested to round 1. None has an evaluation set yet. Live requests do not wait for them: FlightDeck runs its own five agents.',
+    conflict: 'The Build Agent has no code and the Context Agent is not deployed. Neither has an evaluation set yet.',
     why: 'The pilot starts in January; the live run is 18–31 December.',
-    fix: 'By 18 Dec: deploy the Context Agent on one pilot repo, register a coding agent with POA, run the Architecture Agent end to end on two past TDRF requests, and build 20–30 finished requests as an evaluation set for every agent.',
+    fix: 'By 18 Dec: deploy the Context Agent on one pilot repo, and build 20–30 finished requests as an evaluation set for every agent.',
     to: '/roadmap',
     sources: [
       { doc: 'Repo Agent Relay', quote: 'Not started: Build Agent — branch/PR logic, Jira-agent handoff format, approval rule templates on protected branches' },
-      { doc: 'Architecture Agent', quote: 'No evaluation set' },
-    ],
-  },
-  {
-    id: 'cost-caps', area: 'Maturity & cost', severity: 'low', builds: ['POA', 'Architecture Agent'],
-    title: 'Run caps don’t match the per-request budget',
-    conflict: 'POA allows up to $5 of model spend per run (≈₹440) and an Architecture Agent run costs $0.50–1. The Blueprint plans ≈₹400 for all seven agents on one request.',
-    why: 'One expensive run could use a whole request’s budget.',
-    fix: 'Per-agent caps in FlightDeck: POA ₹150 and Architecture ₹90 per request, inside the department’s request cap; bigger runs ask first.',
-    to: '/budgets',
-    sources: [
-      { doc: 'POA Handbook', quote: 'Limits: 30 tasks, 3 parallel dispatches, $5 model spend per run' },
-      { doc: 'Architecture Agent', quote: 'A full run costs an estimated $0.50–1 on Sonnet 5.5' },
     ],
   },
 ];
@@ -474,24 +222,21 @@ export const TEAM_CONFLICTS: TeamConflict[] = [
 // ---------------------------------------------------------------- patterns worth adopting everywhere
 
 export const TEAM_PATTERNS: { pattern: string; from: string; adopt: string }[] = [
-  { pattern: 'The model proposes; code decides', from: 'POA', adopt: 'Every agent’s output passes schema and deterministic checks in Flight Control before it moves on.' },
-  { pattern: 'Success is evidence, not a claim', from: 'POA', adopt: 'The test lane reruns tests and compares the real diff with what the builder says it changed.' },
-  { pattern: 'Approval bound to a version hash', from: 'UI/UX Design Agent', adopt: 'H2 approvals name the exact mockup and spec versions; any change needs a new approval.' },
-  { pattern: 'The human as a tool, readback enforced in code', from: 'Architecture Agent', adopt: 'Agent questions arrive as structured multiple-choice cards in the morning list; output tools stay locked until the readback is confirmed.' },
-  { pattern: 'A decision catalogue with ask-when and skip-when rules', from: 'Architecture Agent', adopt: 'Intake and Specs ask only the questions that are open and important, recommended answer first.' },
-  { pattern: 'Non-negotiables proved by ID', from: 'Architecture Agent', adopt: 'One standards registry; every spec and pull request carries a compliance table that code checks.' },
+  { pattern: 'The model proposes; code decides', from: 'the team’s first builds', adopt: 'Every agent’s output passes schema and deterministic checks in Flight Control before it moves on.' },
+  { pattern: 'Success is evidence, not a claim', from: 'the team’s first builds', adopt: 'The test lane reruns tests and compares the real diff with what the builder says it changed.' },
+  { pattern: 'Approval bound to a version hash', from: 'the team’s first builds', adopt: 'H2 approvals name the exact mockup and spec versions; any change needs a new approval.' },
+  { pattern: 'The human as a tool, readback enforced in code', from: 'the team’s first builds', adopt: 'Agent questions arrive as structured multiple-choice cards in the morning list; output tools stay locked until the readback is confirmed.' },
+  { pattern: 'A decision catalogue with ask-when and skip-when rules', from: 'the team’s first builds', adopt: 'Intake and Specs ask only the questions that are open and important, recommended answer first.' },
+  { pattern: 'Non-negotiables proved by ID', from: 'the team’s first builds', adopt: 'One standards registry; every spec and pull request carries a compliance table that code checks.' },
   { pattern: 'Read-only by IAM, not by prompt', from: 'Context Agent', adopt: 'Every agent’s AWS role grants only its listed actions; the Build Agent has no merge permission at all.' },
-  { pattern: 'Signed webhooks and idempotency keys', from: 'POA', adopt: 'Every way into Flight Control (Google Chat, email, Mochi, other apps) is signed and safe to repeat.' },
+  { pattern: 'Signed webhooks and idempotency keys', from: 'the team’s first builds', adopt: 'Every way into Flight Control (Google Chat, email, Mochi, other apps) is signed and safe to repeat.' },
 ];
 
 // ---------------------------------------------------------------- decisions for the team
 
 export const TEAM_DECISIONS: { question: string; recommended: string; owner: string }[] = [
-  { question: 'Is POA the plan-and-verify engine under Flight Control, or a second hub?', recommended: 'Under Flight Control. Flight Control keeps gates, levels, walls, budgets and the black box.', owner: 'Head of Technology + pipeline owner' },
-  { question: 'Where do POA and the Architecture Agent run, on which models?', recommended: 'TLE’s AWS (EKS), Claude on Bedrock India through one ask_ai() adapter.', owner: 'Cloud & Infra + Security/DPO' },
   { question: 'Which memory is the source of truth?', recommended: 'The PostgreSQL project graph; repo-context.md is a proposed summary behind the same gateway.', owner: 'Pipeline owner' },
   { question: 'One standards registry for the 62 and the 18?', recommended: 'Yes, with stable IDs, owned jointly by engineering management and the DevOps standards author.', owner: 'Tech lead + Sr Cloud Administrator' },
-  { question: 'Rotate the OpenAI key shared in chat', recommended: 'Today; keep keys only in the secrets store.', owner: 'POA owner' },
   { question: 'Pilot repo for the Context Agent', recommended: 'crm_portal (its graph slice is already modelled).', owner: 'Tech lead' },
 ];
 

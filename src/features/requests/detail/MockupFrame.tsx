@@ -1,5 +1,8 @@
 import { Smartphone } from 'lucide-react';
+import { useState } from 'react';
 import type { Artifact } from '../../../domain/types';
+import { Segmented } from '../../../ui/Controls';
+import { cn } from '../../../ui/cn';
 
 /**
  * A browser-and-phone frame around the UX/UI agent's mockup notes, so the business sees
@@ -49,6 +52,37 @@ export function MockupFrame({ artifact }: { artifact: Artifact }) {
         </div>
       </div>
       <p className="text-[12px] text-muted sm:col-span-2">The requester and product owner comment right on the preview link; the UX/UI agent revises overnight. Includes empty, error and mobile states.</p>
+    </div>
+  );
+}
+
+/**
+ * The real mockup in the same browser frame. An agent wrote it, so it runs in a closed box: no scripts, no forms, no
+ * way out to the page around it.
+ */
+export function MockupPage({ html, title }: { html: string; title: string }) {
+  const [phone, setPhone] = useState(false);
+  return (
+    <div>
+      <div className="mb-3 flex justify-end">
+        <Segmented<'desk' | 'phone'>
+          size="sm"
+          label="Screen size"
+          value={phone ? 'phone' : 'desk'}
+          onChange={(v) => setPhone(v === 'phone')}
+          options={[{ value: 'desk', label: 'Computer' }, { value: 'phone', label: 'Phone' }]}
+        />
+      </div>
+      <div className={cn('mx-auto overflow-hidden border border-line bg-surface shadow-card', phone ? 'max-w-97.5 rounded-[26px] border-4 border-line-2' : 'rounded-2xl')}>
+        <div className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-3 py-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-bad/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-warn/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-good/70" />
+          <span className="ml-2 flex-1 truncate rounded-md bg-surface px-2 py-0.5 font-mono text-[11px] text-muted">a sketch, not a running application</span>
+        </div>
+        <iframe title={title} srcDoc={html} sandbox="" referrerPolicy="no-referrer" className="block h-[62vh] w-full bg-white" />
+      </div>
+      <p className="mt-2 text-[12px] text-muted">Drawn by the UX/UI agent’s Mockup Maker, with empty and error states. To have something changed, say it at the approval.</p>
     </div>
   );
 }

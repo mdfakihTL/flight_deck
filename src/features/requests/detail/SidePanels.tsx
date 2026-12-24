@@ -2,7 +2,7 @@ import { Lock, Moon, Package, Users, Wallet } from 'lucide-react';
 import { ExpertOnly } from '../../../components/RoleHints';
 import { LaneBadge } from '../../../components/badges';
 import { personaById } from '../../../data/people';
-import { HOURS_SAVED_PER_REQUEST, RUPEES_PER_PERSON_HOUR, usedRatio } from '../../../domain/budget';
+import { HOURS_SAVED_PER_REQUEST, RUPEES_PER_PERSON_HOUR, isUnset, usedRatio } from '../../../domain/budget';
 import { compact, pct, rupees } from '../../../domain/format';
 import { canSeeArtifact, ROLES } from '../../../domain/roles';
 import { fmtDuration, MINUTE } from '../../../domain/time';
@@ -57,15 +57,19 @@ export function ArtifactsPanel({ request, onOpen }: { request: RequestItem; onOp
   );
 }
 
+const DEFAULT_REQUEST_CAP = 1500;
+
 /** Money and time: what this request cost, who pays, and the night hours agents put in. */
 export function CostPanel({ request }: { request: RequestItem }) {
   const budget = useStore((s) => s.sim.budgets.find((b) => b.dept === request.dept));
   const used = budget ? usedRatio(budget) : 0;
+  const cap = budget?.requestCap ?? DEFAULT_REQUEST_CAP;
   const value = HOURS_SAVED_PER_REQUEST * RUPEES_PER_PERSON_HOUR;
   return (
     <Card className="mb-4">
       <CardHeader icon={<Wallet size={17} />} eyebrow="Cost and time" title={rupees(request.cost)} subtitle={`AI spend so far, charged to ${deptName(request.dept)}’s budget. Expected about ₹400 for a whole request.`} />
-      {budget && (
+      {budget && isUnset(budget) && <p className="mb-3 text-[12.5px] text-muted">{deptName(request.dept)} has no AI budget for this month yet.</p>}
+      {budget && !isUnset(budget) && (
         <div className="mb-3">
           <div className="mb-1 flex justify-between text-[12.5px] text-muted">
             <span>{deptName(request.dept)} budget this month</span>
@@ -85,7 +89,7 @@ export function CostPanel({ request }: { request: RequestItem }) {
       </p>
       <ExpertOnly>
         <p className="mt-2 font-mono text-[12px] text-muted">
-          tokens {compact(request.tokens)} · rate ₹175 per 1M · cap ₹{budget?.requestCap ?? 1500}/request
+          tokens {compact(request.tokens)} · rate ₹175 per 1M · {cap > 0 ? `cap ₹${cap}/request` : 'no cap per request'}
         </p>
       </ExpertOnly>
     </Card>
@@ -97,7 +101,7 @@ export function TouchedBy({ request }: { request: RequestItem }) {
   const people = Array.from(new Set([...request.touchedBy, ...(request.builderId ? [request.builderId] : [])]));
   return (
     <Card className="mb-4">
-      <CardHeader icon={<Users size={17} />} eyebrow="Who touched this" title={`${people.length} people`} subtitle="If the person asked to approve worked on it, the gate moves to the next person." />
+      <CardHeader icon={<Users size={17} />} eyebrow="Who touched this" title={people.length === 1 ? '1 person' : `${people.length} people`} subtitle="If the person asked to approve worked on it, the gate moves to the next person." />
       <ul className="space-y-2">
         {people.map((id) => {
           const p = personaById(id);

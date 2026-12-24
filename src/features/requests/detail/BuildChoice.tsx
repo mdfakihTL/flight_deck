@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion';
 import { Bot, CheckCircle2, Laptop, Terminal } from 'lucide-react';
+import { useState } from 'react';
 import { NeedRole } from '../../../components/RoleHints';
+import { DEMO_DATA } from '../../../config/demoData';
 import type { RequestItem } from '../../../domain/types';
-import { useActions, useCan, usePersona } from '../../../store/hooks';
+import { useActions, useCan, usePersona, useSending } from '../../../store/hooks';
 import { ActorAvatar } from '../../../ui/Avatar';
 import { Button } from '../../../ui/Button';
 import { CodeBlock } from '../../../ui/Layout';
@@ -15,6 +17,7 @@ function ConfirmReadback({ request }: { request: RequestItem }) {
   const { confirmBuild } = useActions();
   const rb = lastMessage(request, 'READBACK', 'coding');
   const mine = request.builderId === persona.id;
+  const sending = useSending(request.id);
   return (
     <div className="space-y-3">
       <div className="rounded-2xl border border-[color-mix(in_srgb,var(--agent)_45%,transparent)] bg-[color-mix(in_srgb,var(--agent)_7%,var(--surface))] p-3">
@@ -31,10 +34,10 @@ function ConfirmReadback({ request }: { request: RequestItem }) {
       </div>
       {mine ? (
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="primary" size="lg" icon={<Terminal size={16} />} onClick={() => confirmBuild(request.id)}>
+          <Button variant="primary" size="lg" icon={<Terminal size={16} />} disabled={sending} onClick={() => confirmBuild(request.id)}>
             /confirm
           </Button>
-          <span className="text-[12.5px] text-muted">Nothing starts until you confirm. It runs in a short-lived workspace with only this branch.</span>
+          <span className="text-[12.5px] text-muted">{DEMO_DATA ? 'Nothing starts until you confirm. It runs in a short-lived workspace with only this branch.' : 'Nothing starts until you confirm. It writes on this branch only, and a colleague reviews it.'}</span>
         </div>
       ) : (
         <NeedRole roles={['developer']} why={`Waiting for ${firstName(request.builderId)} to type /confirm. Only the person who typed /agent build can confirm.`} />
@@ -48,6 +51,9 @@ export function BuildChoice({ request }: { request: RequestItem }) {
   const canBuild = useCan('cmd.build');
   const canChoose = useCan('gate.H3');
   const { agentBuild, buildMyself } = useActions();
+  const sending = useSending(request.id);
+  /** Building it yourself starts with one click, so it asks once more. Way B has its own second step: /confirm. */
+  const [sure, setSure] = useState(false);
   if (request.awaitingConfirm) return <ConfirmReadback request={request} />;
   if (!canChoose && !canBuild) return <NeedRole permission="gate.H3" why="A developer chooses how to build." />;
   const ways = [
@@ -65,8 +71,8 @@ export function BuildChoice({ request }: { request: RequestItem }) {
       icon: Laptop,
       title: 'Way A · I’ll build it',
       body: 'Use your own AI assistant. The spec pack and context.md are already in the branch, so it knows exactly what to do.',
-      action: () => buildMyself(request.id),
-      label: 'I’ll build it',
+      action: () => (sure ? buildMyself(request.id) : setSure(true)),
+      label: sure ? 'Yes, I build it' : 'I’ll build it',
       allowed: canChoose,
     },
   ];
@@ -77,7 +83,7 @@ export function BuildChoice({ request }: { request: RequestItem }) {
           <w.icon size={20} className="text-accent" aria-hidden="true" />
           <div className="mt-2 text-[14.5px] font-bold text-ink">{w.title}</div>
           <p className="mt-1 flex-1 text-[13px] text-muted">{w.body}</p>
-          <Button className="mt-3 self-start" variant={i === 0 ? 'primary' : 'secondary'} icon={i === 0 ? <Terminal size={14} /> : <CheckCircle2 size={14} />} onClick={w.action} disabled={!w.allowed}>
+          <Button className="mt-3 self-start" variant={i === 0 ? 'primary' : 'secondary'} icon={i === 0 ? <Terminal size={14} /> : <CheckCircle2 size={14} />} onClick={w.action} disabled={!w.allowed || sending}>
             {w.label}
           </Button>
         </motion.div>

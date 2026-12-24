@@ -22,4 +22,10 @@ describe('plainText', () => {
     expect(plainText('Fee reminder 7 days before the due date')).toBe('Fee reminder 7 days before the due date');
     expect(plainText('TDRF-1042 · Spec draft')).toBe('TDRF-1042 · Spec draft');
   });
+  it('says what happened at a gate without its code', () => {
+    expect(plainText('H1 passed')).toBe('Passed');
+    expect(plainText('H1 is passed. Next: write the specs and mockup.')).toBe('Passed. Next: write the specs and mockup.');
+    expect(plainText('Your signature is in. H2 still needs Tech lead.')).toBe('Your signature is in. It still needs Tech lead.');
+    expect(plainText('Gate H2 is open: waiting for Product owner + Tech lead.')).toBe('Waiting for Product owner + Tech lead.');
+  });
 });

@@ -12,6 +12,10 @@ export const PROVIDER_INFO: Record<ModelProvider, { label: string; plain: string
     label: 'Amazon Bedrock (India profile)',
     plain: 'Runs inside TLE’s own AWS account and stays in India (Mumbai and Hyderabad). The global profile is blocked.',
   },
+  'open-webui': {
+    label: 'TLE’s Open WebUI',
+    plain: 'Runs on Gemini in TLE’s own Open WebUI, called by FlightDeck’s server only. What it reads leaves India, so personal details are removed first.',
+  },
   'ai-api': {
     label: 'AI API via ask_ai()',
     plain: 'A third-party AI API behind one function, ask_ai(). It needs a security sign-off, because code snippets leave TLE’s AWS account.',

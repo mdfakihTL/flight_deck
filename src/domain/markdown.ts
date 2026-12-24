@@ -1,5 +1,5 @@
 /**
- * Just enough markdown for the Architecture Agent's document: headings, paragraphs, lists, tables,
+ * Just enough markdown for the documents the agents write: headings, paragraphs, lists, tables,
  * quotes, rules and fenced code (Mermaid diagrams are fenced code). It returns plain data, never HTML,
  * so nothing in a document can run in the page.
  */

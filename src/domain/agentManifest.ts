@@ -2,8 +2,8 @@ import { parseAgentCard, type AgentCard, type CardContext, type CardParseFail, t
 import type { Lane } from './types';
 
 /**
- * POA executor-agent manifests (TOML, schema AgentManifest in the POA handbook) → FlightDeck agent cards.
- * POA registers the agents that do its tasks with one manifest each; FlightDeck reads the same file,
+ * Executor-agent manifests (TOML, schema AgentManifest) → FlightDeck agent cards.
+ * Some teams register an agent with one manifest; FlightDeck reads the same file,
  * so a team agent is described once and works in both places.
  *
  * Only the TOML the manifests use is supported: comments, `key = value` with strings, numbers,
@@ -194,7 +194,7 @@ function tableOf(v: TomlValue | undefined): TomlTable {
   return v && typeof v === 'object' && !Array.isArray(v) ? v : newTable();
 }
 
-/** Lane from the task types POA routes to the agent (free-form capabilities are ignored). */
+/** Lane from the task types the agent takes (free-form capabilities are ignored). */
 function laneFor(taskTypes: string[]): Lane {
   const types = taskTypes.map((x) => x.toUpperCase());
   if (types.includes('UI_DESIGN')) return 'business';
@@ -232,11 +232,11 @@ export function findPastedSecrets(v: TomlValue, path = ''): string[] {
 
 function slugId(raw: string): string {
   const s = raw.toLowerCase().slice(0, 80).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (!s) return 'poa-agent';
+  if (!s) return 'manifest-agent';
   return /^[a-z]/.test(s) ? s : `a-${s}`;
 }
 
-/** Map a POA AgentManifest onto a FlightDeck agent card (pure; no checks against the floor yet). */
+/** Map an AgentManifest onto a FlightDeck agent card (pure; no checks against the floor yet). */
 export function manifestToCard(m: TomlTable, notes: string[] = []): AgentCard {
   const taskTypes = strs(own(m, 'supported_task_types'), 'supported_task_types', notes);
   const caps = strs(own(m, 'capabilities'), 'capabilities', notes);
@@ -258,10 +258,10 @@ export function manifestToCard(m: TomlTable, notes: string[] = []): AgentCard {
     agent: {
       id: slugId(id),
       name: (name || id).slice(0, 80),
-      mission: (str(own(m, 'description')) || `Takes POA tasks of type ${taskTypes.join(', ') || 'any'}.`).slice(0, 400),
+      mission: (str(own(m, 'description')) || `Takes tasks of type ${taskTypes.join(', ') || 'any'}.`).slice(0, 400),
       lane,
       phase: 1,
-      owner: (str(own(m, 'owner')) || 'Team agent (POA manifest)').slice(0, 80),
+      owner: (str(own(m, 'owner')) || 'Team agent (from a manifest)').slice(0, 80),
       icon: lane === 'business' ? 'palette' : lane === 'test' ? 'flask-conical' : 'code-xml',
       color: lane === 'business' ? '#257DE0' : lane === 'test' ? '#00B894' : '#F47230',
     },
@@ -269,13 +269,13 @@ export function manifestToCard(m: TomlTable, notes: string[] = []): AgentCard {
       provider: 'ai-api',
       model: (str(own(m, 'model')) || 'Remote agent (its own model)').slice(0, 80),
       tier: 'balanced',
-      note: `POA adapter: ${str(own(adapter, 'type')) || 'unknown'}${str(own(cfg, 'tool')) ? ` · tool ${str(own(cfg, 'tool'))}` : ''}${version ? ` · v${version}` : ''}`.slice(0, 200),
+      note: `Adapter: ${str(own(adapter, 'type')) || 'unknown'}${str(own(cfg, 'tool')) ? ` · tool ${str(own(cfg, 'tool'))}` : ''}${version ? ` · v${version}` : ''}`.slice(0, 200),
     },
     work: {
-      starts: [`A task contract of type ${taskTypes.join(', ') || 'any'} from POA, passed through Flight Control`],
+      starts: [`A task contract of type ${taskTypes.join(', ') || 'any'}, passed through Flight Control`],
       reads: ['Task contract: objective, scope, business rules, edge cases, acceptance criteria, code evidence', ...(taskTypes.includes('UI_DEVELOPMENT') ? ['Approved design handoff (version hash)'] : [])],
       writes: ['Agent result with evidence (diff, test output)', ...strs(own(m, 'responsibilities'), 'responsibilities', notes)],
-      handsTo: ['POA task verifier (V1–V4)', 'Flight Control'],
+      handsTo: ['Task verifier (V1–V4)', 'Flight Control'],
       never: ['Merges, approves or verifies its own work', ...(isolated ? ['Writes outside its isolated worktree'] : [])],
     },
     crew: { uses: ['pii-shield', 'kg-navigator', 'cost-meter'], brings: [] },
@@ -295,7 +295,7 @@ export function parseAgentManifestText(text: string, ctx: CardContext): CardPars
     return { ok: false, errors: [`This is not a manifest FlightDeck can read: ${err instanceof Error ? err.message : 'unknown error'}`] };
   }
   const missing = ['id', 'name', 'description'].filter((k) => !str(own(toml, k)));
-  if (missing.length) return { ok: false, errors: missing.map((k) => `${k}: required in a POA manifest`) };
+  if (missing.length) return { ok: false, errors: missing.map((k) => `${k}: required in an agent manifest`) };
   const secrets = findPastedSecrets(toml);
   if (secrets.length) {
     return { ok: false, errors: secrets.map((k) => `${k}: looks like a pasted secret. Use a reference such as auth_ref = "env:NAME"; secrets live in the secrets store.`) };
@@ -304,14 +304,14 @@ export function parseAgentManifestText(text: string, ctx: CardContext): CardPars
   const r = parseAgentCard(manifestToCard(toml, notes), ctx);
   if (!r.ok) return r;
   const intro = [
-    'Read from a POA manifest: lane, commands and never-list were mapped from task types and permissions. Check them before it goes past Draft.',
-    'POA calls this agent through its adapter; in FlightDeck every hand-off still goes through Flight Control with a readback.',
+    'Read from an agent manifest: lane, commands and never-list were mapped from task types and permissions. Check them before it goes past Draft.',
+    'It was made to be called through its adapter; in FlightDeck every hand-off still goes through Flight Control with a readback.',
   ];
   return { ...r, warnings: [...intro, ...notes, ...r.warnings] };
 }
 
-/** The example manifest from the POA handbook (agents/frontend.toml). */
-export const MANIFEST_TEMPLATE = `# POA executor agent manifest (agents/frontend.toml)
+/** An example manifest (agents/frontend.toml). */
+export const MANIFEST_TEMPLATE = `# Executor agent manifest (agents/frontend.toml)
 id = "frontend-mcp"
 name = "Frontend agent (MCP)"
 description = "Implements React UI changes."

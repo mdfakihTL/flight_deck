@@ -68,7 +68,7 @@ export function ImportEditor(p: ImportEditorProps) {
         ) : (
           <Badge tone="accent">Format: {p.format.label}</Badge>
         )}
-        <span>Agent cards (.json) and POA executor manifests (.toml) are both read.</span>
+        <span>Agent cards (.json) and agent manifests (.toml) are both read.</span>
       </div>
       <label htmlFor={id} className="sr-only">
         Paste the agent card
@@ -78,7 +78,7 @@ export function ImportEditor(p: ImportEditorProps) {
         value={p.text}
         onChange={(e) => p.onText(e.target.value)}
         spellCheck={false}
-        placeholder={'Paste an agent card (JSON) or a POA manifest (TOML), or upload the file.\n\n{\n  "agent": { "id": "ux-reviewer", "name": "UX Reviewer", … },\n  …\n}'}
+        placeholder={'Paste an agent card (JSON) or an agent manifest (TOML), or upload the file.\n\n{\n  "agent": { "id": "ux-reviewer", "name": "UX Reviewer", … },\n  …\n}'}
         className="mt-2 block h-85 w-full resize-y border-0 bg-transparent px-4 py-2 font-mono text-[12.5px] leading-relaxed text-ink placeholder:text-faint focus:outline-none"
       />
       <div className={cn('flex items-center gap-2 border-t border-line px-4 py-2.5 text-[12.5px] font-semibold', p.status.tone === 'ok' ? 'text-good-ink' : p.status.tone === 'bad' ? 'text-bad-ink' : 'text-muted')} role="status">

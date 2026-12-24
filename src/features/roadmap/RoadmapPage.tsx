@@ -15,7 +15,7 @@ export function RoadmapPage() {
         eyebrow="Roadmap"
         icon={<MapIcon size={14} />}
         title="From pilot to one app"
-        lede={`Seven agents in the Tech pilot, thirteen across all of TDRF, about forty across the company — and in the end, one app for the whole lifecycle.${DEMO_DATA ? ' Jump to any phase to see the floor as it will be.' : ''}`}
+        lede={`Seven agents in the Tech pilot, twelve across all of TDRF, about forty across the company — and in the end, one app for the whole lifecycle.${DEMO_DATA ? ' Jump to any phase to see the floor as it will be.' : ''}`}
       />
       <Section title="Four phases" subtitle="The crew grows phase by phase; how FlightDeck relates to TDRF and JIRA changes with it.">
         <PhaseTimeline />

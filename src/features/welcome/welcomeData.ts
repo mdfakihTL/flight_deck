@@ -105,7 +105,7 @@ export const TOUR: TourStop[] = [
   { to: '/approvals', title: 'The morning list', body: 'Everything waiting for your yes, sorted by due date.', icon: 'inbox' },
   DEMO_DATA
     ? { to: '/requests/r-1042', title: 'A case file', body: 'One request: every hand-off, readback and decision.', icon: 'case' }
-    : { to: '/delivery', title: 'Live requests', body: 'Say what you need, answer the agents’ questions, and follow every step.', icon: 'case' },
+    : { to: '/requests', title: 'A case file', body: 'One request: every hand-off, readback and decision.', icon: 'case' },
   { to: '/crew', title: 'The crew map', body: 'Agents, subagents and walls, in harmony.', icon: 'crew' },
   { to: '/budgets', title: 'AI budgets', body: 'Fuel per department, with forecasts and top-ups.', icon: 'fuel' },
   { to: '/memory', title: 'Project memory', body: 'Ask the graph what else a change touches.', icon: 'graph' },

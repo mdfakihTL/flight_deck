@@ -12,7 +12,7 @@ export interface CoverageRow {
 export const COVERAGE: CoverageRow[] = [
   { stage: 'Requirements', today: 'BA / product owner, by hand', phase1: 'Intake, Requirements', phase2: '–', decides: 'Requester, product owner' },
   { stage: 'UX / UI design', today: 'Product owner + UI/UX', phase1: 'UX/UI (built first)', phase2: '–', decides: 'Requester signs off the mockup' },
-  { stage: 'Architecture', today: 'Nobody', phase1: 'Specs & Architect (combined)', phase2: 'Architecture (its own lane)', decides: 'Tech lead' },
+  { stage: 'Architecture', today: 'Nobody', phase1: 'Specs & Architect (combined)', phase2: 'Specs & Architect', decides: 'Tech lead' },
   { stage: 'Database', today: 'Developers', phase1: '–', phase2: 'DB', decides: 'Tech lead / DBA' },
   { stage: 'Build', today: '10 developers', phase1: 'Coding', phase2: '–', decides: 'Developer reviews the code' },
   { stage: 'Functional testing', today: '4 QA', phase1: 'Testing', phase2: 'Test design (own lane)', decides: 'QA' },

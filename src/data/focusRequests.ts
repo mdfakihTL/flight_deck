@@ -319,7 +319,7 @@ export function focusRequests(t: number, keyOf: (n: number) => string): RequestI
     }));
   }
 
-  // ---------------------------------------------------------------- Spec: the team's Architecture Agent interviews the tech lead
+  // ---------------------------------------------------------------- Spec: a new app, so Specs & Architect asks the tech lead about its shape
   {
     const id = 'r-1065';
     const c = t - 2 * DAY - 3 * HOUR;
@@ -329,10 +329,10 @@ export function focusRequests(t: number, keyOf: (n: number) => string): RequestI
       [50, 'DECISION', 'lata', 'fc', 'H0 · Picked.'],
       [4 * 60, 'DONE', 'requirements', 'fc', 'TDRF-1065 written: 300 centres, about 50,000 bookings in exam season. A new app with new tables, so it breaks the pilot fence.'],
       [26 * 60, 'DECISION', 'rohan', 'fc', 'H1 · Open it — marked “Needs architect”.'],
-      [26 * 60 + 2, 'HANDOFF', 'fc', 'architecture', 'Hand-off: architecture for a new app (Needs architect). Trial run: the tech lead decides; nothing is built from it in the pilot.'],
-      [26 * 60 + 20, 'DONE', 'architecture', 'fc', 'Digest done: 14 facts [stated], 5 [inferred]; flags: minors may book (children’s data), Aadhaar must not be stored in full. 13 catalogue decisions skipped (decided or not relevant).'],
-      [27 * 60, 'DECISION', 'farah', 'architecture', 'Round 1 · A Context: Peak load 2× normal in exam season (recommended) · Team of 6 · Live in 4 months.'],
-      [24 * 60 + 20 * 60, 'UNABLE', 'architecture', 'farah', 'Round 2 of 4 · B Shape: how should the booking portal be built? Recommended first, with a reason from this project.', 'tool: ask_questions\nround_title: B Shape\nkind: interview\nquestions:\n  - id: B1\n    header: Style\n    options:\n      - Modular monolith (recommended: team of 6, live in 4 months)\n      - Microservices\n      - Serverless functions\nbudget: 4 rounds, 15 questions'],
+      [26 * 60 + 2, 'HANDOFF', 'fc', 'specs', 'Hand-off: specs for a new app (Needs architect). The tech lead decides on its shape first.'],
+      [26 * 60 + 20, 'DONE', 'specs', 'fc', 'Digest done: 14 facts [stated], 5 [inferred]; flags: minors may book (children’s data), Aadhaar must not be stored in full. 13 catalogue decisions skipped (decided or not relevant).'],
+      [27 * 60, 'DECISION', 'farah', 'specs', 'Round 1 · A Context: Peak load 2× normal in exam season (recommended) · Team of 6 · Live in 4 months.'],
+      [24 * 60 + 20 * 60, 'UNABLE', 'specs', 'farah', 'Round 2 of 4 · B Shape: how should the booking portal be built? Recommended first, with a reason from this project.', 'tool: ask_questions\nround_title: B Shape\nkind: interview\nquestions:\n  - id: B1\n    header: Style\n    options:\n      - Modular monolith (recommended: team of 6, live in 4 months)\n      - Microservices\n      - Serverless functions\nbudget: 4 rounds, 15 questions'],
     ]);
     out.push(base(id, keyOf(1065), t, {
       title: 'Online exam-centre booking for learners', summary: 'Learners book their exam centre and slot online instead of calling support.',
@@ -340,15 +340,15 @@ export function focusRequests(t: number, keyOf: (n: number) => string): RequestI
       stepId: 'spec', stepState: 'question', stepStartedAt: c + 26 * HOUR, status: 'open', workLeft: 90, workPlanned: 140, stepCost: 120,
       touchedBy: ['lata', 'rohan', 'farah'], cost: 141, tokens: 806_000, nightMinutes: 210, messages: m,
       question: {
-        fromAgentId: 'architecture',
+        fromAgentId: 'specs',
         toRole: 'tech_lead',
-        text: 'Architecture interview, round 2 of 4 · B Shape: how should the exam-centre booking portal be built?',
+        text: 'Round 2 of 4 · B Shape: how should the exam-centre booking portal be built?',
         options: ['Modular monolith (recommended: team of 6, live in 4 months)', 'Microservices', 'Serverless functions'],
         askedAt: c + DAY + 20 * HOUR,
       },
       artifacts: [
-        art(id, 'tdrf_item', 'Request write-up', 'v1', 'requirements', 'business', c + 4 * HOUR, 'New app: 300 centres, ~50,000 bookings in exam season. Breaks the pilot fence → Needs architect.', 'Problem\n  Learners call support to book exam centres; season peaks swamp the phones.\nFence\n  New tables and a new app: the pilot fence stops it. Marked “Needs architect”.\nWho decides\n  Tech lead, with the Architecture Agent’s document (trial).'),
-        art(id, 'spec', 'Architecture digest (Architecture Agent, trial)', 'v0', 'architecture', 'build', c + 26 * HOUR + 20 * MINUTE, 'Facts tagged [stated] or [inferred]; children’s data and Aadhaar flagged; 13 decisions skipped.', '## Requirements digest\n- 300 centres, ~50k bookings a season [stated]\n- Peak 2× normal in exam season [inferred]\n- Some learners are under 18 → DPDP children’s data (F2 asked) [stated]\n- Aadhaar for identity → store last 4 digits only [inferred]\n## Next\n- Round 2: B Shape · Round 3: C Data · Round 4: F DPDP\n- Then a readback; the document is written only after the tech lead confirms.'),
+        art(id, 'tdrf_item', 'Request write-up', 'v1', 'requirements', 'business', c + 4 * HOUR, 'New app: 300 centres, ~50,000 bookings in exam season. Breaks the pilot fence → Needs architect.', 'Problem\n  Learners call support to book exam centres; season peaks swamp the phones.\nFence\n  New tables and a new app: the pilot fence stops it. Marked “Needs architect”.\nWho decides\n  Tech lead, with the design from Specs & Architect.'),
+        art(id, 'spec', 'Architecture digest (first draft)', 'v0', 'specs', 'build', c + 26 * HOUR + 20 * MINUTE, 'Facts tagged [stated] or [inferred]; children’s data and Aadhaar flagged; 13 decisions skipped.', '## Requirements digest\n- 300 centres, ~50k bookings a season [stated]\n- Peak 2× normal in exam season [inferred]\n- Some learners are under 18 → DPDP children’s data (F2 asked) [stated]\n- Aadhaar for identity → store last 4 digits only [inferred]\n## Next\n- Round 2: B Shape · Round 3: C Data · Round 4: F DPDP\n- Then a readback; the document is written only after the tech lead confirms.'),
       ],
     }));
   }

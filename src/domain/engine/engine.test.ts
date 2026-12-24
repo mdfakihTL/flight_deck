@@ -20,7 +20,7 @@ describe('scenario', () => {
       expect(new Set(s.requests.map((r) => r.id)).size).toBe(s.requests.length);
       expect(s.budgets).toHaveLength(6);
       const live = s.agents.filter((a) => a.status === 'live').length;
-      expect(live).toBe(era === 'pilot' ? 7 : era === 'scale' ? 15 : 21);
+      expect(live).toBe(era === 'pilot' ? 7 : era === 'scale' ? 13 : 19);
     }
     expect(buildScenario('unified').requests[0].key.startsWith('FD-')).toBe(true);
     expect(buildScenario('unified').requests[0].legacyKey?.startsWith('TDRF-')).toBe(true);
@@ -99,6 +99,16 @@ describe('requests and commands', () => {
     const picked = pickItems(cap.state, created.id, P('asha'), created.candidates!.filter((c) => c.picked).map((c) => c.id));
     expect(req(picked.state, created.id).stepId).toBe('research');
     expect(picked.events[0].type).toBe('h0.picked');
+  });
+
+  it('something that exists but is not enough can be taken up, and nothing ticked closes it', () => {
+    const s = buildScenario('pilot');
+    const cap = captureMessage(s, P('asha'), { text: 'Learners want to download the receipt again', channel: 'gchat', priority: 'normal', projects: ['fees_api'] });
+    const r = cap.state.requests[0];
+    expect(r.candidates?.map((c) => [c.tag, c.picked])).toEqual([['exists', false]]);
+    expect(req(pickItems(cap.state, r.id, P('asha'), [r.candidates![0].id]).state, r.id).stepId).toBe('research');
+    const closed = req(pickItems(cap.state, r.id, P('asha'), []).state, r.id);
+    expect([closed.status, closed.outcome]).toEqual(['closed', 'Nothing new to file']);
   });
 
   it('bugs go straight to JIRA and questions are answered', () => {

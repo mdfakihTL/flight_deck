@@ -1,7 +1,6 @@
 import { DEMO_DATA } from '../../config/demoData';
 import { SimpleFold } from '../../components/SimpleFold';
 import { useExpert } from '../../store/hooks';
-import { LiveHome } from '../delivery/LiveHomeCard';
 import { Greeting } from './Greeting';
 import { LiveFeed, LiveFloor } from './LiveFloor';
 import { NextMission } from './NextMission';
@@ -19,17 +18,14 @@ export function HomePage() {
     <div>
       <Greeting />
       <div className="grid gap-4 xl:grid-cols-12">
-        <div className={DEMO_DATA ? 'space-y-4 xl:col-span-8' : 'space-y-4 xl:col-span-12'}>
-          <LiveHome />
+        <div className="space-y-4 xl:col-span-8">
           <WaitingForYou />
           <RolePanel />
         </div>
-        {DEMO_DATA && (
-          <div className="space-y-4 xl:col-span-4">
-            <NextMission />
-            <WhileAway />
-          </div>
-        )}
+        <div className="space-y-4 xl:col-span-4">
+          {DEMO_DATA && <NextMission />}
+          <WhileAway />
+        </div>
       </div>
       <SimpleFold className="mt-6" title="See the agents at work" summary="Your numbers, the live floor of every request, and what just happened.">
         <div className="mt-6">

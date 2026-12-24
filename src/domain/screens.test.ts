@@ -11,7 +11,7 @@ describe('screenForPath', () => {
   it('matches the longest screen path, including sub-pages', () => {
     expect(screenForPath('/')?.id).toBe('home');
     expect(screenForPath('/hangar/import')?.id).toBe('hangar');
-    expect(screenForPath('/crew/agents/poa')?.id).toBe('crew');
+    expect(screenForPath('/crew/agents/intake')?.id).toBe('crew');
     expect(screenForPath('/requests/r-1042')?.id).toBe('requests');
   });
 
@@ -27,8 +27,8 @@ describe('screenForPath', () => {
 });
 
 describe('screens per seat', () => {
-  it('gives a requester only the everyday screens', () => {
-    expect(ids('requester')).toEqual(['home', 'requests', 'delivery', 'approvals', 'crew']);
+  it('gives a requester only the four everyday screens', () => {
+    expect(ids('requester')).toEqual(['home', 'requests', 'approvals', 'crew']);
   });
 
   it('gives the pipeline owner every screen', () => {

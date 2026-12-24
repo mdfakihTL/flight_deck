@@ -1,5 +1,6 @@
 import { DEMO_DATA } from '../../config/demoData';
 import { JIRA_LINK_PATH, longestPathMatch, OPPORTUNITY_RADAR_PATH } from '../../domain/screens';
+import { LIVE_TECH } from './screenTechLive';
 
 /**
  * Expert view: how each screen works in the real build. Kept to what the Blueprint, the KG
@@ -31,31 +32,10 @@ export const SCREEN_TECH: readonly ScreenTech[] = [
     rules: 'canSeeArtifact(): hidden tests, agent prompts and the code diff are shown or hidden by role.',
   },
   {
-    path: '/delivery',
-    runsOn: 'FlightDeck’s server (flight_deck_backend, src/delivery) → five agents in TLE’s Open WebUI: flightdeck-poa, -architect, -tester, -devops and -coder. No agent key reaches the browser. The page looks again every 5 s while an agent works, every 20 s otherwise.',
-    data: 'Postgres: delivery_requests, documents (every version), questions, stories, code (every version, with its findings), smoke and load tests, runs and events. The lifecycle is worked out from the events alone, so it always matches the activity.',
-    messages: 'Before each job Flight Control looks up project memory, business context, the case file and past requests. Every answer is checked by code (schema, quotes, coverage, standards) and goes back with what was wrong, at most 3 times.',
-    rules: 'deliveryRules.ts decides who may do what, the same for a move here or in Jira: the BRD needs a product owner, the architecture a tech lead or the Head of Technology, code a developer or tech lead who did not ask for it, the result QA; nobody approves their own request. Hidden tests leave the server only for QA, the Head of Technology and Security.',
-  },
-  {
-    path: '/delivery/new',
-    runsOn: 'POST /api/delivery/requests. Files go to /api/delivery/read-files first, which sends their words back to the form.',
-    data: 'Text and up to 5 files (PDF, Word, PowerPoint, Excel, CSV, text, JSON, HTML). Only the words are kept; personal details are hidden first.',
-    messages: 'A key made once per form means a double click raises one request. While someone types, POST /api/delivery/similar looks for earlier requests like it; it never blocks sending.',
-    rules: 'Seats without “Raise a request” (Security, Cloud) are refused by the server, not only hidden. At most 60 new requests a day, 10 for one person.',
-  },
-  {
-    path: '/delivery/crew',
-    runsOn: 'GET /api/delivery/crew, looked up again every 10 s while the page is in sight. Flight Control is the engine in flight_deck_backend (src/delivery/engine.ts): plain rules, no model.',
-    data: 'Counts from delivery_runs and radar_runs over 7 days, with today in India time. Which agents exist is asked from Open WebUI, at most once a minute.',
-    messages: 'One job for one request at a time, a few at once over all. A job that stays silent for 5 minutes is taken back; one that failed 3 times waits for a person.',
-    rules: 'Only seats with “See every request” may open it, and the server checks that again. It only reads: nothing on it starts, stops or decides.',
-  },
-  {
     path: JIRA_LINK_PATH,
     runsOn: 'Jira Cloud REST API v3, called by FlightDeck’s server with one token. It reads what changed every minute, and at once when Jira calls the webhook.',
     data: 'jira_links (which item is which request, document or story), jira_people (whose account is which seat) and what each item looked like last time.',
-    messages: 'Request → item with the BRD, mockup and architecture attached; stories below it; questions and approvals as sub-tasks. Changes in Jira run the same actions as the buttons here.',
+    messages: 'Request → item with its documents attached; stories below it; questions and open gates as items of their own. Changes in Jira run the same actions as the buttons here.',
     rules: 'A linked person’s move counts with their seat’s rights. Anyone else’s approval is put back, with a comment that says who can.',
   },
   {
@@ -88,9 +68,9 @@ export const SCREEN_TECH: readonly ScreenTech[] = [
   },
   {
     path: '/team',
-    runsOn: 'Read from the developers’ own documents: POA handbook, Repo-Agent-Relay and the Architecture Agent doc.',
-    data: '5 builds × 9 Blueprint roles; 16 conflicts, each with source quotes and a proposed fix.',
-    messages: 'POA manifests (TOML) and agent cards (JSON) map onto one card format.',
+    runsOn: 'Read from the developers’ own document: the Repo Agent Relay.',
+    data: '2 builds × 8 Blueprint roles; the conflicts, each with source quotes and a proposed fix.',
+    messages: 'Agent manifests (TOML) and agent cards (JSON) map onto one card format.',
     rules: 'Team agents join as Trial or Shadow; nothing goes Live without the pipeline owner.',
   },
   {
@@ -102,8 +82,8 @@ export const SCREEN_TECH: readonly ScreenTech[] = [
   },
   {
     path: '/hangar/import',
-    runsOn: 'Agent cards (.json) and POA manifests (.toml) are parsed in the browser; nothing is sent anywhere.',
-    data: 'Mapped to the one card format: lane from task types, POA permissions → FlightDeck commands.',
+    runsOn: 'Agent cards (.json) and agent manifests (.toml) are parsed in the browser; nothing is sent anywhere.',
+    data: 'Mapped to the one card format: lane from task types, its permissions → FlightDeck commands.',
     messages: 'Anything that can’t be mapped comes back as a warning, never a silent drop.',
     rules: 'Pasted secrets (sk-…, Bearer, api_key=) are refused; reserved and duplicate keys are rejected.',
   },
@@ -173,5 +153,6 @@ export const SCREEN_TECH: readonly ScreenTech[] = [
 ];
 
 export function techForPath(pathname: string): ScreenTech | undefined {
-  return longestPathMatch(SCREEN_TECH, pathname);
+  const tech = longestPathMatch(SCREEN_TECH, pathname);
+  return tech && !DEMO_DATA ? { ...tech, ...LIVE_TECH[tech.path] } : tech;
 }

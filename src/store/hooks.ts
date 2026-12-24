@@ -74,11 +74,17 @@ export function usePlain(): (text: string) => string {
 export function useNames(): Record<string, string> {
   const agents = useStore((s) => s.sim.agents);
   const subagents = useStore((s) => s.sim.subagents);
-  return useMemo(() => namesOf({ agents, subagents } as Parameters<typeof namesOf>[0]), [agents, subagents]);
+  const names = useStore((s) => s.sim.names);
+  return useMemo(() => namesOf({ agents, subagents, names } as Parameters<typeof namesOf>[0]), [agents, subagents, names]);
 }
 
 export function useRequest(id: string | undefined): RequestItem | undefined {
   return useStore((s) => (id ? s.sim.requests.find((r) => r.id === id) : undefined));
+}
+
+/** A change to this request is on its way to the server: its buttons wait. Never on the demo floor. */
+export function useSending(id: string): boolean {
+  return useStore((s) => s.sending.includes(id));
 }
 
 export function useAgent(id: string | undefined): Agent | undefined {

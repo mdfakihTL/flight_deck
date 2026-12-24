@@ -2,11 +2,12 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Bug, CheckCircle2, CircleHelp, ClipboardList, PartyPopper, PenLine } from 'lucide-react';
 import { useMemo } from 'react';
 import type { RequestItem } from '../../../domain/types';
-import { useActions, usePersona, useRequest } from '../../../store/hooks';
+import { useActions, usePersona, useRequest, useSending } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
 import { ActorAvatar } from '../../../ui/Avatar';
 import { Button, LinkButton } from '../../../ui/Button';
 import { Card, CardHeader } from '../../../ui/Card';
+import { HoldPanel } from '../detail/WorkPanels';
 import { CandidatePicker } from '../shared/CandidatePicker';
 import { lastMessage } from '../shared/requestHelpers';
 
@@ -68,21 +69,37 @@ function PickedSummary({ request }: { request: RequestItem }) {
   );
 }
 
+/** Intake opens its reply with one of these; the card's title says the same. */
+const REPLY_OPENING = /^(Answered from the knowledge base|No sure answer was found): /;
+const UNSURE = 'A question without a sure answer';
+
 /** What happened to the message: candidates to pick, a bug filed, or a question answered. */
 export function CaptureResult({ requestId, onAgain }: { requestId: string; onAgain: () => void }) {
   const request = useRequest(requestId);
   const persona = usePersona();
   const { pickItems } = useActions();
+  const sending = useSending(requestId);
   if (!request) return null;
+
+  if (request.stepId === 'intake' && request.stepState === 'hold') {
+    return (
+      <Card>
+        <CardHeader icon={<ClipboardList size={17} />} eyebrow={request.key} title="Your message is safe, but Intake is stuck" subtitle="Nothing was lost. It carries on from here as soon as this is solved." />
+        <HoldPanel request={request} />
+        <Actions request={request} onAgain={onAgain} />
+      </Card>
+    );
+  }
 
   if (request.kind === 'question') {
     const answer = lastMessage(request, 'DONE', 'intake');
+    const unsure = request.outcome === UNSURE;
     return (
       <Card>
-        <CardHeader icon={<CircleHelp size={17} />} eyebrow="Question" title="Answered straight away" subtitle="Intake answered from the knowledge base. No request was needed." />
+        <CardHeader icon={<CircleHelp size={17} />} eyebrow="Question" title={unsure ? 'No sure answer yet' : 'Answered straight away'} subtitle={unsure ? 'The knowledge base does not hold it. Intake says who may know.' : 'Intake answered from the knowledge base. No request was needed.'} />
         <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2 p-3">
           <ActorAvatar id="intake" size="md" />
-          <p className="text-[14px] text-ink">{answer?.text.replace(/^Answered from the knowledge base: /, '') ?? 'Answered.'}</p>
+          <p className="text-[14px] text-ink">{answer?.text.replace(REPLY_OPENING, '') ?? 'Answered.'}</p>
         </div>
         <Actions request={request} onAgain={onAgain} />
       </Card>
@@ -93,7 +110,7 @@ export function CaptureResult({ requestId, onAgain }: { requestId: string; onAga
     const steps = request.messages.filter((m) => m.type === 'DONE');
     return (
       <Card>
-        <CardHeader icon={<Bug size={17} />} eyebrow="Bug, not a change" title={`Filed as ${request.jiraKeys[0] ?? 'a JIRA bug'}`} subtitle="Bugs skip TDRF. They are reproduced first, so nobody spends time on a fix for a bug that isn’t real." />
+        <CardHeader icon={<Bug size={17} />} eyebrow="Bug, not a change" title={`Filed as ${request.jiraKeys[0] ?? 'a bug'}`} subtitle="Bugs skip TDRF. They are reproduced first, so nobody spends time on a fix for a bug that isn’t real." />
         <ol className="space-y-2">
           {steps.map((m, i) => (
             <motion.li key={m.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.12 * i }} className="flex items-start gap-3">
@@ -114,7 +131,7 @@ export function CaptureResult({ requestId, onAgain }: { requestId: string; onAga
     <Card>
       <CardHeader icon={<ClipboardList size={17} />} eyebrow={`H0 · ${request.key}`} title={picking ? `We found ${n} thing${n > 1 ? 's' : ''} in your message` : 'Thanks, it’s in'} subtitle={picking ? 'Tick the ones to take up. Each picked item gets its own case file from this moment.' : undefined} />
       {picking && request.candidates ? (
-        <CandidatePicker candidates={request.candidates} canPick={persona.id === request.requesterId} onSubmit={(ids) => pickItems(request.id, ids)} />
+        <CandidatePicker candidates={request.candidates} canPick={persona.id === request.requesterId} sending={sending} onSubmit={(ids) => pickItems(request.id, ids)} />
       ) : (
         <PickedSummary request={request} />
       )}

@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bug, CircleHelp, Eye, ShieldCheck, Shuffle } from 'lucide-react';
 import { useMemo } from 'react';
 import { TechReveal } from '../../../components/RoleHints';
+import { DEMO_DATA } from '../../../config/demoData';
 import { classify, piiLabel, redactPII, splitNeeds, tagNeed } from '../../../domain/engine/capture';
 import { Badge } from '../../../ui/Badge';
 import { Card, CardHeader } from '../../../ui/Card';
@@ -84,7 +85,8 @@ export function LivePreview({ text }: { text: string }) {
                   const t = TAG_INFO[n.tag];
                   return (
                     <li key={`${n.text}-${i}`} className="flex items-start gap-2 text-[13px]">
-                      <Badge tone={t.tone}>{t.label}</Badge>
+                      {/* What exists already is the demo's own knowledge: on the real floor Intake looks it up. */}
+                      {DEMO_DATA ? <Badge tone={t.tone}>{t.label}</Badge> : <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />}
                       <span className="min-w-0 flex-1 text-ink-2">{n.text}</span>
                     </li>
                   );

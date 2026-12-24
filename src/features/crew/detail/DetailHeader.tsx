@@ -1,16 +1,14 @@
-import { ArrowLeft, CircleDashed, GitCommitVertical, Pause, Play, RotateCcw, Send } from 'lucide-react';
+import { ArrowLeft, CircleDashed, GitCommitVertical, Pause, Play, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DEMO_DATA } from '../../../config/demoData';
 import { LaneBadge } from '../../../components/badges';
 import { NeedRole } from '../../../components/RoleHints';
-import { RUNNING_AGENT_IDS } from '../../../data/liveStart';
-import { DELIVERY_PATH } from '../../../domain/delivery';
 import { LIFECYCLE } from '../../../domain/crew';
 import type { Agent, AgentStatus } from '../../../domain/types';
 import { useActions, useCan } from '../../../store/hooks';
 import { AgentAvatar } from '../../../ui/Avatar';
 import { Badge } from '../../../ui/Badge';
-import { Button, LinkButton } from '../../../ui/Button';
+import { Button } from '../../../ui/Button';
 import { cn } from '../../../ui/cn';
 import { Tip } from '../../../ui/Layout';
 import { phaseInfo } from '../crewHelpers';
@@ -118,15 +116,10 @@ export function DetailHeader({ agent }: { agent: Agent }) {
             {agent.source !== 'seed' && <Badge tone="memory">{agent.source === 'imported' ? 'Imported card' : 'Built in the Hangar'}</Badge>}
           </div>
           <p className="mt-3 max-w-[72ch] text-[15px] text-ink-2">{agent.mission}</p>
-          {RUNNING_AGENT_IDS.has(agent.id) && (
-            <LinkButton className="mt-3" variant="primary" size="sm" to={DELIVERY_PATH} icon={<Send size={14} />} data-testid="open-live-requests">
-              See its live requests
-            </LinkButton>
-          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!planned && agent.status !== 'draft' && (
-            <Tip text={mayPause ? (DEMO_DATA ? 'Its jobs wait where they are. Nothing is lost.' : 'Marks it paused in this browser only. The real agent keeps running.') : 'Only the pipeline owner, Head of Tech or Security can pause agents.'}>
+            <Tip text={mayPause ? 'Its jobs wait where they are. Nothing is lost.' : 'Only the pipeline owner, Head of Tech or Security can pause agents.'}>
               <Button
                 variant={agent.status === 'paused' ? 'primary' : 'secondary'}
                 icon={agent.status === 'paused' ? <Play size={15} /> : <Pause size={15} />}

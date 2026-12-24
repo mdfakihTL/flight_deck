@@ -1,14 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronDown, FastForward, KeyRound, LogOut, Menu, Moon, PanelLeftOpen, Pause, Play, RotateCcw, ShieldCheck, Sun, SunMoon, Trophy } from 'lucide-react';
+import { Check, ChevronDown, FastForward, KeyRound, Link2, LogOut, Menu, Moon, PanelLeftOpen, Pause, Play, RotateCcw, ShieldCheck, Sun, SunMoon, Trophy } from 'lucide-react';
 import { DEMO_DATA } from '../config/demoData';
 import { ChangePasswordDialog } from '../auth/ChangePasswordDialog';
 import { DemoDataSwitch } from '../auth/DemoDataSwitch';
 import { useAuth } from '../auth/useAuth';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { PLAYABLE } from '../data/people';
 import { ERAS, MODES, eraInfo } from '../domain/era';
 import { xpOf } from '../domain/missions';
 import { LANES, ROLES } from '../domain/roles';
+import { JIRA_LINK_PATH } from '../domain/screens';
 import { fmtClock, fmtDay, isNight, isOfficeHours } from '../domain/time';
 import type { Depth, Era, ThemePref } from '../domain/types';
 import { useActions, useCanSwitchSeat, useExpert, useMyMissions, usePersona } from '../store/hooks';
@@ -81,6 +83,12 @@ function AccountFooter({ onDone, onChangePassword }: { onDone: () => void; onCha
         </span>
         <span className="block truncate">Signed in as {user.username}{user.superAdmin ? ' · super admin' : ''}</span>
       </span>
+      {user.superAdmin && (
+        <Link to={JIRA_LINK_PATH} onClick={onDone} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-2 px-2.5 text-[12.5px] font-semibold text-ink-2 hover:bg-surface-2">
+          <Link2 size={14} aria-hidden="true" />
+          Jira link
+        </Link>
+      )}
       <button
         type="button"
         onClick={onChangePassword}
@@ -355,7 +363,7 @@ export function MissionsButton({ onOpen }: { onOpen: () => void }) {
 /** Demo data off: what this browser saved (budgets, pauses, rules, drafts) can still be cleared. */
 const RESET = DEMO_DATA
   ? { label: 'Reset the demo', ask: 'Reset the demo?', body: 'Requests, budgets, agents and missions go back to the start of this phase.', go: 'Reset everything' }
-  : { label: 'Start fresh', ask: 'Start fresh?', body: 'Clears the budgets, pauses, rules and agent drafts saved in this browser. Nothing on the server changes.', go: 'Clear this browser' };
+  : { label: 'Start fresh', ask: 'Start fresh?', body: 'Clears the rules, switches, automations and agent drafts saved in this browser. Nothing on the server changes.', go: 'Clear this browser' };
 
 export function ResetButton() {
   const { resetDemo } = useActions();

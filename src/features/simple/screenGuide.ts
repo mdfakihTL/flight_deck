@@ -30,31 +30,7 @@ export const SCREEN_GUIDES: readonly ScreenGuide[] = [
     path: '/requests',
     what: 'Every request, from the first message to the day it goes live.',
     steps: ['Search or filter to find a request.', 'Open one to see where it is and who it waits for.', 'Press “New request” to ask for something.'],
-    words: [[DEMO_DATA ? 'TDRF-1042' : 'TDRF number', 'the request’s number, so everyone talks about the same thing.']],
-  },
-  {
-    path: '/delivery',
-    what: 'Real requests, from the first ask to finished work, and what each one waits for.',
-    steps: ['Press “New request” to ask for something.', 'Open one marked “Your turn” to answer, approve, review code or accept the result.', 'See everything people and agents did under Activity.'],
-    words: [['BRD', 'the document that says what is needed and why, in words everyone can check.'], AGENT],
-  },
-  {
-    path: '/delivery/new',
-    what: 'Ask for something real, the way you would message a colleague.',
-    steps: ['Give it a short name.', 'Say what you need in your words, or add a file that does.', 'Press “Send to POA” and follow it on the next page.'],
-    words: [['POA', 'the agent that reads a request, asks what it must know, writes the BRD and splits the work into stories.']],
-  },
-  {
-    path: '/delivery/crew',
-    what: 'Every agent, what it is doing right now, and what needs a person.',
-    steps: ['Look at “What needs somebody” first: each line opens its request.', 'See which agent is at work, and on what.', 'The last part says what every agent gets to read.'],
-    words: [['Flight Control', 'the rules that decide whose turn it is. It is not an AI.'], AGENT],
-  },
-  {
-    path: '/delivery/:id',
-    what: 'One request, start to finish: where it is, who it waits for, and everything that happened.',
-    steps: ['The lifecycle at the top shows which step it is at and how long each took.', 'If it is your turn, answer, approve or accept right there.', 'Open a story to see its code, read the documents, or write a comment.'],
-    words: [['Story', 'one piece of the work, small enough to build and test on its own.'], ['Architecture', 'the document that says how something will be built.']],
+    words: [[DEMO_DATA ? 'TDRF-1042' : 'REQ-1001', 'the request’s number, so everyone talks about the same thing.']],
   },
   {
     path: JIRA_LINK_PATH,
@@ -167,7 +143,6 @@ export const SCREEN_GUIDES: readonly ScreenGuide[] = [
 /** The guide for a location. Detail pages (a request, an agent) get their own. */
 export function guideForPath(pathname: string): ScreenGuide | undefined {
   const clean = normalizePath(pathname);
-  if (/^\/delivery\/(?!(new|crew)$)[^/]+$/.test(clean)) return SCREEN_GUIDES.find((g) => g.path === '/delivery/:id');
   if (/^\/requests\/(?!new$)[^/]+$/.test(clean)) return SCREEN_GUIDES.find((g) => g.path === '/requests/:id');
   if (/^\/crew\/agents\/[^/]+$/.test(clean)) return SCREEN_GUIDES.find((g) => g.path === '/crew/agents/:id');
   let best: ScreenGuide | undefined;

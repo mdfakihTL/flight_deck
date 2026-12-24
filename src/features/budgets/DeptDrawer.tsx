@@ -96,7 +96,7 @@ export function DeptDrawer({ dept, ctx, onClose }: DeptDrawerProps) {
       onClose={onClose}
       width={680}
       title={dept ? `${dept.name} · AI budget` : ''}
-      subtitle={dept && budget ? `${rupees(budget.spentMTD)} of ${rupees(budget.monthly)} used in ${ctx.monthLabel} · ${paceWords(budget, ctx)}` : undefined}
+      subtitle={dept && budget ? `${rupees(budget.spentMTD)}${isUnset(budget) ? '' : ` of ${rupees(budget.monthly)}`} used in ${ctx.monthLabel} · ${paceWords(budget, ctx)}` : undefined}
     >
       {dept && budget && (
         <div className="space-y-7">
@@ -110,7 +110,7 @@ export function DeptDrawer({ dept, ctx, onClose }: DeptDrawerProps) {
                 label={`${dept.name}: spend so far this month, then a dashed forecast`}
                 points={points}
                 color={deptVar(dept.id)}
-                reference={{ value: budget.monthly, label: `Budget ${rupeesShort(budget.monthly)}` }}
+                reference={isUnset(budget) ? undefined : { value: budget.monthly, label: `Budget ${rupeesShort(budget.monthly)}` }}
                 format={(v) => rupeesShort(v)}
                 height={210}
               />

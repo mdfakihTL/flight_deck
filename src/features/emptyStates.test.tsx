@@ -10,9 +10,8 @@ describe('nothing measured yet is not shown as zero or failed', () => {
   it('a budget that was never set reads "Not set", not "Used up"', () => {
     const never = { monthly: 0, spentMTD: 0 };
     expect(isUnset(never)).toBe(true);
-    expect(isUnset({ monthly: 0, spentMTD: 5 })).toBe(false);
-    expect(isUnset({ monthly: 100, spentMTD: 0 })).toBe(false);
-    // The spending rule itself is unchanged: no budget still means agents may not spend.
+    expect(isUnset({ monthly: 100 })).toBe(false);
+    // The demo's spending rule itself is unchanged: there, no budget still means agents may not spend.
     expect(usedRatio(never)).toBe(1);
     render(<HealthBadge ratio={usedRatio(never)} unset={isUnset(never)} />);
     expect(screen.getByText('Not set')).toBeInTheDocument();

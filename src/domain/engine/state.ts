@@ -56,10 +56,14 @@ export interface SimState {
   repos: RepoSync[];
   graph: KgGraph;
   audit: AuditEntry[];
+  /** Real floor: the counters of the whole black box, which every seat may see. */
+  auditCounts?: { total: number; blocked: number; safeguards: number; decisions: number; byControl: { control: string; count: number }[] };
   feed: FeedItem[];
   nightReport?: NightReport;
   /** Agent steps finished since 6 PM (reset each evening). */
   nightCounter: { since: number; agentSteps: number; messages: number; cost: number };
+  /** Names of people on the real floor who have no seat of their own (eg somebody in JIRA), by their id. */
+  names?: Record<string, string>;
 }
 
 export interface Toast {

@@ -56,13 +56,3 @@ describe('the demo data switch in the browser', () => {
     expect(reload).not.toHaveBeenCalled();
   });
 });
-
-describe('where "New request" goes', () => {
-  it.each([
-    [true, '/requests/new'],
-    [false, '/delivery/new'],
-  ])('demo data %s: %s', async (on, path) => {
-    setDemoDataForImports(on);
-    expect((await import('./newRequest')).NEW_REQUEST_PATH).toBe(path);
-  });
-});

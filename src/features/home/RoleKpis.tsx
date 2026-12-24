@@ -37,7 +37,7 @@ const TILES: Record<TileId, TileDef> = {
   gates: { label: 'Waiting for people', icon: UserRound, tone: 'var(--person)', value: (k) => k.atGates, compare: () => 'every decision is a person’s' },
   agents: { label: 'Agent steps running now', icon: Bot, tone: 'var(--agent)', value: (k) => k.agentsWorking, compare: (k) => (k.night ? 'night shift: agents only' : 'alongside people') },
   questions: { label: 'Agents asking instead of guessing', icon: MessageCircleQuestion, tone: 'var(--warn)', value: (k) => k.questions },
-  spend: { label: 'AI spend this month', icon: Coins, tone: 'var(--good)', value: (k) => k.spentMTD, format: (n) => rupeesShort(n), compare: (k) => `of ${rupeesShort(k.budgetMTD)} budgeted` },
+  spend: { label: 'AI spend this month', icon: Coins, tone: 'var(--good)', value: (k) => k.spentMTD, format: (n) => rupeesShort(n), compare: (k) => (k.budgetMTD > 0 ? `of ${rupeesShort(k.budgetMTD)} budgeted` : 'no budget set yet') },
   value: { label: 'Value released (14 days)*', icon: TrendingUp, tone: 'var(--good)', value: (k) => k.valueMTD, format: (n) => rupeesShort(n), compare: () => '8 people-hours × ₹450 per request' },
   night: { label: 'Work done after hours', icon: Moon, tone: 'var(--platform)', value: (k) => k.nightShare * 100, format: (n) => `${Math.round(n)}%`, compare: () => 'was 0%: work slept at night' },
   lead: { label: 'Days from ask to release', icon: Hourglass, tone: 'var(--accent)', value: (k) => k.avgLeadDays, format: daysOrDash, compare: () => 'releases in the last 14 days' },
@@ -92,7 +92,7 @@ export function RoleKpis() {
           />
         );
       })}
-      <p className="col-span-2 text-[11.5px] text-faint lg:col-span-4">{DEMO_DATA && 'Live from the demo floor. '}* Estimates until the Auditor validates the baseline.</p>
+      <p className="col-span-2 text-[11.5px] text-faint lg:col-span-4">{DEMO_DATA ? 'Live from the demo floor. ' : ''}* Estimates until the Auditor validates the baseline.</p>
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import { AlertTriangle, Bot, ClipboardList, Inbox, Plus, RefreshCcw, UserRound } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { DEMO_DATA } from '../../config/demoData';
-import { NEW_REQUEST_PATH } from '../../config/newRequest';
 import { MODES, integrationMode } from '../../domain/era';
 import type { RequestItem } from '../../domain/types';
 import { useCan, useEra, useNow, usePersona } from '../../store/hooks';
@@ -33,35 +32,27 @@ function MiniStat({ icon, label, value, tone }: { icon: ReactNode; label: string
   );
 }
 
-function ModeBanner() {
+/** Who holds the record: on the demo floor the phase says so, on the real one what is connected. */
+function useMode(): { label: string; plain: string; recordOwner: string } {
   const era = useEra();
-  const mode = MODES[integrationMode(era)];
+  const links = useStore((s) => s.floor.connections);
+  if (DEMO_DATA) return MODES[integrationMode(era)];
+  return links?.jira
+    ? { label: 'Two-way sync', plain: 'Every request is an item in JIRA too, with its documents and stories. People can decide in either place.', recordOwner: 'FlightDeck, mirrored in JIRA' }
+    : { label: 'FlightDeck only', plain: 'FlightDeck holds every request. TDRF and JIRA are not connected yet.', recordOwner: 'FlightDeck' };
+}
+
+function ModeBanner() {
+  const mode = useMode();
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-line-2 bg-surface-2 px-4 py-2.5 text-[13px] text-ink-2">
       <RefreshCcw size={14} className="text-accent" aria-hidden="true" />
       <Badge tone="accent">{mode.label}</Badge>
       <span className="flex-1">{mode.plain}</span>
-      <Tip text="Who holds the official record in this phase of the roadmap. Change the phase with the time machine at the top.">
+      <Tip text={DEMO_DATA ? 'Who holds the official record in this phase of the roadmap. Change the phase with the time machine at the top.' : 'Who holds the official record today.'}>
         <span className="text-[12px] font-semibold text-muted">Record: {mode.recordOwner}</span>
       </Tip>
     </div>
-  );
-}
-
-/** Demo data off: this board mirrors TDRF, which isn't connected yet. Real requests are in Live requests. */
-function NotConnected({ canCreate }: { canCreate: boolean }) {
-  return (
-    <EmptyState
-      icon={<ClipboardList size={22} />}
-      title="No requests here yet"
-      body="This board fills up once TDRF is connected. Until then, real requests are raised and followed in Live requests."
-      action={
-        <div className="flex flex-wrap justify-center gap-2">
-          <LinkButton to="/delivery" variant={canCreate ? 'secondary' : 'primary'}>Open Live requests</LinkButton>
-          {canCreate && <LinkButton to={NEW_REQUEST_PATH} variant="primary" icon={<Plus size={15} />}>New request</LinkButton>}
-        </div>
-      }
-    />
   );
 }
 
@@ -92,7 +83,7 @@ export function RequestsPage() {
         lede="One board for every request, wherever it started: email, Google Chat, the Request app, meeting notes, TDRF or JIRA. Agents move the work; people decide at the diamonds."
         actions={
           canCreate ? (
-            <LinkButton to={NEW_REQUEST_PATH} variant="primary" size="lg" icon={<Plus size={17} />}>
+            <LinkButton to="/requests/new" variant="primary" size="lg" icon={<Plus size={17} />}>
               New request
             </LinkButton>
           ) : (
@@ -102,7 +93,6 @@ export function RequestsPage() {
           )
         }
       />
-      {!DEMO_DATA && requests.length === 0 ? <NotConnected canCreate={canCreate} /> : <>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <MiniStat icon={<ClipboardList size={17} />} label="In progress" value={stats.open} tone="var(--accent)" />
         <MiniStat icon={<Bot size={17} />} label="Agents working now" value={stats.agents} tone="var(--agent)" />
@@ -111,8 +101,18 @@ export function RequestsPage() {
       </div>
       <ModeBanner />
       <FilterBar state={state} counts={counts} view={view} onChange={setState} onView={setView} />
-      {view === 'board' ? <DeparturesBoard requests={shown} era={era} highlightIds={toDo} /> : <StageBoard requests={shown} />}
-      </>}
+      {requests.length === 0 ? (
+        <EmptyState
+          icon={<ClipboardList size={22} />}
+          title="No requests yet"
+          body="Every ask shows here from the first message to the day it goes live."
+          action={canCreate ? <LinkButton to="/requests/new" variant="primary" icon={<Plus size={15} />}>Ask for something</LinkButton> : undefined}
+        />
+      ) : view === 'board' ? (
+        <DeparturesBoard requests={shown} era={era} highlightIds={toDo} />
+      ) : (
+        <StageBoard requests={shown} />
+      )}
     </>
   );
 }

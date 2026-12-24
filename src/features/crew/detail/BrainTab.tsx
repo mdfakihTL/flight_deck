@@ -1,5 +1,6 @@
 import { AlertTriangle, Brain, Cloud, Cpu, ShieldCheck } from 'lucide-react';
 import { ExpertOnly, TechReveal } from '../../../components/RoleHints';
+import { DEMO_DATA } from '../../../config/demoData';
 import { RUNNING_AGENT_IDS } from '../../../data/liveStart';
 import { checkerModelWarning } from '../../../domain/crew';
 import type { Agent } from '../../../domain/types';
@@ -14,10 +15,10 @@ const TIERS = ['fast', 'balanced', 'deep'] as const;
 
 /** The Blueprint gives each agent an AWS role. The agents that run today have none: FlightDeck's server does the reaching. */
 const PLANNED = 'Each agent has its own AWS role. The Coding agent can write only to its story branch; Testing agents only reach dev, UAT and sandboxes; nobody holds production credentials.';
-const TODAY = 'On live requests this agent has no access of its own: FlightDeck’s server gives it text and gets text back. The server holds the keys, and people carry out what changes a real system.';
+const TODAY = 'This agent has no access of its own: FlightDeck’s server gives it text and gets text back. The server holds the keys, and people carry out what changes a real system.';
 
 function LeastPrivilege({ agent }: { agent: Agent }) {
-  const runs = RUNNING_AGENT_IDS.has(agent.id);
+  const runs = !DEMO_DATA && RUNNING_AGENT_IDS.has(agent.id);
   const facts = runs ? ['no AWS access', 'no keys', 'every run is recorded'] : [agent.awsRole, 'bedrock: india-geo profile only', 'logs: append-only'];
   return (
     <Card className="lg:col-span-2">
@@ -34,6 +35,8 @@ export function BrainTab({ agent }: { agent: Agent }) {
   const builderModels = agents.filter((a) => a.lane === 'build' && a.status !== 'planned').map((a) => a.model.model);
   const warning = checkerModelWarning(agent.lane, agent.model.model, builderModels);
   const provider = PROVIDER_INFO[agent.model.provider];
+  const inIndia = agent.model.provider === 'bedrock-india';
+  const place = inIndia ? 'Data stays in India' : agent.model.provider === 'open-webui' ? 'What it reads leaves India' : 'Needs security sign-off';
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
@@ -63,7 +66,7 @@ export function BrainTab({ agent }: { agent: Agent }) {
         <CardHeader icon={<Cloud size={18} />} eyebrow="Where it thinks" title={provider.label} subtitle={provider.plain} />
         <p className="text-[13.5px] text-ink-2">Every model call goes through one function, <code className="rounded bg-surface-3 px-1 font-mono text-[12.5px]">ask_ai()</code>, so the provider can change in one place. Personal data is removed before any call (PII Shield), and only the small piece of work needed is sent.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <Badge tone={agent.model.provider === 'bedrock-india' ? 'good' : 'warn'}>{agent.model.provider === 'bedrock-india' ? 'Data stays in India' : 'Needs security sign-off'}</Badge>
+          <Badge tone={inIndia ? 'good' : 'warn'}>{place}</Badge>
           <Badge>Inputs named by exact version</Badge>
           <Badge>Readback before work</Badge>
         </div>

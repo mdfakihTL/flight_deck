@@ -1,9 +1,10 @@
-import { ArrowLeft, SearchX } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowLeft, Loader2, SearchX } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { DEMO_DATA } from '../../config/demoData';
 import { SimpleFold } from '../../components/SimpleFold';
-import { useRequest } from '../../store/hooks';
+import { DEMO_DATA } from '../../config/demoData';
+import { useActions, usePersona, useRequest } from '../../store/hooks';
+import { useStore } from '../../store/useStore';
 import { LinkButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/Layout';
 import { ArtifactModal } from './detail/ArtifactModal';
@@ -19,6 +20,15 @@ export function RequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const request = useRequest(id);
   const [openId, setOpenId] = useState<string | null>(null);
+  const seat = usePersona().id;
+  const { openRequest } = useActions();
+  const loading = useStore((s) => s.floor.status === 'loading');
+  // The list brings the last messages only; the page wants the whole case file, as this seat may see it.
+  useEffect(() => {
+    if (id) void openRequest(id);
+  }, [id, seat, openRequest]);
+
+  if (!request && loading) return <p className="flex items-center gap-2 text-[14px] text-muted" role="status"><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Looking for {id}…</p>;
 
   if (!request) {
     return (
@@ -26,7 +36,7 @@ export function RequestDetailPage() {
         <LinkButton to="/requests" variant="ghost" size="sm" icon={<ArrowLeft size={14} />} className="mb-3 -ml-2">
           All requests
         </LinkButton>
-        <EmptyState icon={<SearchX size={22} />} title="No request with that key" body={DEMO_DATA ? 'It may belong to another phase of the roadmap, or the demo was reset.' : 'Nothing with that key is in FlightDeck. Real requests are in Live requests.'} action={<LinkButton to="/requests" variant="primary">Back to the board</LinkButton>} />
+        <EmptyState icon={<SearchX size={22} />} title="No request with that key" body={DEMO_DATA ? 'It may belong to another phase of the roadmap, or the demo was reset.' : 'There is none, or your seat does not see it: a requester sees their own requests.'} action={<LinkButton to="/requests" variant="primary">Back to the board</LinkButton>} />
       </>
     );
   }
@@ -47,7 +57,7 @@ export function RequestDetailPage() {
           </SimpleFold>
         </div>
         <div className="min-w-0">
-          <SimpleFold className="mb-4" title="Documents and proof" summary={`${request.artifacts.length} documents: the write-up, the plan, tests and evidence.`}>
+          <SimpleFold className="mb-4" title="Documents and proof" summary={`${request.artifacts.length} document${request.artifacts.length === 1 ? '' : 's'}: the write-up, the plan, tests and evidence.`}>
             <Traceability request={request} onOpen={setOpenId} />
             <ArtifactsPanel request={request} onOpen={setOpenId} />
           </SimpleFold>
@@ -55,7 +65,7 @@ export function RequestDetailPage() {
           <TouchedBy request={request} />
         </div>
       </div>
-      <ArtifactModal artifact={artifact} onClose={() => setOpenId(null)} />
+      <ArtifactModal requestId={request.id} artifact={artifact} onClose={() => setOpenId(null)} />
     </>
   );
 }

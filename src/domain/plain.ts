@@ -8,6 +8,10 @@ import type { Level } from './types';
  */
 export function plainText(s: string): string {
   return s
+    .replace(/^Gate H[0-6] is open: waiting for /, 'Waiting for ')
+    .replace(/\bH[0-6] passed\b/g, 'Passed')
+    .replace(/^H[0-6] is passed\. /, 'Passed. ')
+    .replace(/\bH[0-6] still needs\b/g, 'It still needs')
     .replace(/\bEscalated to L([0-4])\b/g, (_m, n: string) => `Moved up: ${LEVELS[Number(n) as Level].name.toLowerCase()}`)
     .replace(/^H[0-6]: /, 'Waiting for ')
     .replace(/\bH[0-6] · /g, '')

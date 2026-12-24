@@ -9,7 +9,7 @@ async function liveStore() {
 }
 
 const DEMO_KEY = 'flightdeck:session:v3';
-const LIVE_KEY = 'flightdeck:session:live';
+const LIVE_KEY = 'flightdeck:session:live:v2';
 
 describe('the store with the demo data off', () => {
   beforeEach(() => window.localStorage.clear());

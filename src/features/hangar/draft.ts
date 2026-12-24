@@ -139,6 +139,7 @@ export function withName(d: AgentDraft, name: string, takenAgents: readonly stri
 
 export const PROVIDER_LABEL: Record<ModelProvider, string> = {
   'bedrock-india': 'Bedrock · India',
+  'open-webui': 'Open WebUI · TLE',
   'ai-api': 'AI API (ask_ai)',
   none: 'No model',
 };

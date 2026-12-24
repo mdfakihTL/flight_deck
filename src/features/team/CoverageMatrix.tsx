@@ -4,10 +4,7 @@ import { COVERAGE, type Cover, type CoverageRow } from '../../domain/teamAgents'
 import { Card } from '../../ui/Card';
 import { ScrollLink } from '../../ui/ScrollLink';
 
-const COLUMNS: { key: keyof Pick<CoverageRow, 'poa' | 'uiux' | 'architecture' | 'context' | 'build'>; label: string; build: string }[] = [
-  { key: 'poa', label: 'POA', build: 'poa' },
-  { key: 'uiux', label: 'UI/UX Design', build: 'uiux-design' },
-  { key: 'architecture', label: 'Architecture', build: 'architecture-agent' },
+const COLUMNS: { key: keyof Pick<CoverageRow, 'context' | 'build'>; label: string; build: string }[] = [
   { key: 'context', label: 'Context Agent', build: 'context-agent' },
   { key: 'build', label: 'Build Agent', build: 'build-agent' },
 ];
@@ -38,7 +35,7 @@ export function CoverageMatrix() {
         <b className="text-ink">{covered} of {COVERAGE.length}</b> Blueprint roles have some real build behind them. “Part” means the build does some of the role; FlightDeck’s rules do the rest.
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-215 text-left">
+        <table className="w-full min-w-160 text-left">
           <thead className="bg-surface-2 text-[12px] text-muted">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Blueprint role</th>

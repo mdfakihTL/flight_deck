@@ -13,12 +13,7 @@ const SONNET: ModelChoice = { provider: 'bedrock-india', model: 'Claude Sonnet 5
 const HAIKU: ModelChoice = { provider: 'bedrock-india', model: 'Claude Haiku 5.5', tier: 'fast' };
 const OPUS: ModelChoice = { provider: 'bedrock-india', model: 'Claude Opus 5.5', tier: 'deep' };
 const CHECKER: ModelChoice = { provider: 'bedrock-india', model: 'Claude Opus 5.5', tier: 'deep', note: 'Checker: a different model and strict settings from the builders, so they don’t share blind spots.' };
-
-/** FlightDeck's own agents, the ones that work live requests. */
-const ownModel = (id: string): ModelChoice => ({
-  provider: 'ai-api', model: 'Gemini 3.8 Flash', tier: 'fast',
-  note: `Runs in TLE’s Open WebUI as ${id}, reached only through FlightDeck’s server. The Blueprint asks for Claude on Bedrock India: change the model there when it is ready.`,
-});
+const ENGINE: ModelChoice = { provider: 'bedrock-india', model: 'Claude Sonnet 5.5 via coding engine', tier: 'balanced', note: 'Runs Aider or Claude Code unattended in a short-lived workspace; engine picked in Build.' };
 
 function stats(jobsDone: number, readbackMatch: number, firstPass: number, avgMinutes: number, costMonth: number): AgentStats {
   return { jobsDone, readbackMatch, firstPass, avgMinutes, costToday: 0, costMonth, tokensMonth: Math.round((costMonth / 175) * 1_000_000), active: 0 };
@@ -99,80 +94,49 @@ export const SEED_AGENTS: Agent[] = [
     stats: stats(141, 0.91, 0.84, 96, 6210), ownerId: 'Yash', version: 'v1.1',
   }, 81),
   mk({
-    id: 'devops', name: 'AWS DevOps', pitchName: 'AWS DevOps agent (FlightDeck’s own)', lane: 'build', phase: 1, icon: 'server-cog', color: LANE_COLORS.build,
-    model: ownModel('flightdeck-devops'),
-    mission: 'Plans how an approved request goes live: what changes in AWS, each step with its undo, and what to watch. It has no access to AWS: people carry the plan out.',
-    starts: ['The stories and the tests of a live request are written'],
-    reads: ['The approved BRD and architecture', 'The stories, and the open part of the test plan', 'Project memory, business context and past requests', 'Where the code of a new project lives, and its files'],
-    writes: ['Release plan: steps through dev, UAT and production, each with a check and an undo', 'What changes in AWS and which settings are needed (names, never values)', 'When and how to roll back', 'What to watch, and what it may cost with every assumption named'],
-    handsTo: ['QA, who accepts the result (H5)', 'The people who put it live'],
-    never: ['Touches AWS, a pipeline or a setting: it has no access', 'Says that something is deployed or checked', 'Plans data outside India'],
+    id: 'devops', name: 'AWS DevOps', lane: 'build', phase: 1, icon: 'server-cog', color: LANE_COLORS.build, model: SONNET,
+    mission: 'Owns branches, spec packs, scan summaries, releases and the watch, and keeps the project graph fresh.',
+    starts: ['A new JIRA story or hand-made branch', 'Every merge, scan report and deploy', 'Every production alarm', 'Nightly'],
+    reads: ['JIRA story', 'Spec pack', 'Repo settings', 'Scan reports', 'CI/CD status', 'ECR tags', 'CloudWatch alarms'],
+    writes: ['Branches and the spec pack (and its removal)', 'Scan summaries and fix drafts', 'IT portal requests', 'Image retags', 'Release notes', 'Graph index'],
+    handsTo: ['Developer or Coding agent', 'Testing agent', 'Developer and QA'],
+    never: ['Approves a pull request or a scan gate', 'Changes environments, secrets or pipelines outside the IT portal'],
     subagentIds: ['pii-shield', 'kg-navigator', 'branch-keeper', 'scan-explainer', 'release-scribe', 'rollback-keeper', 'portal-filer', 'code-mapper', 'notifier', 'cost-meter'],
-    contextPack: ['Approved BRD and architecture', 'Stories', 'Case file: answers, comments and decisions', 'Project memory', 'Business context', 'Past requests alike'],
-    commandIds: ['read_code', 'draft_doc'],
+    contextPack: ['DevOps standards', 'Repo registry', 'Branch rules', 'CI/CD setup', 'Base-image end-of-life dates', 'ECR tags', 'Runbooks and switches', 'Alarm history'],
+    commandIds: ['create_branch', 'read_code', 'redeploy_dev', 'restart_dev_service', 'merge_to_dev', 'promote_uat', 'prod_release', 'prod_rollback', 'sandbox_request'],
     budget: { dailyCeiling: 1000, perJobCap: 60 },
-    stats: stats(296, 0.96, 0.9, 18, 4480), ownerId: 'FlightDeck', version: 'v1.0',
+    stats: stats(296, 0.96, 0.9, 18, 4480), ownerId: 'Sachin', version: 'v1.3',
   }, 90),
   mk({
-    id: 'coding', name: 'Coding', pitchName: 'Coding agent (FlightDeck’s own)', lane: 'build', phase: 1, icon: 'code-xml', color: LANE_COLORS.build,
-    model: ownModel('flightdeck-coder'),
-    mission: 'Writes the code and the unit tests for one story when a developer or a tech lead asks for it. A person reviews all of it, and only a person merges.',
-    starts: ['A developer or a tech lead asks for the code of a story', 'A reviewer or the Testing agent sends a version back'],
-    reads: ['The story and its “done when”', 'The approved architecture', 'The project’s repository, on GitHub or in-house AWS: it opens the files it needs', 'Tables, APIs and code TLE already has, looked up in project memory'],
-    writes: ['New and changed files for one story, at most 12, each one whole', 'A unit test for every “done when”', 'Notes: settings to add, and new packages with the reason'],
-    handsTo: ['Testing agent', 'A developer or a tech lead who did not ask for it (H4)'],
-    never: ['Merges or deploys. Code is pushed for review only when a person presses the button', 'Says that it ran the code', 'Sees the hidden acceptance tests', 'Touches pipelines, lock files or secrets'],
+    id: 'coding', name: 'Coding', lane: 'build', phase: 1, icon: 'code-xml', color: LANE_COLORS.build, model: ENGINE,
+    mission: 'Writes code, unit tests and bug fixes to the spec and the standards, only when a developer asks and confirms.',
+    starts: ['/agent build on a story or bug, after a confirmed readback (/confirm)'],
+    reads: ['Spec pack or bug report', 'Code map of the files it touches', 'DevOps standards', 'Answers from the AWS DevOps agent'],
+    writes: ['Commits on the feature/ or fix/ branch', 'JIRA comment'],
+    handsTo: ['Reviewer (H4)', 'Testing agent'],
+    never: ['Works outside its branch', 'Commits a credential', 'Changes the spec', 'Sees the hidden acceptance tests'],
     subagentIds: ['pii-shield', 'coding-engine', 'kg-navigator', 'code-mapper', 'sql-reader', 'cost-meter', 'build-sandbox', 'build-selfdiff'],
-    contextPack: ['The story', 'Approved architecture', 'Repository files it needs, when one is connected', 'Its last version and what to change', 'Project memory', 'Business context'],
-    commandIds: ['read_code', 'draft_doc'],
+    contextPack: ['Spec pack', 'context.md from the graph', 'DevOps standards', 'Conventions', 'Similar code as examples', 'Rules & fence'],
+    commandIds: ['read_code', 'autofix_lint', 'push_branch'],
     budget: { dailyCeiling: 1000, perJobCap: 150 },
-    stats: stats(67, 0.89, 0.76, 148, 5390), ownerId: 'FlightDeck', version: 'v1.0',
+    stats: stats(67, 0.89, 0.76, 148, 5390), ownerId: 'Dhruv', version: 'v0.8',
   }, 72),
   mk({
-    id: 'testing', name: 'Testing', pitchName: 'Testing agent (FlightDeck’s own)', lane: 'test', phase: 1, icon: 'flask-conical', color: LANE_COLORS.test,
-    model: ownModel('flightdeck-tester'),
-    mission: 'Writes hidden acceptance tests from the approved BRD before any code, then reads every version of the code against them. It reads the code; it does not run it.',
-    starts: ['The stories of a live request are ready', 'The Coding agent finished a version of the code for a story'],
-    reads: ['The approved BRD and the stories', 'The code for one story', 'The approved architecture', 'Tests and code that are already there', 'Project memory, business context and past requests'],
-    writes: ['Test plan: hidden acceptance tests, a smoke test, a small load test and the steps to accept the result', 'A result for every test, with the line of code that proves it', 'Security findings, and anything nobody asked for'],
-    handsTo: ['Coding agent, at most two times by itself', 'A developer or a tech lead (H4)', 'QA (H5)'],
-    never: ['Runs the code, or says that it did', 'Shows a hidden test to whoever writes the code', 'Calls a test met without quoting the code', 'Approves code or a release', 'Writes product code'],
+    id: 'testing', name: 'Testing', pitchName: 'Tester · Smoke Test · Test Scenario', lane: 'test', phase: 1, icon: 'flask-conical', color: LANE_COLORS.test, model: CHECKER,
+    mission: 'Proves the change works and nothing else broke: hidden acceptance tests written from the BRD before code, then evidence for every run.',
+    starts: ['A BRD is approved (writes hidden tests)', 'A deploy reaches dev or UAT', 'QA types /agent test', 'A bug lands in JIRA'],
+    reads: ['Test plan', 'Acceptance criteria', 'Test knowledge', 'Files changed', 'Bug reports'],
+    writes: ['Hidden acceptance tests (QA-owned)', 'Test runs and evidence', 'JIRA bugs', '“How to check it” UAT guide'],
+    handsTo: ['The builder (bugs)', 'QA and requester (H5)'],
+    never: ['Marks a build ready with a failing or skipped test', 'Shares hidden tests with the build lane', 'Writes product code'],
     subagentIds: ['pii-shield', 'hidden-test-writer', 'test-runner', 'bug-repro', 'uat-guide', 'kg-navigator', 'code-mapper', 'cost-meter'],
-    contextPack: ['Approved BRD', 'Stories', 'The code to check', 'Case file: answers, comments and decisions', 'Project memory', 'Business context'],
-    commandIds: ['read_code', 'draft_doc'],
+    contextPack: ['Test plan', 'Acceptance scenarios', 'Test suites', 'Flaky-test list', 'Load baselines', 'Past bugs in this area'],
+    commandIds: ['run_sandbox_tests', 'rerun_failed_tests', 'file_jira_bug', 'load_test_uat'],
     budget: { dailyCeiling: 1000, perJobCap: 110 },
-    stats: stats(233, 0.95, 0.87, 71, 5730), ownerId: 'FlightDeck', version: 'v1.0',
+    stats: stats(233, 0.95, 0.87, 71, 5730), ownerId: 'Raj', version: 'v1.2',
   }, 87),
 
-  // ------------------------------------------------------------ Phase 2: all of TDRF (+6 = 13)
-  mk({
-    id: 'architecture', name: 'Architecture', pitchName: 'Architecture agent (FlightDeck’s own)', lane: 'build', phase: 2, icon: 'network', color: LANE_COLORS.build,
-    model: ownModel('flightdeck-architect'),
-    mission: 'Turns an approved BRD into an architecture document: it asks about the decisions that matter, reads every one back, then writes.',
-    starts: ['A product owner approves a BRD that needs new tables, columns, repositories or projects', 'A tech lead asks for changes to a design'],
-    reads: ['The approved BRD and the case file', 'Tables, APIs and features TLE already has, looked up in project memory', 'Business context', 'Past requests', 'The repository of a new project', 'The standards FlightDeck has the wording of (38 of 62)'],
-    writes: ['Interview rounds (recommended option first)', 'Readback of every decision', '19-section architecture document with Mermaid diagrams', '§18 standards table, with what was not checked said out loud'],
-    handsTo: ['Tech lead (H2)'],
-    never: ['Writes the document before a person confirms the readback', 'Says a standard is met when it was not checked', 'Approves its own design'],
-    subagentIds: ['arch-interviewer', 'arch-standards', 'arch-writer', 'kg-navigator', 'pii-shield', 'cost-meter'],
-    contextPack: ['Approved BRD', 'Case file: answers, comments and decisions', 'Project memory', 'Business context', 'Past requests alike'],
-    commandIds: ['read_code', 'draft_doc'],
-    budget: { dailyCeiling: 1000, perJobCap: 90 }, stats: stats(0, 0, 0, 0, 0), ownerId: 'FlightDeck', version: 'v1.0',
-  }, 0),
-  mk({
-    id: 'poa', name: 'POA', pitchName: 'Parsing & Orchestration Agent (FlightDeck’s own)', lane: 'platform', phase: 1, icon: 'workflow', color: LANE_COLORS.platform,
-    model: ownModel('flightdeck-poa'),
-    mission: 'Turns an ask in anyone’s words into a BRD people can approve, with a mockup when a screen changes, and then into stories that can each be tested.',
-    starts: ['Someone raises a live request, in FlightDeck or in Jira', 'Its questions are answered', 'The documents are approved'],
-    reads: ['The request and its files', 'Project memory: what TLE already has', 'Business context', 'Past requests', 'Comments, here and in Jira'],
-    writes: ['Questions, only when it cannot go on without the answer. For a new project always: GitHub or in-house AWS?', 'BRD with the person’s own words quoted', 'Mockup of changed screens', 'Stories with acceptance criteria and tests, in order'],
-    handsTo: ['Product owner (H2)', 'Architecture agent', 'The team that builds'],
-    never: ['Quotes words the person did not write', 'Says something exists when project memory did not confirm it', 'Approves its own documents'],
-    subagentIds: ['poa-parsers', 'poa-liaison', 'poa-analyst', 'poa-gap', 'poa-mockup', 'poa-planner', 'poa-jira', 'pii-shield', 'cost-meter'],
-    contextPack: ['The request', 'Case file: answers, comments and decisions', 'Project memory', 'Business context', 'Past requests alike'],
-    commandIds: ['read_code', 'draft_doc'],
-    budget: { dailyCeiling: 1000, perJobCap: 150 }, stats: stats(31, 0.9, 0.81, 26, 2100), ownerId: 'FlightDeck', version: 'v1.0',
-  }, 74),
+  // ------------------------------------------------------------ Phase 2: all of TDRF (+5 = 12), and the team's Context Agent
   mk({
     id: 'context-agent', name: 'Context Agent', pitchName: 'Repo Agent Relay, part 1 (built by the team)', lane: 'platform', phase: 1, icon: 'scan-search', color: LANE_COLORS.platform,
     model: { provider: 'ai-api', model: 'OpenWebUI model (to confirm)', tier: 'fast', note: 'Reads with a read-only IAM role; the summary model and where OpenWebUI runs are still to confirm.' },
@@ -276,7 +240,6 @@ export const SEED_AGENTS: Agent[] = [
 
 /** Agents promoted to live in later eras get realistic numbers there. */
 export const LATER_STATS: Record<string, AgentStats> = {
-  architecture: stats(96, 0.93, 0.86, 54, 3900),
   db: stats(38, 0.92, 0.84, 47, 1800),
   security: stats(171, 0.96, 0.9, 22, 2700),
   performance: stats(44, 0.94, 0.88, 63, 2100),

@@ -1,6 +1,9 @@
+import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { LaneBadge } from '../../../components/badges';
+import { Markdown } from '../../../components/Markdown';
 import { WallNotice } from '../../../components/RoleHints';
+import { DEMO_DATA } from '../../../config/demoData';
 import { EV } from '../../../domain/missions';
 import { canSeeArtifact } from '../../../domain/roles';
 import { fmtDayTime } from '../../../domain/time';
@@ -13,19 +16,25 @@ import { Icon } from '../../../ui/Icon';
 import { CodeBlock } from '../../../ui/Layout';
 import { Modal } from '../../../ui/Modal';
 import { ARTIFACT_ICON } from './artifactMeta';
-import { MockupFrame } from './MockupFrame';
+import { DownloadButtons } from './DownloadButtons';
+import { MockupFrame, MockupPage } from './MockupFrame';
+import { useArtifactBody, type ArtifactText } from './useArtifactBody';
 
-const CODE_KINDS = new Set(['context_pack', 'hidden_tests', 'agent_prompts', 'spec', 'scan_summary', 'code_diff', 'branch', 'test_report']);
+/** Shown as plain text in a code box. On the real floor the agents write documents, and only the change itself is code. */
+const DEMO_CODE_KINDS = new Set(['context_pack', 'hidden_tests', 'agent_prompts', 'spec', 'scan_summary', 'code_diff', 'branch', 'test_report']);
+const CODE_KINDS = DEMO_DATA ? DEMO_CODE_KINDS : new Set(['code_diff']);
 
-function ArtifactBody({ artifact }: { artifact: Artifact }) {
-  if (artifact.kind === 'mockup') return <MockupFrame artifact={artifact} />;
-  const body = artifact.body ?? artifact.preview;
-  if (CODE_KINDS.has(artifact.kind)) return <CodeBlock code={body} title={`${artifact.kind.replace('_', '-')}.${artifact.kind === 'context_pack' ? 'md' : 'txt'} · ${artifact.version}`} maxHeight={460} />;
-  return <p className="rounded-2xl border border-line bg-surface-2 p-4 text-[14px] leading-relaxed whitespace-pre-wrap text-ink-2">{body}</p>;
+function ArtifactBody({ artifact, text }: { artifact: Artifact; text: ArtifactText }) {
+  if (text.status === 'loading') return <p className="flex items-center gap-2 py-6 text-[14px] text-muted" role="status"><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Opening it…</p>;
+  if (text.status === 'failed') return <p className="text-[14px] font-semibold text-bad-ink" role="alert">{text.reason}</p>;
+  if (artifact.kind === 'mockup') return artifact.format === 'html' ? <MockupPage html={text.body} title={artifact.title} /> : <MockupFrame artifact={artifact} />;
+  if (CODE_KINDS.has(artifact.kind)) return <CodeBlock code={text.body} title={`${artifact.kind.replace('_', '-')}.${artifact.kind === 'context_pack' ? 'md' : 'txt'} · ${artifact.version}`} maxHeight={460} />;
+  if (!DEMO_DATA) return <Markdown text={text.body} className="rounded-2xl border border-line bg-surface p-4 sm:p-5" />;
+  return <p className="rounded-2xl border border-line bg-surface-2 p-4 text-[14px] leading-relaxed whitespace-pre-wrap text-ink-2">{text.body}</p>;
 }
 
 /** Opens one artifact. Walls apply: hidden content is never rendered, only the reason. */
-export function ArtifactModal({ artifact, onClose }: { artifact: Artifact | undefined; onClose: () => void }) {
+export function ArtifactModal({ requestId, artifact, onClose }: { requestId: string; artifact: Artifact | undefined; onClose: () => void }) {
   const persona = usePersona();
   const perms = useStore((s) => s.sim.perms);
   const names = useNames();
@@ -33,6 +42,7 @@ export function ArtifactModal({ artifact, onClose }: { artifact: Artifact | unde
   const vis = artifact ? canSeeArtifact(perms, persona.role, artifact.kind) : { visible: false };
   const kind = artifact?.kind;
   const visible = vis.visible;
+  const text = useArtifactBody(requestId, artifact, visible, persona.id);
 
   useEffect(() => {
     if (kind === 'hidden_tests' && visible) emit({ type: EV.artifactViewed, data: { kind: 'hidden_tests' } });
@@ -46,7 +56,12 @@ export function ArtifactModal({ artifact, onClose }: { artifact: Artifact | unde
       icon={artifact ? <Icon name={ARTIFACT_ICON[artifact.kind]} size={18} /> : undefined}
       title={artifact ? `${artifact.title} · ${artifact.version}` : ''}
       subtitle={artifact ? `By ${names[artifact.by] ?? artifact.by} · ${fmtDayTime(artifact.at)}` : undefined}
-      footer={<Button onClick={onClose}>Close</Button>}
+      footer={
+        <>
+          {artifact && visible && !DEMO_DATA && text.status === 'ready' && <DownloadButtons requestId={requestId} artifact={artifact} />}
+          <Button onClick={onClose}>Close</Button>
+        </>
+      }
     >
       {artifact && (
         <div className="space-y-4">
@@ -56,7 +71,7 @@ export function ArtifactModal({ artifact, onClose }: { artifact: Artifact | unde
             <LaneBadge lane={artifact.lane} />
             <span>lane</span>
           </div>
-          {vis.visible ? <ArtifactBody artifact={artifact} /> : <WallNotice reason={vis.reason ?? 'Hidden by a wall.'} />}
+          {vis.visible ? <ArtifactBody artifact={artifact} text={text} /> : <WallNotice reason={vis.reason ?? 'Hidden by a wall.'} />}
         </div>
       )}
     </Modal>

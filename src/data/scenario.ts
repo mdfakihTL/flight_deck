@@ -34,13 +34,10 @@ import { SEED_SUBAGENTS } from './subagents';
 // ---------------------------------------------------------------- agents for an era
 
 /**
- * The team's own builds join the pilot honestly: POA runs in shadow next to Intake and Requirements,
- * the Context Agent and the Architecture Agent (built ahead of Phase 2) are on trial. Later phases run them live.
+ * The team's own build joins the pilot honestly: the Context Agent is on trial. Later phases run it live.
  */
 const PILOT_STATUS: Record<string, { status: AgentStatus; stats?: AgentStats }> = {
-  poa: { status: 'shadow' },
   'context-agent': { status: 'trial' },
-  architecture: { status: 'trial', stats: { jobsDone: 6, readbackMatch: 0.9, firstPass: 0.8, avgMinutes: 140, costToday: 0, costMonth: 380, tokensMonth: 2_170_000, active: 0 } },
 };
 
 function agentsFor(era: Era): Agent[] {
@@ -287,8 +284,7 @@ function switchesFor(): SwitchBoard {
 
 function auditFor(t: number): AuditEntry[] {
   const rows: Omit<AuditEntry, 'id'>[] = [
-    { at: t - 25 * MINUTE, actor: 'poa', actorKind: 'agent', action: 'Model call refused by the provider: 429 insufficient_quota. Run paused, state kept.', target: 'TDRF-1053', result: 'blocked', detail: 'Provider account out of credits. Fix: credits, or switch the backend through ask_ai().' },
-    { at: t - 3 * HOUR, actor: 'architecture', actorKind: 'agent', action: 'Asked an interview round (ask_questions) instead of deciding: B Shape', target: 'TDRF-1065', result: 'pending', level: 0 },
+    { at: t - 3 * HOUR, actor: 'specs', actorKind: 'agent', action: 'Asked the tech lead about the shape of a new app instead of deciding', target: 'TDRF-1065', result: 'pending', level: 0 },
     { at: t - 6 * HOUR, actor: 'context-agent', actorKind: 'agent', action: 'Read crm_portal with GetFolder/GetFile and replaced repo-context.md (read-only role)', target: 'crm_portal', result: 'ok', level: 0 },
     { at: t - 9 * MINUTE, actor: 'pii-shield', actorKind: 'system', action: 'Checked a Google Chat message at intake: nothing to remove', target: 'TDRF-1060', result: 'ok', control: 'E1' },
     { at: t - 2 * HOUR, actor: 'devops', actorKind: 'agent', action: 'Re-indexed fees_api@dev after merge (in progress)', target: 'fees_api', result: 'pending' },
@@ -310,8 +306,7 @@ function auditFor(t: number): AuditEntry[] {
 
 function feedFor(t: number): FeedItem[] {
   const rows: Omit<FeedItem, 'id'>[] = [
-    { at: t - 25 * MINUTE, tone: 'warn', text: 'POA (shadow) stopped at requirement analysis: its model account returned 429 insufficient_quota. Flight Control kept its runs; ask_ai() would switch it to Bedrock India.', actor: 'poa' },
-    { at: t - 3 * HOUR, tone: 'agent', text: 'Architecture Agent (trial) asked Farah round 2 of its interview on TDRF-1065: modular monolith recommended.', requestId: 'r-1065', actor: 'architecture' },
+    { at: t - 3 * HOUR, tone: 'agent', text: 'Specs & Architect asked Farah how to shape the new app in TDRF-1065: modular monolith recommended.', requestId: 'r-1065', actor: 'specs' },
     { at: t - 6 * HOUR, tone: 'agent', text: 'Context Agent (trial) refreshed repo-context.md for crm_portal after the 4be21c9 push. Read-only: no writes to CodeCommit.', actor: 'context-agent' },
     { at: t - 9 * MINUTE, tone: 'agent', text: 'Intake split Asha’s Google Chat message into 3 needs: 1 new, 1 already exists, 1 already asked for.', requestId: 'r-1060', actor: 'intake' },
     { at: t - 40 * MINUTE, tone: 'agent', text: 'Requirements agent filed TDRF-1056 overnight for Lata: holiday calendar in the LMS.', actor: 'requirements' },

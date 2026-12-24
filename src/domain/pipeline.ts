@@ -1,10 +1,11 @@
+import { DEMO_DATA } from '../config/demoData';
 import type { Channel, GateId, Priority, RecipePhase, StatusId, StepDef, StepId } from './types';
 
 /**
  * The request pipeline: the Blueprint's twelve stages, flattened into steps that each
  * have one kind of actor (an agent, a person at a gate, or Flight Control itself).
  */
-export const STEPS: StepDef[] = [
+const DESIGN: StepDef[] = [
   {
     id: 'intake', order: 0, kind: 'agent', label: 'Capture the ask', recipe: 'capture', lane: 'business',
     plain: 'The Intake agent sorts the message into changes, bugs or questions and checks each need against what already exists.',
@@ -104,6 +105,16 @@ export const STEPS: StepDef[] = [
     statusOnEnter: 'released', statusOnExit: 'closed',
   },
 ];
+
+/** What a step really does on the real floor, where the design describes more than is connected today. */
+const FOR_REAL: Partial<Record<StepId, string>> = {
+  branch: 'The AWS DevOps agent prepares the spec pack and context.md, and the branch they go on when a repository is connected.',
+  h4: 'A developer who did not write it reviews the change. It was read for secrets and security problems already; the project’s own pipeline scans it after the merge.',
+  test: 'The Testing agent reads the code against the hidden acceptance tests and writes the guide for whoever accepts it. It does not run anything: your team puts it on the test site.',
+  release: 'The AWS DevOps agent writes the steps to go live, the way back and the release notes. Your team carries them out and says when it is live.',
+  close: 'Flight Control closes the item, and the person who asked sees it here.',
+};
+export const STEPS: StepDef[] = DEMO_DATA ? DESIGN : DESIGN.map((s) => ({ ...s, plain: FOR_REAL[s.id] ?? s.plain }));
 
 const STEP_INDEX: Record<StepId, StepDef> = Object.fromEntries(STEPS.map((s) => [s.id, s])) as Record<StepId, StepDef>;
 

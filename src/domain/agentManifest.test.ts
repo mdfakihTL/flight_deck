@@ -8,7 +8,7 @@ const ctx = { existingAgentIds: SEED_AGENTS.map((a) => a.id), existingSubagentId
 const lines = (...l: string[]): string => `${l.join('\n')}\n`;
 
 describe('TOML subset', () => {
-  it('reads the POA example manifest', () => {
+  it('reads the example manifest', () => {
     const t = parseToml(MANIFEST_TEMPLATE);
     expect(t.id).toBe('frontend-mcp');
     expect(t.reliability).toBe(0.6);
@@ -28,7 +28,7 @@ describe('TOML subset', () => {
   });
 });
 
-describe('POA manifest → agent card', () => {
+describe('agent manifest → agent card', () => {
   it('maps lane, commands, evals and the adapter', () => {
     const card = manifestToCard(parseToml(MANIFEST_TEMPLATE));
     expect(card.agent.lane).toBe('build');
@@ -48,7 +48,7 @@ describe('POA manifest → agent card', () => {
     if (!r.ok) return;
     expect(r.agent.status).toBe('draft');
     expect(r.agent.id).toBe('frontend-mcp');
-    expect(r.warnings[0]).toMatch(/POA manifest/);
+    expect(r.warnings[0]).toMatch(/agent manifest/);
     expect(r.warnings.join(' ')).toMatch(/write_worktree/);
   });
 
@@ -83,7 +83,7 @@ describe('hostile manifests', () => {
   it('stays fast and bounded on large or odd input', () => {
     const t0 = Date.now();
     const card = manifestToCard(parseToml(lines(`id = "${'-'.repeat(100_000)}a"`, 'name = "n"', 'description = "d"')));
-    expect(card.agent.id).toBe('poa-agent');
+    expect(card.agent.id).toBe('manifest-agent');
     expect(Date.now() - t0).toBeLessThan(1500);
     expect(() => parseToml('x'.repeat(250_000))).toThrow(/too long/);
     expect(() => parseToml(`a = ${'['.repeat(100)}`)).toThrow();

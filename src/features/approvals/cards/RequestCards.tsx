@@ -3,7 +3,7 @@ import { GateBadge, KindBadge } from '../../../components/badges';
 import { NeedRole, WallNotice } from '../../../components/RoleHints';
 import { stepById } from '../../../domain/pipeline';
 import type { InboxItem } from '../../../store/selectors';
-import { useActions, useEra, usePersona, useRequest } from '../../../store/hooks';
+import { useActions, useEra, usePersona, useRequest, useSending } from '../../../store/hooks';
 import { ActorAvatar, PersonAvatar } from '../../../ui/Avatar';
 import { Badge } from '../../../ui/Badge';
 import { Button } from '../../../ui/Button';
@@ -62,10 +62,11 @@ export function PickCard({ item }: { item: InboxItem }) {
   const r = useRequest(item.requestId);
   const persona = usePersona();
   const { pickItems } = useActions();
+  const sending = useSending(item.requestId ?? '');
   if (!r?.candidates) return null;
   return (
     <CardShell accent="var(--business)" badges={<GateBadge gate="H0" />} title={item.title} detail={`${r.key} · via ${r.channel === 'gchat' ? 'Google Chat' : r.channel.replace('_', ' ')}`} link={{ to: `/requests/${r.id}`, label: 'Open the case file' }}>
-      <CandidatePicker candidates={r.candidates} canPick={persona.id === r.requesterId} onSubmit={(ids) => pickItems(r.id, ids)} compact />
+      <CandidatePicker candidates={r.candidates} canPick={persona.id === r.requesterId} sending={sending} onSubmit={(ids) => pickItems(r.id, ids)} compact />
     </CardShell>
   );
 }
@@ -84,6 +85,7 @@ export function ConfirmCard({ item }: { item: InboxItem }) {
   const r = useRequest(item.requestId);
   const persona = usePersona();
   const { confirmBuild } = useActions();
+  const sending = useSending(item.requestId ?? '');
   if (!r) return null;
   const rb = lastMessage(r, 'READBACK', 'coding');
   const mine = r.builderId === persona.id;
@@ -95,7 +97,7 @@ export function ConfirmCard({ item }: { item: InboxItem }) {
       </div>
       <div className="mt-3">
         {mine ? (
-          <Button variant="primary" icon={<Terminal size={15} />} onClick={() => confirmBuild(r.id)}>
+          <Button variant="primary" icon={<Terminal size={15} />} disabled={sending} onClick={() => confirmBuild(r.id)}>
             /confirm
           </Button>
         ) : (

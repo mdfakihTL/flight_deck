@@ -1,4 +1,4 @@
-import { PERSONAS, personaById } from '../data/people';
+import { displayName, PERSONAS } from '../data/people';
 import { usedRatio, valueOf } from '../domain/budget';
 import { checkKey, isOpen } from '../domain/engine/commandApprovals';
 import { checkGate } from '../domain/engine/gates';
@@ -13,6 +13,7 @@ import type { Agent, CommandRequest, DeptBudget, GateId, Persona, RequestItem } 
 /** id → display name for people, agents, subagents and Flight Control. */
 export function namesOf(sim: SimState): Record<string, string> {
   const out: Record<string, string> = { fc: 'Flight Control', people: 'People', developer: 'Developer' };
+  Object.assign(out, sim.names);
   for (const p of PERSONAS) out[p.id] = p.name;
   // "Context Agent" already says it: don't make it "Context Agent agent".
   for (const a of sim.agents) out[a.id] = /agent$/i.test(a.name) ? a.name : `${a.name} agent`;
@@ -38,6 +39,7 @@ export function waitingOn(r: RequestItem, names: Record<string, string>): { who:
   const step = stepById(r.stepId);
   if (r.stepState === 'hold') return { who: 'person', text: r.holdReason ?? 'On hold' };
   if (r.stepState === 'question' && r.question) return { who: 'person', text: `Question for the ${r.question.toRole.replace('_', ' ')}` };
+  if (r.stepState === 'readback') return { who: 'agent', text: `${names.coding ?? 'Coding agent'}: reading the spec pack` };
   if (r.awaitingConfirm) return { who: 'person', text: `/confirm from ${names[r.builderId ?? ''] ?? 'the developer'}` };
   if (step.kind === 'gate') {
     const open = step.signatures?.filter((g) => !r.approvals.some((a) => a.signatureKey === g.key)).map((g) => g.label) ?? [];
@@ -159,7 +161,7 @@ export interface Kpis {
 export function kpis(sim: SimState): Kpis {
   const open = openRequests(sim);
   const now = sim.now;
-  const avgAge = open.length ? open.reduce((s, r) => s + (now - r.createdAt), 0) / open.length / DAY : 0;
+  const avgAge = open.length ? open.reduce((s, r) => s + Math.max(0, now - r.createdAt), 0) / open.length / DAY : 0;
   const closed = sim.requests.filter((r) => r.status === 'closed' && r.outcome === 'Released and closed' && now - r.stepStartedAt < 14 * DAY);
   const lead = closed.length ? closed.reduce((s, r) => s + (r.stepStartedAt - r.createdAt), 0) / closed.length / DAY : 0;
   const workMinutes = sim.requests.reduce((s, r) => s + r.nightMinutes, 0);
@@ -194,5 +196,5 @@ export function commandOpen(sim: SimState): CommandRequest[] {
 }
 
 export function requesterName(r: RequestItem): string {
-  return personaById(r.requesterId)?.name ?? r.requesterId;
+  return displayName(r.requesterId);
 }

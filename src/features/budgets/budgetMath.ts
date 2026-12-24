@@ -1,3 +1,4 @@
+import { DEMO_DATA } from '../../config/demoData';
 import { STEPS, stepById } from '../../domain/pipeline';
 import { DAY, daysInMonth, fmtDay, istParts, istTime } from '../../domain/time';
 import type { Agent, DeptBudget, Era, RequestItem } from '../../domain/types';
@@ -59,7 +60,8 @@ export function runOutDayOf(b: Pick<DeptBudget, 'monthly' | 'spentMTD'>, ctx: Mo
 
 /** Plain words about the month's pace, eg "At this pace it runs out on Sun 24 Jan." */
 export function paceWords(b: Pick<DeptBudget, 'monthly' | 'spentMTD'>, ctx: MonthContext): string {
-  if (b.monthly <= 0) return 'No budget set: agents won’t start new work for this department.';
+  // The demo's agents stop without a budget; the real floor's Cost Meter only limits what somebody set.
+  if (b.monthly <= 0) return DEMO_DATA ? 'No budget set: agents won’t start new work for this department.' : 'Only the agents’ daily ceilings limit it until somebody sets a budget.';
   if (b.spentMTD >= b.monthly) return 'Used up for this month: the 100% rule now applies.';
   const day = runOutDayOf(b, ctx);
   if (day === null) return 'At this pace it lasts the whole month.';

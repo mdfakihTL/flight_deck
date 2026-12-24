@@ -1,6 +1,6 @@
 import { CirclePause, FlaskConical, Plus, Power, SlidersHorizontal, Zap } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import { DEMO_DATA } from '../../config/demoData';
+import { LocalOnlyNote } from '../../components/LocalOnlyNote';
 import { runsToday } from '../../domain/automations';
 import type { Automation } from '../../domain/types';
 import { useCan, useNow } from '../../store/hooks';
@@ -29,8 +29,7 @@ function Counter({ icon, label, value }: { icon: ReactNode; label: string; value
 export function AutomationsPage() {
   const automations = useStore((s) => s.sim.automations);
   const now = useNow();
-  // Its projects, triggers and runs are the demo's: nothing real listens yet, so nobody writes a rule that never runs.
-  const canCreate = useCan('automations.manage') && DEMO_DATA;
+  const canCreate = useCan('automations.manage');
   const [building, setBuilding] = useState(false);
   const list = useMemo(() => [...automations].sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.createdAt - a.createdAt), [automations]);
   const count = (s: Automation['status']) => automations.filter((a) => a.status === s).length;
@@ -66,9 +65,10 @@ export function AutomationsPage() {
         </Card>
       </Section>
 
+      <LocalOnlyNote>No deploys, scans or alarms are connected to FlightDeck yet, so nothing here runs by itself. An automation you write is kept in this browser; “Try it” shows what it would do.</LocalOnlyNote>
       <Section title="Automations" subtitle="The ones not on yet first, then the ones that are on. Pause any of them; history is kept.">
         {list.length === 0 && (
-          <EmptyState icon={<Zap size={20} />} title="No automations yet" body={DEMO_DATA ? 'Press “New automation” to write the first one.' : 'People can write them here once the projects and their events (deploys, scans, alarms) are connected.'} />
+          <EmptyState icon={<Zap size={20} />} title="No automations yet" body={canCreate ? 'Press “New automation” to write the first one.' : 'Developers, tech leads, managers and the pipeline owner write them.'} />
         )}
         <div className="space-y-3">
           {list.map((a) => <AutomationRow key={a.id} a={a} />)}

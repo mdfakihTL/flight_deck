@@ -45,7 +45,7 @@ async function mockAgents(page: Page): Promise<Seen> {
  * Open FlightDeck fresh, signed in, at a route. The Radar is the super admin's, so it opens as the
  * super admin sitting in the persona's seat; every other screen opens as the persona's own account.
  * The Radar's API is cut off unless a test mocks it first. These tests walk the demo data, so it is
- * switched on; live-start.spec.ts covers the app without it.
+ * switched on; live-floor.spec.ts covers the app without it.
  */
 async function open(page: Page, route: string, persona = 'rohan', extra = '', agents: 'off' | 'mocked' = 'off', session?: Session): Promise<string[]> {
   const errors: string[] = [];
@@ -56,8 +56,8 @@ async function open(page: Page, route: string, persona = 'rohan', extra = '', ag
   const who = session ?? (route.startsWith('/opportunity-radar') ? 'super' : 'seat');
   if (who !== 'none') await signIn(page, who === 'super' ? SUPER : seatUser(persona), true);
   if (agents === 'off') await page.route('**/api/radar/**', (r) => r.abort());
-  // The live requests too, unless the test mocks them (Playwright tries the newest route first).
-  if (agents === 'off') await page.route('**/api/delivery/**', (r) => r.abort());
+  // The real floor too: no browser test may reach a server that happens to run on this machine.
+  await page.route(/\/api\/floor/, (r) => r.abort());
   // The session is in the query too, so a new session always loads the page afresh (a hash-only change would not).
   await page.goto(`/?reset=1&motion=reduced&session=${who}&as=${persona}${extra}#${route}`);
   await expect(page.locator(who === 'none' ? 'h1' : 'main h1').first()).toBeVisible();
@@ -71,12 +71,8 @@ const ROUTES: [string, string][] = [
   ['/requests/new', 'asha'],
   ['/requests/r-1042', 'ishita'],
   ['/approvals', 'farah'],
-  ['/delivery', 'farah'],
-  ['/delivery/new', 'kabir'],
-  ['/delivery/REQ-1001', 'farah'],
-  ['/delivery/crew', 'farah'],
   ['/crew', 'sam'],
-  ['/crew/agents/poa', 'sam'],
+  ['/crew/agents/specs', 'sam'],
   ['/crew/subagents', 'sam'],
   ['/team', 'sam'],
   ['/hangar', 'sam'],
@@ -594,9 +590,10 @@ test('in-app navigation never leaves a blank page', async ({ page }) => {
   }
 });
 
-test('the Architecture Agent’s interview question can be answered by the tech lead', async ({ page }) => {
+test('the Specs & Architect agent’s question can be answered by the tech lead', async ({ page }) => {
   await open(page, '/approvals', 'farah');
-  await page.getByRole('button', { name: /Modular monolith \(recommended/ }).first().click();
+  await page.getByRole('radio', { name: /Modular monolith \(recommended/ }).first().check();
+  await page.getByRole('button', { name: /^Send: Modular monolith/ }).first().click();
   await expect(page.getByText('Answered', { exact: true }).first()).toBeVisible();
 });
 
@@ -614,7 +611,7 @@ test('a requester only sees the screens for their seat', async ({ page }) => {
   await expect(nav.getByRole('link', { name: /^Requests/ })).toBeVisible();
   await expect(nav.getByRole('link', { name: /^Budgets/ })).toHaveCount(0);
   await expect(nav.getByRole('link', { name: /^Hangar/ })).toHaveCount(0);
-  await expect(nav.getByTestId('seat-screens')).toContainText('5 of 16 screens');
+  await expect(nav.getByTestId('seat-screens')).toContainText('4 of 14 screens');
   await expect(nav.getByRole('link', { name: /Opportunity Radar/ })).toHaveCount(0);
 });
 
@@ -757,7 +754,7 @@ test('the jump link finds the Hidden Test Writer even when a filter hides it', a
   await expect(page.locator('#sub-hidden-test-writer')).toBeFocused();
 });
 
-test('a POA manifest imports as a draft agent', async ({ page }) => {
+test('a TOML manifest imports as a draft agent', async ({ page }) => {
   await open(page, '/hangar/import', 'sam');
   const manifest = [
     'id = "frontend-mcp"',

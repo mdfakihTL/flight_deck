@@ -1,9 +1,9 @@
-import { GitBranch, Pause, Play, Power } from 'lucide-react';
+import { GitBranch, GitPullRequestArrow, Pause, Play, Power } from 'lucide-react';
 import { KindBadge, StatusPill } from '../../../components/badges';
 import { deptVar } from '../../../ui/colors';
 import { PRIORITIES } from '../../../domain/pipeline';
 import type { RequestItem } from '../../../domain/types';
-import { useActions, useCan, useEra, useNow } from '../../../store/hooks';
+import { useActions, useCan, useEra, useNow, useSending } from '../../../store/hooks';
 import { PersonAvatar } from '../../../ui/Avatar';
 import { Badge } from '../../../ui/Badge';
 import { Button } from '../../../ui/Button';
@@ -12,6 +12,7 @@ import { Toggle } from '../../../ui/Controls';
 import { Tip } from '../../../ui/Layout';
 import { FlipBox } from '../shared/FlipBox';
 import { KeyChips } from '../shared/KeyChips';
+import { StopOrReopen } from './LivePanels';
 import { CHANNEL_WORDS, deptName, dueText, isClosed, personName } from '../shared/requestHelpers';
 
 /** Title, keys and the two people-switches every request has: agents on/off for this item, and hold/resume. */
@@ -22,6 +23,7 @@ export function DetailHeader({ request: r }: { request: RequestItem }) {
   const canSwitch = useCan('request.pipelineSwitch');
   const canHold = useCan('request.hold');
   const closed = isClosed(r);
+  const sending = useSending(r.id);
   const due = dueText(r, now);
   const manualHold = r.stepState === 'hold' && (r.holdReason ?? '').startsWith('Held by');
   return (
@@ -29,7 +31,7 @@ export function DetailHeader({ request: r }: { request: RequestItem }) {
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <KeyChips request={r} era={era} size="md" />
+            <KeyChips request={r} era={era} size="md" linked />
             <KindBadge kind={r.kind} />
             <FlipBox flipKey={r.status}>
               <StatusPill status={r.status} />
@@ -51,6 +53,11 @@ export function DetailHeader({ request: r }: { request: RequestItem }) {
                 <code className="truncate font-mono text-[12px] text-ink">{r.branch}</code>
               </span>
             )}
+            {r.live?.pullUrl && (
+              <a href={r.live.pullUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+                <GitPullRequestArrow size={14} aria-hidden="true" /> Pull request
+              </a>
+            )}
           </div>
         </div>
         {!closed && (
@@ -59,21 +66,23 @@ export function DetailHeader({ request: r }: { request: RequestItem }) {
               <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-2">
                 <Power size={14} className={r.pipelineOn ? 'text-good' : 'text-muted'} aria-hidden="true" />
                 Agents on this item
-                <Toggle checked={r.pipelineOn} onChange={(on) => setPipeline(r.id, on)} label="Agents help on this item" disabled={!canSwitch} tone="good" size="sm" />
+                <Toggle checked={r.pipelineOn} onChange={(on) => setPipeline(r.id, on)} label="Agents help on this item" disabled={!canSwitch || sending} tone="good" size="sm" />
               </span>
             </Tip>
             {canHold &&
               (manualHold ? (
-                <Button size="sm" variant="secondary" icon={<Play size={14} />} onClick={() => resume(r.id)}>
+                <Button size="sm" variant="secondary" icon={<Play size={14} />} disabled={sending} onClick={() => resume(r.id)}>
                   Resume (/resume)
                 </Button>
               ) : (
-                <Button size="sm" variant="ghost" icon={<Pause size={14} />} onClick={() => hold(r.id)} disabled={r.stepState === 'hold'}>
+                <Button size="sm" variant="ghost" icon={<Pause size={14} />} onClick={() => hold(r.id)} disabled={r.stepState === 'hold' || sending}>
                   Hold (/hold)
                 </Button>
               ))}
+            <StopOrReopen request={r} />
           </div>
         )}
+        {closed && <StopOrReopen request={r} />}
       </div>
     </Card>
   );

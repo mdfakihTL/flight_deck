@@ -103,7 +103,7 @@ export function FinancePanel() {
                 <div className="text-[13.5px] font-semibold text-ink">
                   {DEPARTMENTS.find((d) => d.id === b.dept)?.name}: +{rupeesShort(b.topUp?.amount ?? 0)}
                 </div>
-                <div className="text-[12px] text-muted">{Math.round(usedRatio(b) * 100)}% of this month’s budget used</div>
+                <div className="text-[12px] text-muted">{isUnset(b) ? 'No budget set yet' : `${Math.round(usedRatio(b) * 100)}% of this month’s budget used`}</div>
                 {canSet && (
                   <div className="mt-2 flex gap-2">
                     <Button size="sm" variant="good" icon={<Check size={14} />} onClick={() => decideTopUp(b.dept, true)}>

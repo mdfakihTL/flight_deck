@@ -1,7 +1,7 @@
 import { EV } from '../missions';
 import { STEPS, stepById } from '../pipeline';
 import { can, ROLES } from '../roles';
-import type { DomainEvent, GateApproval, Persona, RequestItem, Signature, StepId } from '../types';
+import type { DomainEvent, GateApproval, GateId, Persona, RequestItem, Signature, StepId } from '../types';
 import { enterStep, finishStep } from './steps';
 import { addAudit, addFeed, addMessage, findRequest, result, type ActionResult, type SimState, updateRequest } from './state';
 
@@ -12,23 +12,30 @@ export interface GateCheck {
   selfBlock?: boolean;
 }
 
+/** Picking (H0) and accepting (H5) belong to the person who asked, whatever their role. */
+const isAskers = (gate: GateId | undefined, g: Signature): boolean => gate === 'H0' || (gate === 'H5' && g.key === 'business');
+/** QA asked for it and signed as QA: then a product owner gives the business side's yes, so two people still look. */
+const standsIn = (r: RequestItem, persona: Persona): boolean => persona.role === 'product_owner' && r.approvals.some((a) => a.signatureKey === 'qa' && a.personaId === r.requesterId);
+
 /** May this person sign the gate the request is waiting at? */
 export function checkGate(state: SimState, req: RequestItem, persona: Persona): GateCheck {
   const step = stepById(req.stepId);
   if (step.kind !== 'gate' || !step.signatures) return { ok: false, reason: 'This request is not waiting at a gate.' };
   if (req.stepState !== 'waiting') return { ok: false, reason: 'This gate is not open right now.' };
   const open = step.signatures.filter((g) => !req.approvals.some((a) => a.signatureKey === g.key));
-  const mine = open.find((g) => g.roles.includes(persona.role));
+  // Two names on a gate are two people: whoever signed here never gives the other signature too.
+  if (req.approvals.some((a) => a.personaId === persona.id)) {
+    return { ok: false, reason: `Your signature is in already. Waiting for ${open.map((g) => g.label).join(' + ')}.` };
+  }
+  const mine = open.find((g) => (isAskers(step.gate, g) ? persona.id === req.requesterId || standsIn(req, persona) : g.roles.includes(persona.role)));
   if (!mine) {
+    if (open.length > 0 && (open.every((g) => isAskers(step.gate, g)) || open.some((g) => isAskers(step.gate, g) && g.roles.includes(persona.role)))) return { ok: false, reason: 'Only the person who asked for it can pick or accept it.' };
     const signed = step.signatures.find((g) => g.roles.includes(persona.role));
-    if (signed) return { ok: false, reason: `The ${signed.label.toLowerCase()} signature is already in. Waiting for ${open.map((g) => g.label).join(' + ')}.` };
+    if (signed && !open.includes(signed)) return { ok: false, reason: `The ${signed.label.toLowerCase()} signature is already in. Waiting for ${open.map((g) => g.label).join(' + ')}.` };
     return { ok: false, reason: `${ROLES[persona.role].label}s don’t sign ${step.gate}. It needs ${open.map((g) => g.label).join(' + ')}.` };
   }
-  if (!can(state.perms, persona.role, mine.permission)) {
+  if (!isAskers(step.gate, mine) && !can(state.perms, persona.role, mine.permission)) {
     return { ok: false, reason: `Your role doesn’t hold “${mine.permission}” right now. The pipeline owner can change that.` };
-  }
-  if ((step.gate === 'H0' || (step.gate === 'H5' && mine.key === 'business')) && persona.id !== req.requesterId) {
-    return { ok: false, reason: 'Only the person who asked for it can pick or accept it.' };
   }
   if (step.gate === 'H4' && persona.id === req.builderId) {
     return {

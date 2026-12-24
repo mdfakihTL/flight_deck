@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DEMO_DATA } from '../config/demoData';
+import { FloorNotice, FloorSync } from './FloorSync';
+import { isSuperAdminPath } from '../domain/screens';
 import { useStore } from '../store/useStore';
 import { cn } from '../ui/cn';
 import { Toaster } from '../ui/Toaster';
@@ -25,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="fd-backdrop" aria-hidden="true" />
       <ThemeEffect />
       <SimClockDriver />
+      <FloorSync />
       <a
         href="#main"
         onClick={(e) => {
@@ -59,6 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ViewToggles />
         </div>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-375 px-3 pt-6 pb-16 outline-none sm:px-6">
+          {!isSuperAdminPath(location.pathname) && <FloorNotice />}
           {/* A keyed fade-in only. An exit animation (AnimatePresence mode="wait") could hang and leave the page blank. */}
           <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}>
             <ScreenGate>

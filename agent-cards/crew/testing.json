@@ -3,47 +3,47 @@
   "agent": {
     "id": "testing",
     "name": "Testing",
-    "pitchName": "Testing agent (FlightDeck’s own)",
-    "mission": "Writes hidden acceptance tests from the approved BRD before any code, then reads every version of the code against them. It reads the code; it does not run it.",
+    "pitchName": "Tester · Smoke Test · Test Scenario",
+    "mission": "Proves the change works and nothing else broke: hidden acceptance tests written from the BRD before code, then evidence for every run.",
     "lane": "test",
     "phase": 1,
-    "owner": "FlightDeck",
+    "owner": "Raj",
     "icon": "flask-conical",
     "color": "#00B894"
   },
   "brain": {
-    "provider": "ai-api",
-    "model": "Gemini 3.8 Flash",
-    "tier": "fast",
-    "note": "Runs in TLE’s Open WebUI as flightdeck-tester, reached only through FlightDeck’s server. The Blueprint asks for Claude on Bedrock India: change the model there when it is ready."
+    "provider": "bedrock-india",
+    "model": "Claude Opus 5.5",
+    "tier": "deep",
+    "note": "Checker: a different model and strict settings from the builders, so they don’t share blind spots."
   },
   "work": {
     "starts": [
-      "The stories of a live request are ready",
-      "The Coding agent finished a version of the code for a story"
+      "A BRD is approved (writes hidden tests)",
+      "A deploy reaches dev or UAT",
+      "QA types /agent test",
+      "A bug lands in JIRA"
     ],
     "reads": [
-      "The approved BRD and the stories",
-      "The code for one story",
-      "The approved architecture",
-      "Tests and code that are already there",
-      "Project memory, business context and past requests"
+      "Test plan",
+      "Acceptance criteria",
+      "Test knowledge",
+      "Files changed",
+      "Bug reports"
     ],
     "writes": [
-      "Test plan: hidden acceptance tests, a smoke test, a small load test and the steps to accept the result",
-      "A result for every test, with the line of code that proves it",
-      "Security findings, and anything nobody asked for"
+      "Hidden acceptance tests (QA-owned)",
+      "Test runs and evidence",
+      "JIRA bugs",
+      "“How to check it” UAT guide"
     ],
     "handsTo": [
-      "Coding agent, at most two times by itself",
-      "A developer or a tech lead (H4)",
-      "QA (H5)"
+      "The builder (bugs)",
+      "QA and requester (H5)"
     ],
     "never": [
-      "Runs the code, or says that it did",
-      "Shows a hidden test to whoever writes the code",
-      "Calls a test met without quoting the code",
-      "Approves code or a release",
+      "Marks a build ready with a failing or skipped test",
+      "Shares hidden tests with the build lane",
       "Writes product code"
     ]
   },
@@ -61,28 +61,30 @@
       {
         "id": "hidden-test-writer",
         "name": "Hidden Test Writer",
-        "purpose": "Writes acceptance tests from the approved BRD before any code exists. FlightDeck’s server shows them to QA, the Head of Technology and Security only; whoever builds sees how many there are.",
+        "purpose": "Writes acceptance tests from the approved BRD before any code exists. They live in tests/acceptance/, owned by QA; builders never see them.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "Coverage check"
+          "tests/acceptance (CODEOWNERS: QA)"
         ],
         "icon": "eye-off"
       }
     ]
   },
   "contextPack": [
-    "Approved BRD",
-    "Stories",
-    "The code to check",
-    "Case file: answers, comments and decisions",
-    "Project memory",
-    "Business context"
+    "Test plan",
+    "Acceptance scenarios",
+    "Test suites",
+    "Flaky-test list",
+    "Load baselines",
+    "Past bugs in this area"
   ],
   "commands": [
-    "read_code",
-    "draft_doc"
+    "run_sandbox_tests",
+    "rerun_failed_tests",
+    "file_jira_bug",
+    "load_test_uat"
   ],
   "budget": {
     "dailyCeiling": 1000,
@@ -90,16 +92,17 @@
   },
   "readback": {
     "inputs": [
-      "The approved BRD and the stories",
-      "The code for one story",
-      "The approved architecture",
-      "Tests and code that are already there",
-      "Project memory, business context and past requests"
+      "Test plan",
+      "Acceptance criteria",
+      "Test knowledge",
+      "Files changed",
+      "Bug reports"
     ],
     "outputs": [
-      "Test plan: hidden acceptance tests, a smoke test, a small load test and the steps to accept the result",
-      "A result for every test, with the line of code that proves it",
-      "Security findings, and anything nobody asked for"
+      "Hidden acceptance tests (QA-owned)",
+      "Test runs and evidence",
+      "JIRA bugs",
+      "“How to check it” UAT guide"
     ]
   },
   "evals": {

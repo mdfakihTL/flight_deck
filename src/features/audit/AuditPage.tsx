@@ -66,7 +66,9 @@ export function AuditPage() {
   const [filter, setFilter] = useState<AuditFilter>(EMPTY_FILTER);
   const [limit, setLimit] = useState(PAGE);
 
-  const counts = useMemo(() => auditCounts(audit), [audit]);
+  // The server keeps the entries from seats that may not read them, and sends everybody the counters.
+  const sent = useStore((s) => s.sim.auditCounts);
+  const counts = useMemo(() => sent ?? auditCounts(audit), [sent, audit]);
   const keyIndex = useMemo(() => requestKeyIndex(requests), [requests]);
   const rows = useMemo(() => filterAudit(audit, filter, names), [audit, filter, names]);
 

@@ -19,7 +19,9 @@ function CrewStats() {
     const counts = parseCounts(countsKey);
     const working = Object.values(counts).reduce((s, n) => s + n, 0);
     const subsLive = subagents.filter((s) => s.status !== 'planned');
-    const readback = live.length ? live.reduce((s, a) => s + a.stats.readbackMatch, 0) / live.length : 0;
+    // Only agents that did a job have a rate; one that never worked says nothing about the others.
+    const rated = live.filter((a) => a.stats.jobsDone > 0);
+    const readback = rated.length ? rated.reduce((s, a) => s + a.stats.readbackMatch, 0) / rated.length : 0;
     const spent = live.reduce((s, a) => s + a.stats.costToday, 0);
     const ceiling = live.reduce((s, a) => s + a.budget.dailyCeiling, 0);
     return {

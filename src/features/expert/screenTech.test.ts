@@ -11,7 +11,7 @@ describe('Expert view: under the hood', () => {
     expect(techForPath('/requests/new')?.path).toBe('/requests/new');
     expect(techForPath('/requests/r-1042')?.path).toBe('/requests');
     expect(techForPath('/crew/subagents')?.path).toBe('/crew/subagents');
-    expect(techForPath('/crew/agents/poa')?.path).toBe('/crew');
+    expect(techForPath('/crew/agents/intake')?.path).toBe('/crew');
   });
 
   it('has no panel for the story page', () => {

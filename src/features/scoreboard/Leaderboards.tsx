@@ -1,7 +1,8 @@
 import { Award, Bot, Building2, Fuel, Medal, Moon, ShieldCheck, Timer } from 'lucide-react';
 import { useMemo } from 'react';
+import { DEMO_DATA } from '../../config/demoData';
 import { DEPARTMENTS } from '../../data/org';
-import { usedRatio, valueOf } from '../../domain/budget';
+import { isUnset, usedRatio, valueOf } from '../../domain/budget';
 import { trustRank } from '../../domain/crew';
 import { pct } from '../../domain/format';
 import type { Agent, DeptId } from '../../domain/types';
@@ -22,9 +23,10 @@ interface DeptRow {
   id: DeptId;
   name: string;
   requests: number;
-  onTime: number;
-  valuePerRupee: number;
-  fuelLeft: number;
+  /** Null: nothing to go by yet. */
+  onTime: number | null;
+  valuePerRupee: number | null;
+  fuelLeft: number | null;
   score: number;
 }
 
@@ -44,12 +46,12 @@ function useDeptRows(): DeptRow[] {
     const rows = DEPARTMENTS.map((d) => {
       const mine = requests.filter((r) => r.dept === d.id);
       const released = mine.filter((r) => r.status === 'closed' && r.outcome === 'Released and closed');
-      const onTime = released.length >= 3 ? released.filter((r) => r.stepStartedAt <= r.dueAt).length / released.length : ON_TIME_DEMO[d.id];
+      const onTime = released.length >= 3 ? released.filter((r) => r.stepStartedAt <= r.dueAt).length / released.length : DEMO_DATA ? ON_TIME_DEMO[d.id] : released.length > 0 ? released.filter((r) => r.stepStartedAt <= r.dueAt).length / released.length : null;
       const b = budgets.find((x) => x.dept === d.id);
       const spent = Math.max(1, b?.spentMTD ?? 1);
-      const valuePerRupee = valueOf(Math.max(released.length, 1)) / spent;
-      const fuelLeft = b ? Math.max(0, 1 - usedRatio(b)) : 0;
-      const score = onTime * 0.5 + Math.min(1, valuePerRupee / 20) * 0.3 + fuelLeft * 0.2;
+      const valuePerRupee = DEMO_DATA || released.length > 0 ? valueOf(Math.max(released.length, 1)) / spent : null;
+      const fuelLeft = !b || (!DEMO_DATA && isUnset(b)) || b.monthly <= 0 ? (DEMO_DATA ? 0 : null) : Math.max(0, 1 - usedRatio(b));
+      const score = (onTime ?? 0) * 0.5 + Math.min(1, (valuePerRupee ?? 0) / 20) * 0.3 + (fuelLeft ?? 0) * 0.2;
       return { id: d.id, name: d.name, requests: mine.length, onTime, valuePerRupee, fuelLeft, score };
     });
     return rows.sort((a, b) => b.score - a.score);
@@ -61,7 +63,8 @@ function teamBadges(rows: DeptRow[]): Record<string, string[]> {
   const add = (id: string, b: string) => {
     out[id] = [...(out[id] ?? []), b];
   };
-  const by = <K extends keyof DeptRow>(k: K) => [...rows].sort((a, b) => Number(b[k]) - Number(a[k]))[0]?.id;
+  // Nobody gets a badge for something nobody has done yet.
+  const by = <K extends keyof DeptRow>(k: K) => [...rows].filter((r) => Number(r[k]) > 0).sort((a, b) => Number(b[k]) - Number(a[k]))[0]?.id;
   const saver = by('fuelLeft');
   const busy = by('requests');
   const onTime = by('onTime');
@@ -80,19 +83,23 @@ export function DepartmentBoard() {
       <ol className="space-y-2">
         {rows.map((r, i) => (
           <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-            <MedalMark rank={i} />
+            <MedalMark rank={DEMO_DATA || r.score > 0 ? i : 3 + i} />
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: deptVar(r.id) }} aria-hidden="true" />
             <span className="min-w-27.5 flex-1 text-[14px] font-bold text-ink">{r.name}</span>
             <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-2" title="Released on or before the due date">
-              <Timer size={13} aria-hidden="true" /> {pct(r.onTime)} on time
+              <Timer size={13} aria-hidden="true" /> {r.onTime === null ? '–' : pct(r.onTime)} on time
             </span>
             <span className="inline-flex items-center gap-1 text-[12.5px] text-ink-2" title="Value of released work for each ₹1 of AI spend">
-              <Award size={13} aria-hidden="true" /> {r.valuePerRupee.toFixed(1)}× value per ₹
+              <Award size={13} aria-hidden="true" /> {r.valuePerRupee === null ? '–' : `${r.valuePerRupee.toFixed(1)}×`} value per ₹
             </span>
             <span className="inline-flex w-32.5 items-center gap-1.5 text-[12.5px] text-ink-2" title="AI budget left this month">
               <Fuel size={13} aria-hidden="true" />
-              <ProgressBar value={r.fuelLeft} height={6} color={r.fuelLeft < 0.2 ? 'var(--serious)' : 'var(--good)'} label={`${r.name}: fuel left`} />
-              {pct(r.fuelLeft)}
+              {r.fuelLeft === null ? 'no budget set' : (
+                <>
+                  <ProgressBar value={r.fuelLeft} height={6} color={r.fuelLeft < 0.2 ? 'var(--serious)' : 'var(--good)'} label={`${r.name}: fuel left`} />
+                  {pct(r.fuelLeft)}
+                </>
+              )}
             </span>
             <span className="flex w-full flex-wrap gap-1.5 sm:w-auto">
               {(badges[r.id] ?? []).map((b) => (
@@ -104,7 +111,7 @@ export function DepartmentBoard() {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-[12px] text-muted">On-time shares are demo figures until enough requests finish. We rank teams and agents, never individual people.</p>
+      <p className="mt-3 text-[12px] text-muted">{DEMO_DATA ? 'On-time shares are demo figures until enough requests finish. ' : 'Filled from released requests and this month’s spend. '}We rank teams and agents, never individual people.</p>
     </Card>
   );
 }
@@ -127,6 +134,7 @@ export function AgentBoard() {
   return (
     <Card>
       <CardHeader icon={<Bot size={18} />} eyebrow="Earned, not given" title="Agent leaderboard" subtitle="Trust comes from evidence: readbacks that matched, work accepted first time, jobs done. It never lowers an approval level." />
+      {rows.length === 0 && <p className="text-[13.5px] text-muted">No agent has finished a job yet.</p>}
       <ol className="space-y-2">
         {rows.map((a, i) => (
           <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2 px-3 py-2.5">

@@ -9,8 +9,8 @@ function f(where: number, undo: number, data: number, reach: number, cost: numbe
  * A command missing from here is blocked and goes to L3.
  */
 export const COMMANDS: Command[] = [
-  { id: 'read_code', label: 'Read code and docs', plain: 'Read code, specs and the project graph', factors: f(0, 0, 0, 0, 0), agentIds: ['intake', 'requirements', 'uxui', 'specs', 'devops', 'coding', 'architecture', 'security', 'cloudcost', 'doc-checker', 'ledger-matcher', 'mochi-bridge'] },
-  { id: 'draft_doc', label: 'Draft a document', plain: 'Draft a BRD, spec, mockup or note', factors: f(0, 0, 0, 0, 0), agentIds: ['intake', 'requirements', 'uxui', 'specs', 'architecture', 'discovery', 'release-notes'] },
+  { id: 'read_code', label: 'Read code and docs', plain: 'Read code, specs and the project graph', factors: f(0, 0, 0, 0, 0), agentIds: ['intake', 'requirements', 'uxui', 'specs', 'devops', 'coding', 'security', 'cloudcost', 'doc-checker', 'ledger-matcher', 'mochi-bridge'] },
+  { id: 'draft_doc', label: 'Draft a document', plain: 'Draft a BRD, spec, mockup or note', factors: f(0, 0, 0, 0, 0), agentIds: ['intake', 'requirements', 'uxui', 'specs', 'discovery', 'release-notes'] },
   { id: 'create_branch', label: 'Create a feature branch', slash: undefined, plain: 'Create a feature/ or fix/ branch from dev', factors: f(0, 0, 0, 0, 0), agentIds: ['devops'] },
   { id: 'run_sandbox_tests', label: 'Run tests in a sandbox', plain: 'Run tests against made-up data in a sandbox', factors: f(0, 0, 0, 0, 0), agentIds: ['testing'] },
   { id: 'file_jira_bug', label: 'File a JIRA bug', plain: 'File a bug with steps and evidence', factors: f(0, 0, 0, 0, 0), agentIds: ['intake', 'testing'] },

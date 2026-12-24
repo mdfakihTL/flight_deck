@@ -137,7 +137,7 @@ function projectPrefix(project?: string): string {
   return project ? map[project] ?? 'TECH' : 'LMS';
 }
 
-/** H0: the requester ticks needs. Each picked new/partly need gets its own case file. */
+/** H0: the requester ticks needs. Each picked one gets its own case file, also one that exists but is not enough. Nothing picked closes it. */
 export function pickItems(state: SimState, requestId: string, persona: Persona, pickedIds: string[]): ActionResult {
   const req = findRequest(state, requestId);
   if (!req || req.stepId !== 'h0' || !req.candidates) return result(state);
@@ -145,9 +145,9 @@ export function pickItems(state: SimState, requestId: string, persona: Persona, 
     return result(state, [], { tone: 'warn', title: 'Only the requester picks', body: 'H0 belongs to the person who asked.' });
   }
   const chosen: Candidate[] = req.candidates.filter((c) => pickedIds.includes(c.id));
-  const toFile = chosen.filter((c) => c.tag === 'new' || c.tag === 'partly');
+  const toFile = chosen.filter((c) => c.tag !== 'requested');
   const joined = chosen.filter((c) => c.tag === 'requested');
-  const answered = req.candidates.filter((c) => c.tag === 'exists');
+  const answered = req.candidates.filter((c) => c.tag === 'exists' && !pickedIds.includes(c.id));
   let s = updateRequest(state, requestId, (r) => ({ ...r, candidates: r.candidates?.map((c) => ({ ...c, picked: pickedIds.includes(c.id) })) }));
   const events: DomainEvent[] = [{ type: EV.h0Picked, personaId: persona.id, role: persona.role, requestId, data: { count: chosen.length } }];
 

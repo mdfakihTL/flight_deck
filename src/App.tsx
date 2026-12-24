@@ -1,6 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { DEMO_DATA } from './config/demoData';
-import { NEW_REQUEST_PATH } from './config/newRequest';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage';
 import { AuditPage } from './features/audit/AuditPage';
 import { AutomationsPage } from './features/automations/AutomationsPage';
@@ -10,14 +9,10 @@ import { AgentDetailPage } from './features/crew/AgentDetailPage';
 import { CrewPage } from './features/crew/CrewPage';
 import { SubagentsPage } from './features/crew/SubagentsPage';
 import { TeamPage } from './features/team/TeamPage';
-import { JiraLinkPage } from './features/delivery/JiraLinkPage';
-import { LiveRequestPage } from './features/delivery/LiveRequestPage';
-import { LiveRequestsPage } from './features/delivery/LiveRequestsPage';
-import { NewLiveRequestPage } from './features/delivery/NewLiveRequestPage';
-import { OrchestratorPage } from './features/delivery/OrchestratorPage';
 import { HangarPage } from './features/hangar/HangarPage';
 import { ImportCardPage } from './features/hangar/ImportCardPage';
 import { HomePage } from './features/home/HomePage';
+import { JiraLinkPage } from './features/jira/JiraLinkPage';
 import { MemoryPage } from './features/memory/MemoryPage';
 import { NotFoundPage } from './features/PageStub';
 import { NewRequestPage } from './features/requests/NewRequestPage';
@@ -44,13 +39,10 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/requests" element={<RequestsPage />} />
-            <Route path="/requests/new" element={DEMO_DATA ? <NewRequestPage /> : <Navigate to={NEW_REQUEST_PATH} replace />} />
+            <Route path="/requests/new" element={<NewRequestPage />} />
             <Route path="/requests/:id" element={<RequestDetailPage />} />
-            {/* Live: five agents on FlightDeck's server, in step with Jira, and the orchestrator that routes between them. */}
-            <Route path="/delivery" element={<LiveRequestsPage />} />
-            <Route path="/delivery/new" element={<NewLiveRequestPage />} />
-            <Route path="/delivery/crew" element={<OrchestratorPage />} />
-            <Route path="/delivery/:id" element={<LiveRequestPage />} />
+            {/* Links from JIRA items made on 23 Dec 2026 still lead to the board. */}
+            <Route path="/delivery/*" element={<Navigate to="/requests" replace />} />
             <Route path="/approvals" element={<ApprovalsPage />} />
             <Route path="/crew" element={<CrewPage />} />
             <Route path="/crew/agents/:id" element={<AgentDetailPage />} />

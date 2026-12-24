@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Info, OctagonX, X } from 'lucide-react';
 import { useEffect } from 'react';
+import { usePlain } from '../store/hooks';
 import { useStore } from '../store/useStore';
 
 const ICON = { good: CheckCircle2, info: Info, warn: AlertTriangle, bad: OctagonX } as const;
@@ -18,6 +19,7 @@ function Auto({ id }: { id: number }) {
 export function Toaster() {
   const toasts = useStore((s) => s.toasts);
   const dismiss = useStore((s) => s.actions.dismissToast);
+  const plain = usePlain();
   return (
     <div className="pointer-events-none fixed right-4 bottom-4 z-80 flex w-[min(380px,calc(100vw-32px))] flex-col gap-2" aria-live="polite">
       <AnimatePresence initial={false}>
@@ -37,8 +39,8 @@ export function Toaster() {
               <Auto id={t.id} />
               <I size={18} style={{ color: COLOR[t.tone] }} className="mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-bold text-ink">{t.title}</div>
-                {t.body && <div className="mt-0.5 text-[13px] text-muted">{t.body}</div>}
+                <div className="text-sm font-bold text-ink">{plain(t.title)}</div>
+                {t.body && <div className="mt-0.5 text-[13px] text-muted">{plain(t.body)}</div>}
               </div>
               <button type="button" aria-label="Dismiss" onClick={() => dismiss(t.id)} className="rounded-md p-1 text-muted hover:bg-surface-3 hover:text-ink">
                 <X size={14} />

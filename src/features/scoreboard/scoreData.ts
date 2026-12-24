@@ -17,6 +17,14 @@ export interface Measure {
 
 const FROM_DEMO = ' · live demo floor';
 
+/** Which measures the real floor can count by itself, and from when on. */
+const COUNTED: Readonly<Record<string, (k: Kpis) => boolean>> = { age: (k) => k.open > 0, rework: (k) => k.open + k.closedLast14 > 0 };
+
+/** Demo data off: what real requests show, and for everything else only the baseline and the target. */
+export function realMeasure(m: Measure, k: Kpis): Measure {
+  return COUNTED[m.id]?.(k) ? { ...m, source: m.source.replace(FROM_DEMO, ' · FlightDeck’s requests') } : unmeasured(m);
+}
+
 /** The same measure before anything real is measured: baseline and target stay, the demo's "now" goes. */
 export function unmeasured(m: Measure): Measure {
   return { ...m, now: () => 'Not measured yet', progress: () => 0, source: m.source.replace(FROM_DEMO, ''), live: false, estimate: false };

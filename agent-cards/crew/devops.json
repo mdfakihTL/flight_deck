@@ -3,44 +3,50 @@
   "agent": {
     "id": "devops",
     "name": "AWS DevOps",
-    "pitchName": "AWS DevOps agent (FlightDeck’s own)",
-    "mission": "Plans how an approved request goes live: what changes in AWS, each step with its undo, and what to watch. It has no access to AWS: people carry the plan out.",
+    "mission": "Owns branches, spec packs, scan summaries, releases and the watch, and keeps the project graph fresh.",
     "lane": "build",
     "phase": 1,
-    "owner": "FlightDeck",
+    "owner": "Sachin",
     "icon": "server-cog",
     "color": "#F47230"
   },
   "brain": {
-    "provider": "ai-api",
-    "model": "Gemini 3.8 Flash",
-    "tier": "fast",
-    "note": "Runs in TLE’s Open WebUI as flightdeck-devops, reached only through FlightDeck’s server. The Blueprint asks for Claude on Bedrock India: change the model there when it is ready."
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5",
+    "tier": "balanced"
   },
   "work": {
     "starts": [
-      "The stories and the tests of a live request are written"
+      "A new JIRA story or hand-made branch",
+      "Every merge, scan report and deploy",
+      "Every production alarm",
+      "Nightly"
     ],
     "reads": [
-      "The approved BRD and architecture",
-      "The stories, and the open part of the test plan",
-      "Project memory, business context and past requests",
-      "Where the code of a new project lives, and its files"
+      "JIRA story",
+      "Spec pack",
+      "Repo settings",
+      "Scan reports",
+      "CI/CD status",
+      "ECR tags",
+      "CloudWatch alarms"
     ],
     "writes": [
-      "Release plan: steps through dev, UAT and production, each with a check and an undo",
-      "What changes in AWS and which settings are needed (names, never values)",
-      "When and how to roll back",
-      "What to watch, and what it may cost with every assumption named"
+      "Branches and the spec pack (and its removal)",
+      "Scan summaries and fix drafts",
+      "IT portal requests",
+      "Image retags",
+      "Release notes",
+      "Graph index"
     ],
     "handsTo": [
-      "QA, who accepts the result (H5)",
-      "The people who put it live"
+      "Developer or Coding agent",
+      "Testing agent",
+      "Developer and QA"
     ],
     "never": [
-      "Touches AWS, a pipeline or a setting: it has no access",
-      "Says that something is deployed or checked",
-      "Plans data outside India"
+      "Approves a pull request or a scan gate",
+      "Changes environments, secrets or pipelines outside the IT portal"
     ]
   },
   "crew": {
@@ -68,12 +74,12 @@
       {
         "id": "release-scribe",
         "name": "Release Scribe",
-        "purpose": "Writes the release plan: the steps through dev, UAT and production, each with a check and an undo. Code refuses a plan without a way back, or one that says something was already done.",
+        "purpose": "Writes the release ledger row (keys, commit, image digest, migration, flags) and the release notes.",
         "kind": "ai",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "Plan checks"
+          "Release ledger"
         ],
         "icon": "scroll-text"
       },
@@ -105,16 +111,25 @@
     ]
   },
   "contextPack": [
-    "Approved BRD and architecture",
-    "Stories",
-    "Case file: answers, comments and decisions",
-    "Project memory",
-    "Business context",
-    "Past requests alike"
+    "DevOps standards",
+    "Repo registry",
+    "Branch rules",
+    "CI/CD setup",
+    "Base-image end-of-life dates",
+    "ECR tags",
+    "Runbooks and switches",
+    "Alarm history"
   ],
   "commands": [
+    "create_branch",
     "read_code",
-    "draft_doc"
+    "redeploy_dev",
+    "restart_dev_service",
+    "merge_to_dev",
+    "promote_uat",
+    "prod_release",
+    "prod_rollback",
+    "sandbox_request"
   ],
   "budget": {
     "dailyCeiling": 1000,
@@ -122,16 +137,21 @@
   },
   "readback": {
     "inputs": [
-      "The approved BRD and architecture",
-      "The stories, and the open part of the test plan",
-      "Project memory, business context and past requests",
-      "Where the code of a new project lives, and its files"
+      "JIRA story",
+      "Spec pack",
+      "Repo settings",
+      "Scan reports",
+      "CI/CD status",
+      "ECR tags",
+      "CloudWatch alarms"
     ],
     "outputs": [
-      "Release plan: steps through dev, UAT and production, each with a check and an undo",
-      "What changes in AWS and which settings are needed (names, never values)",
-      "When and how to roll back",
-      "What to watch, and what it may cost with every assumption named"
+      "Branches and the spec pack (and its removal)",
+      "Scan summaries and fix drafts",
+      "IT portal requests",
+      "Image retags",
+      "Release notes",
+      "Graph index"
     ]
   },
   "evals": {

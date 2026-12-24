@@ -18,7 +18,7 @@ function useCrewList(): Agent[] {
   return useStore((s) => s.sim.agents);
 }
 
-/** The storyline: 7 in the pilot, 13 when all of TDRF runs, about 40 across the company. */
+/** The storyline: 7 in the pilot, 12 when all of TDRF runs, about 40 across the company. */
 function Storyline({ agents }: { agents: Agent[] }) {
   const live = agents.filter(isLiveAgent).length;
   const steps = ERAS.slice(0, 3).map((e) => ({ label: `Phase ${e.phase}`, when: e.when, n: e.agentsTarget }));

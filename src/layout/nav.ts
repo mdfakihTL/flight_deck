@@ -1,7 +1,7 @@
 import {
-  Bot, ClipboardList, Fuel, Gauge, Hammer, Home, Inbox, KeyRound, Link2, Map, Network, Radar, ScrollText, Send, SlidersHorizontal, TowerControl, Trophy, Warehouse, Zap, type LucideIcon,
+  Bot, ClipboardList, Fuel, Gauge, Hammer, Home, Inbox, KeyRound, Map, Network, Radar, ScrollText, SlidersHorizontal, Trophy, Warehouse, Zap, type LucideIcon,
 } from 'lucide-react';
-import { isSuperAdminPath, JIRA_LINK_PATH, OPPORTUNITY_RADAR_PATH } from '../domain/screens';
+import { isSuperAdminPath, OPPORTUNITY_RADAR_PATH } from '../domain/screens';
 
 export interface NavItem {
   to: string;
@@ -22,8 +22,6 @@ export const NAV: NavGroup[] = [
     label: 'Work',
     items: [
       { to: '/', label: 'Home', hint: 'Your day at a glance', icon: Home },
-      { to: '/delivery', label: 'Live requests', hint: 'Real work, from ask to done', icon: Send },
-      { to: '/delivery/crew', label: 'Orchestrator', hint: 'Who is at work, what is stuck', icon: TowerControl },
       { to: '/requests', label: 'Requests', hint: 'Every ask, start to finish', icon: ClipboardList },
       { to: '/approvals', label: 'Approvals', hint: 'Waiting for your yes', icon: Inbox, badge: 'inbox' },
     ],
@@ -57,10 +55,7 @@ export const NAV: NavGroup[] = [
   {
     // Shown to the super admin only (canOpenPath closes these paths to everyone else).
     label: 'Super admin',
-    items: [
-      { to: OPPORTUNITY_RADAR_PATH, label: 'Opportunity Radar', hint: 'New work that grows TLE', icon: Radar },
-      { to: JIRA_LINK_PATH, label: 'Jira link', hint: 'In step, and who is who', icon: Link2 },
-    ],
+    items: [{ to: OPPORTUNITY_RADAR_PATH, label: 'Opportunity Radar', hint: 'New work that grows TLE', icon: Radar }],
   },
 ];
 

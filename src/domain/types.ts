@@ -174,7 +174,7 @@ export interface LevelResult {
 
 export type AgentStatus = 'live' | 'shadow' | 'trial' | 'draft' | 'paused' | 'resting' | 'planned' | 'retired';
 export type ModelTier = 'fast' | 'balanced' | 'deep';
-export type ModelProvider = 'bedrock-india' | 'ai-api' | 'none';
+export type ModelProvider = 'bedrock-india' | 'ai-api' | 'open-webui' | 'none';
 
 export interface ModelChoice {
   provider: ModelProvider;
@@ -363,6 +363,8 @@ export interface CaseMessage {
   text: string;
   /** Technical detail shown in Expert view (readback fields, versions …). */
   tech?: string;
+  /** Said in JIRA, not here. */
+  via?: 'jira';
 }
 
 export type ArtifactKind =
@@ -394,8 +396,9 @@ export interface Artifact {
   lane: Lane;
   /** Short preview in plain words. */
   preview: string;
-  /** Longer body (markdown-ish plain text). */
+  /** Longer body (markdown-ish plain text). On the real floor it is fetched when somebody opens it. */
   body?: string;
+  format?: 'markdown' | 'html';
 }
 
 export interface GateApproval {
@@ -411,8 +414,29 @@ export interface AgentQuestion {
   fromAgentId: ID;
   toRole: Role;
   text: string;
+  /** What changes with the answer. */
+  why?: string;
   options?: string[];
   askedAt: number;
+  /** Real floor: Flight Control acts on the answer itself, so it is one of the options. */
+  fixed?: boolean;
+}
+
+/** What only the real floor knows about a request; absent on the demo floor. */
+export interface LiveExtras {
+  /** Address of each JIRA item, by its key. */
+  jiraUrls: Record<string, string>;
+  pullUrl?: string;
+  stories: { ref: string; title: string; status: 'todo' | 'doing' | 'done'; key?: string }[];
+  /** Somebody builds it by hand and has not said yet that it is pushed. */
+  byHand: boolean;
+  /** The decision this person can still take back. */
+  takeBack: { gate: string; stage: string } | null;
+  canStop: boolean;
+  canReopen: boolean;
+  canRetry: boolean;
+  splitFrom?: ID;
+  duplicateOf?: ID;
 }
 
 export interface RequestItem {
@@ -465,6 +489,7 @@ export interface RequestItem {
   candidates?: Candidate[];
   /** Earlier key when it came over from TDRF in native mode. */
   legacyKey?: string;
+  live?: LiveExtras;
 }
 
 export type CandidateTag = 'exists' | 'partly' | 'requested' | 'new';
@@ -475,6 +500,8 @@ export interface Candidate {
   tag: CandidateTag;
   evidence: string;
   picked: boolean;
+  /** The request it joins, when it was asked for already. */
+  joins?: ID;
 }
 
 // ---------------------------------------------------------------- approvals by command impact

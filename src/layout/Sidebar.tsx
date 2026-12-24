@@ -11,7 +11,7 @@ import { useStore } from '../store/useStore';
 import { cn } from '../ui/cn';
 import { useSuperAdmin } from '../auth/useAuth';
 import { isSuperAdminPath, SUPER_ADMIN_PATHS } from '../domain/screens';
-import { ALL_NAV, NAV, SEAT_NAV, type NavGroup, type NavItem } from './nav';
+import { NAV, SEAT_NAV, type NavGroup, type NavItem } from './nav';
 
 function InboxBadge() {
   const persona = usePersona();
@@ -49,8 +49,8 @@ function useMyNav(): { groups: NavGroup[]; shown: number } {
   return { groups, shown: groups.reduce((n, g) => n + g.items.filter((i) => !isSuperAdminPath(i.to)).length, 0) };
 }
 
-/** Simple view: the everyday screens plus the few each role lives in. Everything else sits under "More". */
-const EVERYDAY = ['/', '/delivery', '/delivery/crew', '/requests', '/approvals'];
+/** Simple view: the everyday screens plus the one or two each role lives in. Everything else sits under "More". */
+const EVERYDAY = ['/', '/requests', '/approvals'];
 const ROLE_SCREENS: Record<Role, string[]> = {
   requester: [],
   product_owner: ['/scoreboard'],
@@ -68,17 +68,13 @@ const ROLE_SCREENS: Record<Role, string[]> = {
 /** The super admin's own screens always sit in the short menu. */
 const SUPER_ADMIN_SCREENS = SUPER_ADMIN_PATHS;
 
-/** Another menu item lives under this one's address and is the open screen, so only that one is marked. */
-const nestedOpen = (item: NavItem, pathname: string): boolean => ALL_NAV.some((o) => o.to.startsWith(`${item.to}/`) && (pathname === o.to || pathname.startsWith(`${o.to}/`)));
-
 function NavItemLink({ item, compact }: { item: NavItem; compact?: boolean }) {
   const I = item.icon;
-  const { pathname } = useLocation();
   return (
     <li>
       <NavLink
         to={item.to}
-        end={item.to === '/' || nestedOpen(item, pathname)}
+        end={item.to === '/'}
         className={({ isActive }) =>
           cn(
             'group relative flex items-center gap-3 rounded-xl px-3 transition-colors',

@@ -38,6 +38,8 @@ interface CallOptions {
   body?: unknown;
   /** A form upload (files): sent as multipart, with the browser setting its own Content-Type. */
   form?: FormData;
+  /** Sent along with the sign-in, eg the seat the super admin sits in. */
+  headers?: Readonly<Record<string, string>>;
   fetchImpl?: Fetch;
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -70,11 +72,11 @@ async function send(url: string, init: RequestInit, opts: { fetchImpl: Fetch; ti
 }
 
 /** A file from the API (a document as Word, say). The sign-in goes along, which a plain link could not do. */
-export async function apiFile(path: string, opts: { fetchImpl?: Fetch; timeoutMs?: number } = {}): Promise<ApiResult<Blob>> {
-  const { fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = opts;
+export async function apiFile(path: string, opts: { headers?: Readonly<Record<string, string>>; fetchImpl?: Fetch; timeoutMs?: number } = {}): Promise<ApiResult<Blob>> {
+  const { headers = {}, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = opts;
   const sentToken = token;
   try {
-    const res = await send(apiUrl(path), { headers: sentToken ? { Authorization: `Bearer ${sentToken}` } : {} }, { fetchImpl, timeoutMs, again: API_BASE !== '' });
+    const res = await send(apiUrl(path), { headers: { ...headers, ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}) } }, { fetchImpl, timeoutMs, again: API_BASE !== '' });
     if (res.ok) return { ok: true, data: await res.blob() };
     if (res.status === 401 && sentToken && sentToken === token) onUnauthorized?.();
     return failure(res.status, 'error', res.status === 404 ? 'That document is not there any more.' : `The file could not be downloaded (HTTP ${res.status}).`);
@@ -88,13 +90,14 @@ export async function apiFile(path: string, opts: { fetchImpl?: Fetch; timeoutMs
  * in means the sign-in ended, and the auth store is told.
  */
 export async function apiCall<T>(path: string, opts: CallOptions = {}): Promise<ApiResult<T>> {
-  const { method = 'GET', body, form, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = opts;
+  const { method = 'GET', body, form, headers = {}, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = opts;
   const sentToken = token;
   let res: Response;
   try {
     const init: RequestInit = {
       method,
       headers: {
+        ...headers,
         ...(body !== undefined && !form ? { 'Content-Type': 'application/json' } : {}),
         ...(sentToken ? { Authorization: `Bearer ${sentToken}` } : {}),
       },

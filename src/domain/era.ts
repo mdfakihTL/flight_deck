@@ -9,7 +9,7 @@ export const ERAS: EraInfo[] = [
   },
   {
     id: 'scale', phase: 2, label: 'Phase 2 · All of TDRF', short: 'Scale', when: 'Apr – Jun 2027',
-    startsAt: istTime(2027, 4, 19, 8, 50), mode: 'synced', agentsTarget: 13,
+    startsAt: istTime(2027, 4, 19, 8, 50), mode: 'synced', agentsTarget: 12,
     summary: 'FlightDeck becomes the main screen. Two-way sync keeps TDRF and JIRA up to date for anyone still using them.',
   },
   {

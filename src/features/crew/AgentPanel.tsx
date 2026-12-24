@@ -1,6 +1,5 @@
 import { ArrowRight, BrickWall, Hand, MousePointerClick, Play, ShieldAlert, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DEMO_DATA } from '../../config/demoData';
 import { LaneBadge } from '../../components/badges';
 import { stepById } from '../../domain/pipeline';
 import type { Agent } from '../../domain/types';
@@ -107,7 +106,7 @@ export function AgentPanel({ agent, onClose }: { agent: Agent; onClose: () => vo
 export function MapGuide() {
   const rows = [
     { icon: MousePointerClick, text: 'Click an agent to see what it does, what it reads and what it must never do.' },
-    ...(DEMO_DATA ? [{ icon: Play, text: 'Press “Play a request” to watch one request cross every agent and every human gate.' }] : []),
+    { icon: Play, text: 'Press “Play a request” to watch one request cross every agent and every human gate.' },
     { icon: Hand, text: 'Agents never message each other. Every hand-off goes through Flight Control, in the middle, and is read back first.' },
     { icon: BrickWall, text: 'Red dashed lines are walls. Builders never see the hidden tests; testers never see the builders’ prompts.' },
   ];

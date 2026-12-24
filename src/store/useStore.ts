@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { DEMO_DATA } from '../config/demoData';
 import { AUTOMATION_CATALOG } from '../data/automations';
 import { liveStart } from '../data/liveStart';
-import { DEFAULT_PERSONA_ID, NPC_FOR_ROLE, PLAYABLE, personaById } from '../data/people';
+import { DEFAULT_PERSONA_ID, NPC_FOR_ROLE, PLAYABLE, personaById, rememberNames } from '../data/people';
 import { buildScenario } from '../data/scenario';
 import * as A from '../domain/engine/actions';
 import * as Auto from '../domain/engine/automations';
@@ -31,6 +31,7 @@ import type {
   Subagent,
   ThemePref,
 } from '../domain/types';
+import { createLiveFloor, type FloorActions, type FloorState } from './live/liveFloor';
 import { KEYS, readJson, removeKey, throttle, writeJson } from './persist';
 import { namesOf } from './selectors';
 
@@ -60,7 +61,7 @@ export interface ClockState {
   fastForwardTo?: number;
 }
 
-export interface StoreActions {
+export interface StoreActions extends FloorActions {
   // session
   /** Sit in another seat. Ignored while the seat is locked by sign-in. */
   setPersona: (id: string) => void;
@@ -89,6 +90,8 @@ export interface StoreActions {
   emit: (e: Omit<DomainEvent, 'personaId' | 'role'>) => void;
   // requests
   capture: (input: A.CaptureInput) => string | undefined;
+  /** The same for the page: the id of the new request once it is in, on the demo floor and on the real one. */
+  sendMessage: (input: A.CaptureInput) => Promise<string | undefined>;
   pickItems: (requestId: string, pickedIds: string[]) => void;
   decideGate: (requestId: string, choice: string, note?: string) => void;
   answerQuestion: (requestId: string, answer: string) => void;
@@ -138,6 +141,10 @@ export interface AppState {
   toasts: ToastItem[];
   celebrations: Mission[];
   nightReportOpen: boolean;
+  /** Demo data off: the link to the real floor on FlightDeck's server. */
+  floor: FloorState;
+  /** Requests with a change on its way to the server. */
+  sending: readonly string[];
   actions: StoreActions;
 }
 
@@ -149,6 +156,11 @@ const MINUTE_MS = 60_000;
 
 function startSim(era: Era): SimState {
   return DEMO_DATA ? buildScenario(era) : liveStart(Date.now());
+}
+
+/** What this browser keeps between visits. On the real floor the server keeps the requests, so none stay behind here. */
+function toSave(sim: SimState): SimState {
+  return DEMO_DATA ? sim : { ...sim, requests: [], audit: [], feed: [], names: {} };
 }
 
 function loadSession(): SessionSave | null {
@@ -227,6 +239,23 @@ export const useStore = create<AppState>()((set, get) => {
   };
   const linkPersona = link.as && personaById(link.as) ? link.as : undefined;
 
+  const real = DEMO_DATA
+    ? null
+    : createLiveFloor({
+        sim: () => get().sim,
+        setSim: (sim) => {
+          rememberNames(sim.names ?? {});
+          set({ sim });
+        },
+        floor: () => get().floor,
+        setFloor: (floor) => set({ floor }),
+        me,
+        seatLock: () => get().seatLock,
+        toast: pushToast,
+        setSending: (id, on) => set((s) => ({ sending: on ? [...s.sending, id] : s.sending.filter((x) => x !== id) })),
+        isSending: (id) => get().sending.includes(id),
+      });
+
   return {
     sim: initialSim,
     personaId: linkPersona ?? saved?.personaId ?? DEFAULT_PERSONA_ID,
@@ -237,15 +266,20 @@ export const useStore = create<AppState>()((set, get) => {
     toasts: [],
     celebrations: [],
     nightReportOpen: false,
+    floor: { status: DEMO_DATA ? 'ready' : 'loading' },
+    sending: [],
     actions: {
       setPersona: (id) => {
         const { seatLock } = get();
         if (!personaById(id) || (seatLock !== null && id !== seatLock)) return;
         set({ personaId: id });
+        real?.actions.seatChanged();
       },
       lockSeat: (id) => {
         if (id !== null && !personaById(id)) return;
         set(id === null ? { seatLock: null } : { seatLock: id, personaId: id });
+        // Somebody else signs in or out in this browser: what the last person saw does not stay.
+        real?.actions.forgetFloor();
       },
       setEra: (era) => {
         if (!DEMO_DATA) return; // the time machine only moves the demo
@@ -261,6 +295,7 @@ export const useStore = create<AppState>()((set, get) => {
             ? { tone: 'good', title: 'Demo reset', body: 'Back to the start of the scenario. Missions cleared.' }
             : { tone: 'good', title: 'Started fresh', body: 'What this browser had saved is cleared.' },
         );
+        void real?.actions.refreshFloor();
       },
       setTheme: (theme) => {
         const prefs = { ...get().prefs, theme };
@@ -347,6 +382,7 @@ export const useStore = create<AppState>()((set, get) => {
         const out = run((s, p) => A.captureMessage(s, p, input));
         return out.events.find((e) => e.type === EV.captureSubmitted)?.requestId;
       },
+      sendMessage: async (input) => get().actions.capture(input),
       pickItems: (requestId, pickedIds) => void run((s, p) => A.pickItems(s, requestId, p, pickedIds)),
       decideGate: (requestId, choice, note) => void run((s, p, n) => decideGate(s, requestId, p, choice, note, n)),
       answerQuestion: (requestId, answer) => void run((s, p) => A.answerAgentQuestion(s, requestId, p, answer)),
@@ -370,9 +406,14 @@ export const useStore = create<AppState>()((set, get) => {
       setOrgCap: (cap) => void run((s, p) => C.setOrgCap(s, p, cap)),
       requestTopUp: (dept, amount) => void run((s, p) => C.requestTopUp(s, p, dept, amount)),
       decideTopUp: (dept, approve) => void run((s, p) => C.decideTopUp(s, p, dept, approve)),
-      setAgentCeiling: (agentId, ceiling, perJob) => void run((s, p) => C.setAgentCeiling(s, p, agentId, ceiling, perJob)),
+      setAgentCeiling: (agentId, ceiling, perJob) => {
+        if (!real?.agents.setAgentCeiling(agentId, ceiling, perJob)) run((s, p) => C.setAgentCeiling(s, p, agentId, ceiling, perJob));
+      },
 
-      setAgentStatus: (agentId, status) => void run((s, p) => C.setAgentStatus(s, p, agentId, status)),
+      setAgentStatus: (agentId, status) => {
+        const known = (status === 'paused' || status === 'live') && real?.agents.setAgentPaused(agentId, status === 'paused');
+        if (!known) run((s, p) => C.setAgentStatus(s, p, agentId, status));
+      },
       addAgent: (agent, newSubs) => run((s, p) => C.addAgent(s, p, agent, newSubs)).events.length > 0,
       updateAgent: (agentId, patch) => void run((s, p) => C.updateAgent(s, p, agentId, patch)),
       shareSubagent: (subId, agentId) => run((s, p) => C.shareSubagent(s, p, subId, agentId)).toast?.tone === 'good',
@@ -391,6 +432,17 @@ export const useStore = create<AppState>()((set, get) => {
       },
       setAutomationStatus: (id, status) => void run((s, p) => Auto.setAutomationStatus(s, p, id, status)),
       tryAutomation: (id) => void run((s, p) => Auto.fireAutomation(s, id, p)),
+
+      // Only the real floor has these; there the calls below take the place of the simulation's.
+      refreshFloor: async () => undefined,
+      openRequest: async () => undefined,
+      seatChanged: () => undefined,
+      forgetFloor: () => undefined,
+      pushed: () => undefined,
+      takeBack: () => undefined,
+      stopRequest: () => undefined,
+      reopenRequest: () => undefined,
+      ...real?.actions,
     },
   };
 });
@@ -398,7 +450,7 @@ export const useStore = create<AppState>()((set, get) => {
 // Save the session (sim, persona, missions) a few seconds after changes, never every tick.
 if (typeof window !== 'undefined') {
   const save = throttle((s: AppState) => {
-    const data: SessionSave = { version: STATE_VERSION, sim: s.sim, personaId: s.personaId, missionsDone: s.missionsDone };
+    const data: SessionSave = { version: STATE_VERSION, sim: toSave(s.sim), personaId: s.personaId, missionsDone: s.missionsDone };
     writeJson(SESSION_KEY, data);
   }, 4000);
   useStore.subscribe((s) => save(s));

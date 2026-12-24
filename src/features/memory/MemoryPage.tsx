@@ -1,6 +1,5 @@
 import { Network } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { DEMO_DATA } from '../../config/demoData';
 import { useStore } from '../../store/useStore';
 import { Tabs } from '../../ui/Controls';
 import { EmptyState, PageHeader, Section } from '../../ui/Layout';
@@ -57,11 +56,9 @@ export function MemoryPage() {
           <Section detail title="Freshness, repo by repo" subtitle="Every answer an agent gets carries the commit the graph was at. If the graph is behind, it says so.">
             {repoCount > 0 ? <RepoSyncTable /> : <EmptyState title="No repos indexed yet" body="Each repo and branch shows here, with the commit the graph is at, once the indexer is connected." />}
           </Section>
-          {DEMO_DATA && (
-            <Section detail title="Watch the graph update" subtitle="Four things that change the graph, step by step: a merge, the nightly schema scan, a spec update, and a failed run.">
-              <UpdateSimulator />
-            </Section>
-          )}
+          <Section detail title="Watch the graph update" subtitle="Four things that change the graph, step by step: a merge, the nightly schema scan, a spec update, and a failed run.">
+            <UpdateSimulator />
+          </Section>
         </>
       )}
       {tab === 'lessons' && <Lessons />}

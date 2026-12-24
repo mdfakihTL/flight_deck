@@ -5,7 +5,7 @@ export const KEYS = {
   /** The demo floor's saved session. Kept apart from the live one, so neither ever shows the other's data. */
   session: 'flightdeck:session:v3',
   /** Saved session when the demo data is off. */
-  liveSession: 'flightdeck:session:live',
+  liveSession: 'flightdeck:session:live:v2',
   /** The server's demo data switch, as this browser last heard it (config/demoData.ts). */
   demoData: 'flightdeck:demo-data',
   /** Screens whose Simple-view guide has been shown once. */

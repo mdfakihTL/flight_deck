@@ -40,7 +40,7 @@ export const agentCardSchema = z.object({
   }),
   brain: z
     .object({
-      provider: z.enum(['bedrock-india', 'ai-api', 'none']).default('bedrock-india'),
+      provider: z.enum(['bedrock-india', 'ai-api', 'open-webui', 'none']).default('bedrock-india'),
       model: z.string().min(2).default('Claude Sonnet 5.5'),
       tier: z.enum(['fast', 'balanced', 'deep']).default('balanced'),
       note: z.string().optional(),

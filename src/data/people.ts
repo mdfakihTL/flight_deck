@@ -38,6 +38,17 @@ export function personaById(id: string): Persona | undefined {
   return PERSONAS.find((p) => p.id === id);
 }
 
+/** People on the real floor who have no seat of their own (eg somebody in JIRA). Filled from what the server says. */
+let others: Readonly<Record<string, string>> = {};
+export function rememberNames(names: Readonly<Record<string, string>>): void {
+  others = names;
+}
+
+/** A person's name, wherever they come from. */
+export function displayName(id: string): string {
+  return personaById(id)?.name ?? others[id] ?? id;
+}
+
 export const PLAYABLE = PERSONAS.filter((p) => p.playable);
 
 export const DEFAULT_PERSONA_ID = 'rohan';

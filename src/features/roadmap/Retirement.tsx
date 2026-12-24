@@ -19,9 +19,9 @@ function findByKey(requests: RequestItem[], q: string): RequestItem | undefined 
 function KeyLookup() {
   const requests = useStore((s) => s.sim.requests);
   const era = useStore((s) => s.sim.era);
-  const [q, setQ] = useState('TDRF-1042');
+  const [q, setQ] = useState(DEMO_DATA ? 'TDRF-1042' : '');
   const hit = useMemo(() => findByKey(requests, q), [requests, q]);
-  const examples = ['TDRF-1042', 'CRM-231', 'LMS-298', 'TDRF-1017'];
+  const examples = DEMO_DATA ? ['TDRF-1042', 'CRM-231', 'LMS-298', 'TDRF-1017'] : requests.slice(0, 3).flatMap((r) => [r.key, ...r.jiraKeys.slice(0, 1)]).slice(0, 4);
   return (
     <div className="rounded-2xl border border-line bg-surface-2 p-4">
       <div className="text-[13.5px] font-bold text-ink">Old keys still open the right case file</div>
@@ -29,7 +29,7 @@ function KeyLookup() {
       <label className="relative mt-3 block">
         <span className="sr-only">TDRF or JIRA key</span>
         <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-faint" aria-hidden="true" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} className={cn(inputClass, 'pl-9 font-mono')} placeholder="TDRF-1042 or CRM-231" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} className={cn(inputClass, 'pl-9 font-mono')} placeholder={DEMO_DATA ? 'TDRF-1042 or CRM-231' : 'REQ-1001 or a JIRA key'} />
       </label>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {examples.map((x) => (
@@ -48,13 +48,13 @@ function KeyLookup() {
               </span>
               <span className="block truncate text-[12.5px] text-muted">
                 {hit.title}
-                {hit.legacyKey ? ` · archived from ${hit.legacyKey}` : era === 'unified' ? '' : ' · the record lives in TDRF today; FlightDeck mirrors it'}
+                {hit.legacyKey ? ` · archived from ${hit.legacyKey}` : era === 'unified' || !DEMO_DATA ? '' : ' · the record lives in TDRF today; FlightDeck mirrors it'}
               </span>
             </span>
             <ArrowRight size={15} className="text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
         ) : (
-          q.trim() && <p className="text-[12.5px] text-muted">No case file with that key in this demo.</p>
+          q.trim() && <p className="text-[12.5px] text-muted">No case file with that key{DEMO_DATA ? ' in this demo' : ''}.</p>
         )}
       </div>
     </div>
@@ -64,11 +64,11 @@ function KeyLookup() {
 /** The user's future vision: one app, reached in four steps with exit criteria (strangler pattern). */
 export function Retirement() {
   const era = useStore((s) => s.sim.era);
-  const currentIndex = DEMO_DATA ? MIGRATION.findIndex((m) => m.era === era) : -1;
+  const currentIndex = MIGRATION.findIndex((m) => m.era === era);
   return (
     <Card>
       <CardHeader eyebrow="Retiring TDRF and JIRA" title="One app, without a big bang" subtitle="Each stage has to earn the next: FlightDeck takes over a job only when it already does it better, and people can always fall back." />
-      <div className={cn('grid gap-4', DEMO_DATA && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <ol className="relative space-y-3">
           {MIGRATION.map((m, i) => {
             const e = ERAS.find((x) => x.id === m.era);
@@ -90,7 +90,7 @@ export function Retirement() {
             );
           })}
         </ol>
-        {DEMO_DATA && <KeyLookup />}
+        <KeyLookup />
       </div>
     </Card>
   );

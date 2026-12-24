@@ -2,7 +2,6 @@ import { ArrowRight, Bot, Bug, CircleHelp, PenLine, Shuffle, Sparkles } from 'lu
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DEMO_DATA } from '../../config/demoData';
-import { NEW_REQUEST_PATH } from '../../config/newRequest';
 import { STEPS } from '../../domain/pipeline';
 import { fmtDay, istParts } from '../../domain/time';
 import type { RequestItem } from '../../domain/types';
@@ -18,7 +17,6 @@ import { TimeAgo } from '../../ui/Layout';
 import { ProgressBar } from '../../ui/Meters';
 import { isClosed, stepIndex } from '../requests/shared/requestHelpers';
 import { greetingFor, useInbox, useKpis } from './homeHooks';
-import { LiveHomeCard, useLiveHome } from '../delivery/LiveHomeCard';
 import { NextMission } from './NextMission';
 import { RolePanel } from './RolePanel';
 import { targetOf } from './WaitingForYou';
@@ -52,6 +50,7 @@ export function Pill({ tone, children }: { tone: PillTone; children: string }) {
 function requestPill(r: RequestItem): { tone: PillTone; word: string } {
   if (isClosed(r)) return { tone: 'good', word: r.status === 'closed' ? 'Delivered' : 'Not taken' };
   if (r.stepState === 'question') return { tone: 'warn', word: 'A question' };
+  if (r.stepState === 'readback') return { tone: 'accent', word: 'In progress' };
   if (r.stepState === 'hold') return { tone: 'muted', word: 'On hold' };
   if (STEPS[stepIndex(r.stepId)]?.kind === 'gate') return { tone: 'accent', word: 'Waiting for a yes' };
   return { tone: 'accent', word: 'In progress' };
@@ -205,8 +204,7 @@ export function SimpleHome() {
   const mine = useMyRequests();
   const todo = inbox.filter((i) => i.canAct);
   const first = persona.name.split(' ')[0];
-  const live = useLiveHome();
-  const n = todo.length + live.yours.length;
+  const n = todo.length;
   return (
     <div className="space-y-5">
       <header>
@@ -217,23 +215,21 @@ export function SimpleHome() {
           Welcome back, <span className="text-accent">{first}</span>
         </h1>
         <p className="mt-2 text-[16px] text-muted">
-          {n === 0 ? 'Nothing needs you right now.' : `${n === 1 ? 'One thing needs' : `${n} things need`} you today.`} {DEMO_DATA && 'Everything else is moving on its own.'}
+          {n === 0 ? 'Nothing needs you right now.' : `${n === 1 ? 'One thing needs' : `${n} things need`} you today.`} Everything else is moving on its own.
         </p>
       </header>
 
-      <LiveHomeCard {...live} />
-
       <div className="grid gap-4 lg:grid-cols-3">
-        {n === 0 && <AllClear />}
+        {todo.length === 0 && <AllClear />}
         {todo.slice(0, 2).map((item, i) => (
           <TodoCard key={item.id} item={item} first={i === 0} />
         ))}
-        {canRaise && (todo.length === 1 || !DEMO_DATA) && (
+        {todo.length === 1 && canRaise && (
           <Card className="flex flex-col">
             <Sparkles size={20} className="text-accent" aria-hidden="true" />
             <h3 className="mt-3 font-display text-[21px] font-bold text-ink">Ask for something new</h3>
             <p className="mt-1 mb-4 flex-1 text-[14px] text-muted">Write it the way you would message a colleague. Personal details are removed for you.</p>
-            <LinkButton to={NEW_REQUEST_PATH} icon={<PenLine size={15} />} className="self-start">New request</LinkButton>
+            <LinkButton to="/requests/new" icon={<PenLine size={15} />} className="self-start">New request</LinkButton>
           </Card>
         )}
         <AgentsAtWork />
@@ -245,8 +241,7 @@ export function SimpleHome() {
         </p>
       )}
 
-      {/* Counts and requests of the demo floor. Without it, the live requests above are all there is. */}
-      {DEMO_DATA && <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card>
           <div className="mb-1 flex items-center gap-2">
             <h3 className="font-display text-[16.5px] font-bold text-ink">{mine.title}</h3>
@@ -267,7 +262,7 @@ export function SimpleHome() {
                 <Sparkles size={17} className="text-accent" aria-hidden="true" /> Ask for something
               </h3>
               <p className="mt-1 mb-4 text-[14px] text-muted">Write it the way you would message a colleague. You can also email it or use Google Chat.</p>
-              <LinkButton to={NEW_REQUEST_PATH} variant="primary" icon={<PenLine size={15} />} className="w-full">New request</LinkButton>
+              <LinkButton to="/requests/new" variant="primary" icon={<PenLine size={15} />} className="w-full">New request</LinkButton>
             </Card>
           )}
           <Card className="grid grid-cols-2 gap-4">
@@ -284,19 +279,17 @@ export function SimpleHome() {
             </div>
           </Card>
         </div>
-      </div>}
+      </div>
 
-      <SimpleFold title="More for your role" summary={DEMO_DATA ? 'Your role’s own panels, what happened overnight and your next mission.' : 'Your role’s own panels.'}>
+      <SimpleFold title="More for your role" summary={DEMO_DATA ? 'Your role’s own panels, what happened overnight and your next mission.' : 'Your role’s own panels and what happened overnight.'}>
         <div className="grid gap-4 xl:grid-cols-12">
-          <div className={DEMO_DATA ? 'xl:col-span-8' : 'xl:col-span-12'}>
+          <div className="xl:col-span-8">
             <RolePanel />
           </div>
-          {DEMO_DATA && (
-            <div className="space-y-4 xl:col-span-4">
-              <NextMission />
-              <WhileAway />
-            </div>
-          )}
+          <div className="space-y-4 xl:col-span-4">
+            {DEMO_DATA && <NextMission />}
+            <WhileAway />
+          </div>
         </div>
       </SimpleFold>
     </div>

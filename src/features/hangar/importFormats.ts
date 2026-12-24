@@ -4,7 +4,7 @@ import type { Agent, Subagent } from '../../domain/types';
 
 /**
  * Formats the Import page understands. Each one turns pasted text into a draft agent on the floor.
- * The FlightDeck agent card (JSON) and the POA executor manifest (TOML) the developers' POA uses.
+ * The FlightDeck agent card (JSON) and the executor manifest (TOML) some teams register their agents with.
  * Another format slots in by adding one entry to IMPORT_FORMATS — the page, upload, checks and preview stay the same.
  */
 
@@ -38,10 +38,10 @@ const cardFormat: ImportFormat = {
   template: { filename: 'agent-card.template.json', text: `${JSON.stringify(CARD_TEMPLATE, null, 2)}\n` },
 };
 
-/** POA executor manifests: the developers' POA registers its agents with these TOML files. */
+/** Executor manifests: some teams register their agents with these TOML files. */
 const manifestFormat: ImportFormat = {
-  id: 'poa-manifest',
-  label: 'POA agent manifest (.toml)',
+  id: 'toml-manifest',
+  label: 'Agent manifest (.toml)',
   extensions: ['.toml'],
   language: 'toml',
   detect: (text) => !text.trimStart().startsWith('{') && (/^\s*[A-Za-z0-9_-]+\s*=/m.test(text) || /^\s*\[[A-Za-z0-9_ -]+\]\s*$/m.test(text)),
@@ -49,7 +49,7 @@ const manifestFormat: ImportFormat = {
     const r = parseAgentManifestText(text, ctx);
     return r.ok ? { ok: true, agent: r.agent, newSubagents: r.newSubagents, warnings: r.warnings } : { ok: false, errors: r.errors };
   },
-  template: { filename: 'poa-agent-manifest.template.toml', text: MANIFEST_TEMPLATE },
+  template: { filename: 'agent-manifest.template.toml', text: MANIFEST_TEMPLATE },
 };
 
 export const IMPORT_FORMATS: ImportFormat[] = [cardFormat, manifestFormat];

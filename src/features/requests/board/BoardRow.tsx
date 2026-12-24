@@ -15,7 +15,7 @@ import { FlipBox } from '../shared/FlipBox';
 import { KeyChips } from '../shared/KeyChips';
 import { CHANNEL_WORDS, deptName, dueText, isClosed, personName, stepIndex } from '../shared/requestHelpers';
 
-export const BOARD_GRID = 'xl:grid-cols-[150px_minmax(0,1.7fr)_128px_minmax(140px,1fr)_minmax(170px,1.15fr)_100px_76px]';
+export const BOARD_GRID = 'xl:grid-cols-[122px_minmax(170px,1.9fr)_118px_minmax(110px,0.9fr)_minmax(130px,1.15fr)_84px_56px]';
 
 export interface BoardRowProps {
   request: RequestItem;

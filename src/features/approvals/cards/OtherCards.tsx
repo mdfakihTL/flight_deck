@@ -1,6 +1,6 @@
 import { CheckCircle2, GraduationCap, Table2, Wallet, XCircle } from 'lucide-react';
 import { deptById } from '../../../data/org';
-import { forecastMonthEnd, usedRatio } from '../../../domain/budget';
+import { forecastMonthEnd, isUnset, usedRatio } from '../../../domain/budget';
 import { pct, rupees } from '../../../domain/format';
 import { daysInMonth, istParts } from '../../../domain/time';
 import type { DeptId } from '../../../domain/types';
@@ -29,10 +29,10 @@ export function TopUpCard({ item }: { item: InboxItem }) {
   return (
     <CardShell accent={deptVar(dept)} badges={<Badge icon={<Wallet size={11} />} dot={deptVar(dept)}>{d.name}</Badge>} title={`${rupees(budget.topUp.amount)} more AI budget for ${d.name}`} detail={<span className="inline-flex items-center gap-1.5"><PersonAvatar id={budget.topUp.by} size="xs" /> {personName(budget.topUp.by)} asked</span>} dueAt={item.dueAt}>
       <div className="flex flex-wrap items-center gap-4">
-        <FuelGauge used={used} size={104} label="left" />
+        {!isUnset(budget) && <FuelGauge used={used} size={104} label="left" />}
         <ul className="min-w-50 flex-1 space-y-1 text-[13px] text-ink-2">
           <li>
-            Used <strong className="text-ink">{rupees(budget.spentMTD)}</strong> of {rupees(budget.monthly)} ({pct(used)})
+            Used <strong className="text-ink">{rupees(budget.spentMTD)}</strong>{isUnset(budget) ? ', no budget set yet' : ` of ${rupees(budget.monthly)} (${pct(used)})`}
           </li>
           <li>
             At today’s pace: <strong className="text-ink">{rupees(forecast)}</strong> by month end

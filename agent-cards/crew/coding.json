@@ -3,45 +3,42 @@
   "agent": {
     "id": "coding",
     "name": "Coding",
-    "pitchName": "Coding agent (FlightDeck’s own)",
-    "mission": "Writes the code and the unit tests for one story when a developer or a tech lead asks for it. A person reviews all of it, and only a person merges.",
+    "mission": "Writes code, unit tests and bug fixes to the spec and the standards, only when a developer asks and confirms.",
     "lane": "build",
     "phase": 1,
-    "owner": "FlightDeck",
+    "owner": "Dhruv",
     "icon": "code-xml",
     "color": "#F47230"
   },
   "brain": {
-    "provider": "ai-api",
-    "model": "Gemini 3.8 Flash",
-    "tier": "fast",
-    "note": "Runs in TLE’s Open WebUI as flightdeck-coder, reached only through FlightDeck’s server. The Blueprint asks for Claude on Bedrock India: change the model there when it is ready."
+    "provider": "bedrock-india",
+    "model": "Claude Sonnet 5.5 via coding engine",
+    "tier": "balanced",
+    "note": "Runs Aider or Claude Code unattended in a short-lived workspace; engine picked in Build."
   },
   "work": {
     "starts": [
-      "A developer or a tech lead asks for the code of a story",
-      "A reviewer or the Testing agent sends a version back"
+      "/agent build on a story or bug, after a confirmed readback (/confirm)"
     ],
     "reads": [
-      "The story and its “done when”",
-      "The approved architecture",
-      "The project’s repository, on GitHub or in-house AWS: it opens the files it needs",
-      "Tables, APIs and code TLE already has, looked up in project memory"
+      "Spec pack or bug report",
+      "Code map of the files it touches",
+      "DevOps standards",
+      "Answers from the AWS DevOps agent"
     ],
     "writes": [
-      "New and changed files for one story, at most 12, each one whole",
-      "A unit test for every “done when”",
-      "Notes: settings to add, and new packages with the reason"
+      "Commits on the feature/ or fix/ branch",
+      "JIRA comment"
     ],
     "handsTo": [
-      "Testing agent",
-      "A developer or a tech lead who did not ask for it (H4)"
+      "Reviewer (H4)",
+      "Testing agent"
     ],
     "never": [
-      "Merges or deploys. Code is pushed for review only when a person presses the button",
-      "Says that it ran the code",
-      "Sees the hidden acceptance tests",
-      "Touches pipelines, lock files or secrets"
+      "Works outside its branch",
+      "Commits a credential",
+      "Changes the spec",
+      "Sees the hidden acceptance tests"
     ]
   },
   "crew": {
@@ -56,13 +53,14 @@
       {
         "id": "coding-engine",
         "name": "Coding Engine",
-        "purpose": "Writes whole files for one story, at most 12, with a unit test for every “done when”. Code refuses pipelines, lock files, secrets and files cut short. It has no production access and never merges.",
-        "kind": "ai",
+        "purpose": "Runs Aider or Claude Code unattended in a short-lived Fargate workspace with only the story branch checked out. No production access; wiped when the job ends.",
+        "kind": "tool",
         "scope": "exclusive",
         "wallSafe": false,
         "tools": [
-          "File checks",
-          "Repository files (read), when one is connected"
+          "Aider or Claude Code",
+          "Story branch only",
+          "Package mirror only"
         ],
         "icon": "terminal-square"
       },
@@ -93,16 +91,17 @@
     ]
   },
   "contextPack": [
-    "The story",
-    "Approved architecture",
-    "Repository files it needs, when one is connected",
-    "Its last version and what to change",
-    "Project memory",
-    "Business context"
+    "Spec pack",
+    "context.md from the graph",
+    "DevOps standards",
+    "Conventions",
+    "Similar code as examples",
+    "Rules & fence"
   ],
   "commands": [
     "read_code",
-    "draft_doc"
+    "autofix_lint",
+    "push_branch"
   ],
   "budget": {
     "dailyCeiling": 1000,
@@ -110,15 +109,14 @@
   },
   "readback": {
     "inputs": [
-      "The story and its “done when”",
-      "The approved architecture",
-      "The project’s repository, on GitHub or in-house AWS: it opens the files it needs",
-      "Tables, APIs and code TLE already has, looked up in project memory"
+      "Spec pack or bug report",
+      "Code map of the files it touches",
+      "DevOps standards",
+      "Answers from the AWS DevOps agent"
     ],
     "outputs": [
-      "New and changed files for one story, at most 12, each one whole",
-      "A unit test for every “done when”",
-      "Notes: settings to add, and new packages with the reason"
+      "Commits on the feature/ or fix/ branch",
+      "JIRA comment"
     ]
   },
   "evals": {

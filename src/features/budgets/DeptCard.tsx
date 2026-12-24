@@ -41,12 +41,12 @@ export function DeptCard({ dept, budget, ctx, ownPipeline, onOpen }: DeptCardPro
       </div>
 
       <div className="mt-3 flex items-center gap-3">
-        <FuelGauge used={ratio} size={112} label="left" />
+        {!isUnset(budget) && <FuelGauge used={ratio} size={112} label="left" />}
         <div className="min-w-0 flex-1 space-y-1.5">
           <div>
             <div className="text-[12px] font-semibold text-muted">Spent this month</div>
             <div className="font-display text-[20px] font-extrabold leading-tight text-ink tabular-nums">{rupees(budget.spentMTD)}</div>
-            <div className="text-[12.5px] text-ink-2">of {rupees(budget.monthly)} a month</div>
+            <div className="text-[12.5px] text-ink-2">{isUnset(budget) ? 'no monthly budget yet' : `of ${rupees(budget.monthly)} a month`}</div>
           </div>
           <div className="flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-2">
             <Hourglass size={13} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />

@@ -7,7 +7,7 @@ import { kpis } from '../../store/selectors';
 import { useStore } from '../../store/useStore';
 import { Badge } from '../../ui/Badge';
 import { ProgressBar } from '../../ui/Meters';
-import { MEASURES, unmeasured, type Measure } from './scoreData';
+import { MEASURES, realMeasure, type Measure } from './scoreData';
 
 function Tile({ m, value, progress, i }: { m: Measure; value: string; progress: number; i: number }) {
   return (
@@ -54,8 +54,7 @@ export function BeforeAfter() {
   const k = useMemo(() => kpis(sim), [sim]);
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15.5rem),1fr))] gap-3">
-      {/* Demo data off: nothing has been measured yet, so only the real baselines and the targets show. */}
-      {(DEMO_DATA ? MEASURES : MEASURES.map(unmeasured)).map((m, i) => (
+      {(DEMO_DATA ? MEASURES : MEASURES.map((m) => realMeasure(m, k))).map((m, i) => (
         <Tile key={m.id} m={m} value={m.now(k)} progress={m.progress(k)} i={i} />
       ))}
     </ul>

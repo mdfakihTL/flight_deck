@@ -4,7 +4,8 @@ import { GateBadge } from '../../../components/badges';
 import { NeedRole } from '../../../components/RoleHints';
 import { stepById } from '../../../domain/pipeline';
 import type { RequestItem } from '../../../domain/types';
-import { useActions, useNames, usePersona } from '../../../store/hooks';
+import { DEMO_DATA } from '../../../config/demoData';
+import { useActions, useNames, usePersona, useSending } from '../../../store/hooks';
 import { waitingOn } from '../../../store/selectors';
 import { Card, CardHeader } from '../../../ui/Card';
 import { CandidatePicker } from '../shared/CandidatePicker';
@@ -12,6 +13,7 @@ import { GateDecisionForm } from '../shared/GateDecisionForm';
 import { QuestionAnswerForm } from '../shared/QuestionAnswerForm';
 import { evidenceFor, isClosed } from '../shared/requestHelpers';
 import { BuildChoice } from './BuildChoice';
+import { ReadingSpecPack, TakeBack } from './LivePanels';
 import { AgentWorking, ClosedPanel, HoldPanel, TestCommands } from './WorkPanels';
 
 function Evidence({ request, onOpen }: { request: RequestItem; onOpen: (id: string) => void }) {
@@ -34,19 +36,22 @@ function Evidence({ request, onOpen }: { request: RequestItem; onOpen: (id: stri
 
 function Body({ request, onOpenArtifact }: { request: RequestItem; onOpenArtifact: (id: string) => void }) {
   const persona = usePersona();
+  const names = useNames();
   const { pickItems } = useActions();
+  const sending = useSending(request.id);
   const step = stepById(request.stepId);
   if (isClosed(request)) return <ClosedPanel request={request} />;
   if (request.stepState === 'hold') return <HoldPanel request={request} />;
   if (request.stepState === 'question') return <QuestionAnswerForm request={request} />;
+  if (request.stepState === 'readback') return <ReadingSpecPack request={request} />;
   if (step.kind === 'gate' && request.stepState === 'waiting') {
     if (request.stepId === 'h3') return (<><Evidence request={request} onOpen={onOpenArtifact} /><BuildChoice request={request} /></>);
     if (request.stepId === 'h0' && request.candidates) {
       const mine = persona.id === request.requesterId;
       return (
         <div className="space-y-3">
-          <CandidatePicker candidates={request.candidates} canPick={mine} onSubmit={(ids) => pickItems(request.id, ids)} />
-          {!mine && <NeedRole roles={['requester']} why="Only the person who asked picks what to take up (H0)." />}
+          <CandidatePicker candidates={request.candidates} canPick={mine} sending={sending} onSubmit={(ids) => pickItems(request.id, ids)} />
+          {!mine && (DEMO_DATA ? <NeedRole roles={['requester']} why="Only the person who asked picks what to take up (H0)." /> : <p className="text-[13px] text-muted">{names[request.requesterId] ?? 'The person who asked'} asked for this, so they pick what to take up.</p>)}
         </div>
       );
     }
@@ -61,6 +66,14 @@ function Body({ request, onOpenArtifact }: { request: RequestItem; onOpenArtifac
   return <p className="text-sm text-muted">Moving to the next step…</p>;
 }
 
+function titleOf(r: RequestItem, w: ReturnType<typeof waitingOn>): string {
+  if (isClosed(r)) return 'This request has landed';
+  if (r.stepState === 'hold') return 'On hold';
+  if (r.stepState === 'question') return w.text;
+  if (w.who === 'agent') return 'Agents at work';
+  return r.stepState === 'working' ? w.text : `Waiting for ${w.text.replace(/^H\d: /, '')}`;
+}
+
 /** What is happening to this request this minute, and what you (as this role) can do about it. */
 export function RightNowPanel({ request, onOpenArtifact }: { request: RequestItem; onOpenArtifact: (id: string) => void }) {
   const names = useNames();
@@ -72,7 +85,7 @@ export function RightNowPanel({ request, onOpenArtifact }: { request: RequestIte
       <CardHeader
         icon={<Radar size={17} className="text-accent" />}
         eyebrow="Right now"
-        title={closed ? 'This request has landed' : w.who === 'agent' ? 'Agents at work' : `Waiting for ${w.text.replace(/^H\d: /, '')}`}
+        title={titleOf(request, w)}
         subtitle={closed ? undefined : step.plain}
         actions={step.gate && !closed ? <GateBadge gate={step.gate} /> : undefined}
       />
@@ -84,6 +97,7 @@ export function RightNowPanel({ request, onOpenArtifact }: { request: RequestIte
           <TestCommands request={request} />
         </div>
       )}
+      <TakeBack request={request} />
     </Card>
   );
 }

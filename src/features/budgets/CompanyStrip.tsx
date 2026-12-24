@@ -98,7 +98,7 @@ export function CompanyStrip() {
             </div>
           </div>
           <div className="w-full max-w-115 flex-1">
-            <ProgressBar value={used} color={healthColor(used)} height={12} label="Share of the company cap used" />
+            <ProgressBar value={org.monthlyCap > 0 ? used : 0} color={healthColor(used)} height={12} label="Share of the company cap used" />
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-2">
               <span>
                 Departments {rupeesShort(totalMonthly(budgets))} + platform {rupeesShort(org.platformMonthly)} = {rupeesShort(allocated)} allocated
@@ -147,7 +147,7 @@ export function CompanyStrip() {
       <div className="flex flex-wrap items-center gap-2 border-t border-line bg-surface-2/60 px-5 py-2.5 text-[12.5px] text-ink-2">
         <Coins size={14} className="text-muted" aria-hidden="true" />
         <span>
-          <b className="text-ink">The line for the room:</b> expected {rupees(PLAN.pilot.expectedPerDay)}* a day for all seven agents; the system can never spend more than {rupees(org.agentDailyCeiling)} per agent per day.
+          <b className="text-ink">The line for the room:</b> expected {rupees(PLAN.pilot.expectedPerDay)}* a day for the seven Phase 1 agents; the system can never spend more than {rupees(org.agentDailyCeiling)} per agent per day.
         </span>
         <span className="ml-auto text-faint">* estimates until validated · value = staff hours × ₹450 (Finance’s rate card)</span>
       </div>

@@ -1,5 +1,6 @@
 import { deptById } from '../../../data/org';
-import { personaById } from '../../../data/people';
+import { displayName } from '../../../data/people';
+import { DEMO_DATA } from '../../../config/demoData';
 import { integrationMode } from '../../../domain/era';
 import { STEPS, stepById } from '../../../domain/pipeline';
 import { fmtDuration } from '../../../domain/time';
@@ -28,7 +29,7 @@ export function deptName(id: RequestItem['dept']): string {
 
 export function personName(id: string | undefined): string {
   if (!id) return 'Someone';
-  return personaById(id)?.name ?? id;
+  return displayName(id);
 }
 
 export function firstName(id: string | undefined): string {
@@ -49,10 +50,16 @@ export interface KeyChip {
   label: string;
   kind: 'tdrf' | 'jira' | 'story' | 'legacy' | 'native';
   title: string;
+  /** Opens the item itself, in its own tab. */
+  href?: string;
 }
 
 /** The keys a request is known by in this era: TDRF + JIRA while they are in use, FlightDeck keys once native. */
-export function keyChips(r: Pick<RequestItem, 'key' | 'jiraKeys' | 'legacyKey'>, era: Era): KeyChip[] {
+export function keyChips(r: Pick<RequestItem, 'key' | 'jiraKeys' | 'legacyKey' | 'live'>, era: Era): KeyChip[] {
+  if (!DEMO_DATA) {
+    const jira = r.jiraKeys.map((k): KeyChip => ({ label: k, kind: 'jira', title: `Open ${k} in JIRA`, ...(r.live?.jiraUrls[k] ? { href: r.live.jiraUrls[k] } : {}) }));
+    return [{ label: r.key, kind: 'native', title: 'FlightDeck’s number for this request' }, ...jira];
+  }
   const native = integrationMode(era) === 'native';
   const chips: KeyChip[] = [];
   if (native) {

@@ -90,7 +90,7 @@ export function PhaseTimeline() {
     <>
       <ol className="relative grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
         {ERAS.map((e, i) => (
-          <PhaseCard key={e.id} e={e} i={i} current={DEMO_DATA && e.id === era} agents={e.phase < 4 ? byPhase[e.phase - 1] : []} more={e.phase === 3 ? Math.max(0, target - known) : 0} onJump={setAsk} />
+          <PhaseCard key={e.id} e={e} i={i} current={e.id === era} agents={e.phase < 4 ? byPhase[e.phase - 1] : []} more={e.phase === 3 ? Math.max(0, target - known) : 0} onJump={setAsk} />
         ))}
       </ol>
       <Modal

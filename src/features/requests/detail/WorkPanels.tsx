@@ -1,10 +1,11 @@
 import { FastForward, FlaskConical, Hammer, PartyPopper, Pause, Play, Terminal, Timer } from 'lucide-react';
 import { NeedRole } from '../../../components/RoleHints';
+import { DEMO_DATA } from '../../../config/demoData';
 import { primaryAgentId } from '../../../domain/engine/steps';
 import { stepById } from '../../../domain/pipeline';
 import { fmtDuration, MINUTE } from '../../../domain/time';
 import type { Agent, RequestItem } from '../../../domain/types';
-import { useActions, useCan, useNames } from '../../../store/hooks';
+import { useActions, useCan, useNames, useSending } from '../../../store/hooks';
 import { useStore } from '../../../store/useStore';
 import { AgentAvatar, PersonAvatar } from '../../../ui/Avatar';
 import { Button } from '../../../ui/Button';
@@ -12,6 +13,7 @@ import { laneVar } from '../../../ui/colors';
 import { ProgressBar } from '../../../ui/Meters';
 import { TimeAgo } from '../../../ui/Layout';
 import { lastMessage, personName, stepProgress } from '../shared/requestHelpers';
+import { PushedButton } from './LivePanels';
 
 /** An agent (or the developer, Way A) is working on the current step. */
 export function AgentWorking({ request }: { request: RequestItem }) {
@@ -46,18 +48,19 @@ export function AgentWorking({ request }: { request: RequestItem }) {
       </div>
       <ProgressBar value={progress} color={laneVar(step.lane)} height={10} label="Step progress" striped={!paused} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-muted">
-        <span className="flex items-center gap-1">
+        {!request.live?.byHand && <span className="flex items-center gap-1">
           <Timer size={13} aria-hidden="true" /> about {fmtDuration(Math.max(1, request.workLeft) * MINUTE)} of {agentId ? 'agent' : 'office'} time left
-        </span>
+        </span>}
         {beat && (
           <span>
-            Last heartbeat <TimeAgo at={beat.at} /> from {names[beat.from] ?? beat.from}
+            {DEMO_DATA ? 'Last heartbeat' : 'Last word'} <TimeAgo at={beat.at} /> from {names[beat.from] ?? beat.from}{!DEMO_DATA && `: ${beat.text}`}
           </span>
         )}
         {paused && <span className="font-semibold text-warn-ink">{lead?.name} agent is {lead?.status}: its jobs wait where they are.</span>}
-        {!agentId && <span>The developer works in office hours (9–6). Agents work around the clock.</span>}
+        {!agentId && DEMO_DATA && <span>The developer works in office hours (9–6). Agents work around the clock.</span>}
       </div>
-      {agentId && (
+      <PushedButton request={request} />
+      {agentId && DEMO_DATA && (
         <Button size="sm" variant="ghost" icon={<FastForward size={14} />} onClick={() => nudge(request.id)} title="Presenter shortcut: finish this agent step now">
           Skip ahead (presenter)
         </Button>
@@ -72,6 +75,7 @@ const TEST_STEPS = ['test', 'h5', 'h6', 'release', 'h4'];
 export function TestCommands({ request }: { request: RequestItem }) {
   const can = useCan('cmd.test');
   const { agentTest } = useActions();
+  const sending = useSending(request.id);
   if (!TEST_STEPS.includes(request.stepId)) return null;
   return (
     <div className="rounded-2xl border border-line bg-surface-2 p-3">
@@ -82,7 +86,7 @@ export function TestCommands({ request }: { request: RequestItem }) {
       {can ? (
         <div className="flex flex-wrap gap-2">
           {(['smoke', 'all', 'load'] as const).map((s) => (
-            <Button key={s} size="sm" variant="secondary" icon={<Terminal size={13} />} onClick={() => agentTest(request.id, s)}>
+            <Button key={s} size="sm" variant="secondary" icon={<Terminal size={13} />} disabled={sending} onClick={() => agentTest(request.id, s)}>
               /agent test {s}
             </Button>
           ))}
@@ -98,8 +102,11 @@ export function TestCommands({ request }: { request: RequestItem }) {
 export function HoldPanel({ request }: { request: RequestItem }) {
   const canHold = useCan('request.hold');
   const { resume } = useActions();
+  const sending = useSending(request.id);
   const reason = request.holdReason ?? 'On hold';
+  /** Somebody put it on hold, or an agent gave up: a person starts it again. */
   const manual = reason.startsWith('Held by');
+  const stopped = reason.startsWith('Stopped after');
   const budget = /budget|ceiling|cap of/i.test(reason);
   const approval = /approval/i.test(reason);
   return (
@@ -112,10 +119,11 @@ export function HoldPanel({ request }: { request: RequestItem }) {
             {budget && 'Budget holds clear by themselves after a top-up, or at midnight for agent ceilings. Nothing is lost.'}
             {approval && 'It moves on the moment the approval is given. Find it in the Approvals list.'}
             {manual && 'Flight Control resumes it from exactly where it stopped.'}
+            {stopped && 'Nothing is lost. Resume, and the agent tries this step again.'}
           </div>
         </div>
       </div>
-      {manual && (canHold ? <Button variant="primary" icon={<Play size={15} />} onClick={() => resume(request.id)}>Resume</Button> : <NeedRole permission="request.hold" />)}
+      {(manual || stopped) && (canHold ? <Button variant="primary" icon={<Play size={15} />} disabled={sending} onClick={() => resume(request.id)}>Resume</Button> : <NeedRole permission="request.hold" />)}
     </div>
   );
 }
@@ -127,7 +135,7 @@ export function ClosedPanel({ request }: { request: RequestItem }) {
       {released ? <PartyPopper size={22} className="text-good" aria-hidden="true" /> : <Hammer size={20} className="text-muted" aria-hidden="true" />}
       <div>
         <div className="font-display text-[18px] font-extrabold text-ink">{request.outcome ?? 'Closed'}</div>
-        <div className="text-[13px] text-muted">{released ? 'The requester heard it is live, in the channel they first used. The project graph added the feature to the catalogue.' : 'The requester was told why, in the channel they used.'}</div>
+        <div className="text-[13px] text-muted">{released ? (DEMO_DATA ? 'The requester heard it is live, in the channel they first used. The project graph added the feature to the catalogue.' : 'It is live. The release notes say where to find it, and how to go back.') : DEMO_DATA ? 'The requester was told why, in the channel they used.' : lastMessage(request, 'ACK')?.text ?? 'The case file says why.'}</div>
       </div>
     </div>
   );

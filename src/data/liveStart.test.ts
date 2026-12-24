@@ -24,20 +24,20 @@ describe('the empty start (demo data off)', () => {
     expect([k.open, k.atGates, k.agentsWorking, k.spentMTD, k.valueMTD]).toEqual([0, 0, 0, 0, 0]);
   });
 
-  it('shows only the five agents that really run as live; the designed crew stays, as planned', () => {
-    expect(sim.agents.filter((a) => a.status === 'live').map((a) => a.id).sort()).toEqual(['architecture', 'coding', 'devops', 'poa', 'testing']);
+  it('shows only the agents that really run as live; the designed crew stays, as planned', () => {
+    expect(sim.agents.filter((a) => a.status === 'live').map((a) => a.id).sort()).toEqual(['coding', 'context-agent', 'devops', 'intake', 'requirements', 'specs', 'testing', 'uxui']);
     expect(sim.agents.filter((a) => a.status !== 'live').every((a) => a.status === 'planned')).toBe(true);
     expect(sim.agents.length).toBe(buildScenario('pilot').agents.length);
+    expect(sim.agents.some((a) => a.id === 'poa' || a.id === 'architecture')).toBe(false);
   });
 
-  it('claims no helper that nobody has built, nor a right the live agents do not have', () => {
-    const live = sim.agents.filter((a) => a.status === 'live');
-    for (const id of ['branch-keeper', 'portal-filer', 'rollback-keeper', 'test-runner', 'build-sandbox']) {
-      expect(live.some((a) => a.subagentIds.includes(id)), id).toBe(false);
-      expect(sim.subagents.find((s) => s.id === id)?.status, id).not.toBe('live');
+  it('says what the agents really run on, and lets the server say which subagents run', () => {
+    for (const a of sim.agents.filter((x) => x.status === 'live')) {
+      expect([a.model.provider, a.model.model]).toEqual(['open-webui', 'Gemini 3.8 Flash']);
+      expect(a.model.note).toContain(`fd-${a.id}`);
     }
-    for (const id of ['hidden-test-writer', 'coding-engine', 'release-scribe']) expect(sim.subagents.find((s) => s.id === id)?.status, id).toBe('live');
-    for (const a of live) expect(a.commandIds, a.id).toEqual(['read_code', 'draft_doc']);
+    expect(sim.subagents.find((s) => s.id === 'brd-check')?.model?.note).toContain('fd-sub-brd-check');
+    expect(sim.subagents.every((s) => s.status === 'planned' && s.callsMonth === 0)).toBe(true);
   });
 
   it('is the same every time apart from the clock', () => {

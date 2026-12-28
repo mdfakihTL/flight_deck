@@ -17,6 +17,9 @@ export type BudgetHealth = 'ok' | 'watch' | 'warn' | 'over';
 
 export const ALERT_STEPS = [0.5, 0.8, 1] as const;
 
+/** The most rupees a day anyone can set as one agent’s ceiling, on every screen and in every agent card. */
+export const MAX_DAILY_CEILING = 5000;
+
 export function usedRatio(b: Pick<DeptBudget, 'monthly' | 'spentMTD'>): number {
   if (b.monthly <= 0) return 1;
   return b.spentMTD / b.monthly;

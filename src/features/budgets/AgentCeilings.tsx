@@ -1,7 +1,7 @@
 import { BedDouble, Pencil, Save, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { healthOf } from '../../domain/budget';
+import { healthOf, MAX_DAILY_CEILING } from '../../domain/budget';
 import { rupees } from '../../domain/format';
 import type { Agent } from '../../domain/types';
 import { LaneBadge } from '../../components/badges';
@@ -50,7 +50,7 @@ function EditRow({ agent, onDone }: { agent: Agent; onDone: () => void }) {
   const [perJob, setPerJob] = useState(String(agent.budget.perJobCap));
   const d = Number(daily);
   const j = Number(perJob);
-  const valid = Number.isFinite(d) && Number.isFinite(j) && d >= 0 && j >= 0 && d <= 5000 && j <= d;
+  const valid = Number.isFinite(d) && Number.isFinite(j) && d >= 0 && j >= 0 && d <= MAX_DAILY_CEILING && j <= d;
   return (
     <form
       className="flex flex-wrap items-center gap-2"
@@ -79,7 +79,7 @@ function EditRow({ agent, onDone }: { agent: Agent; onDone: () => void }) {
       <IconButton size="sm" label="Cancel" onClick={onDone}>
         <X size={14} />
       </IconButton>
-      {!valid && <span className="text-[12px] font-semibold text-warn-ink">Per job must fit inside the day (max ₹5,000).</span>}
+      {!valid && <span className="text-[12px] font-semibold text-warn-ink">Per job must fit inside the day (max {rupees(MAX_DAILY_CEILING)}).</span>}
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_DAILY_CEILING } from './budget';
 import type { Agent, Subagent } from './types';
 
 /**
@@ -63,7 +64,7 @@ export const agentCardSchema = z.object({
   commands: z.array(z.string()).default([]),
   budget: z
     .object({
-      dailyCeiling: z.number().min(0).max(5000).default(1000),
+      dailyCeiling: z.number().min(0).max(MAX_DAILY_CEILING).default(1000),
       perJobCap: z.number().min(0).max(5000).default(150),
     })
     .default({}),

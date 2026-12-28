@@ -1,6 +1,7 @@
 import { Coins, Gauge, Save } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { NeedRole } from '../../../components/RoleHints';
+import { MAX_DAILY_CEILING } from '../../../domain/budget';
 import { compact, rupees } from '../../../domain/format';
 import type { Agent } from '../../../domain/types';
 import { useActions, useCan } from '../../../store/hooks';
@@ -66,7 +67,7 @@ export function BudgetTab({ agent }: { agent: Agent }) {
         <CardHeader eyebrow="Limits" title="Set this agent’s limits" subtitle="Company default: ₹1,000 per agent per day. Expected spend is far lower." />
         {canEdit ? (
           <div className="space-y-5">
-            <Slider label="Daily ceiling" value={ceiling} min={0} max={2000} step={50} onChange={setCeiling} format={(v) => rupees(v)} />
+            <Slider label="Daily ceiling" value={ceiling} min={0} max={MAX_DAILY_CEILING} step={50} onChange={setCeiling} format={(v) => rupees(v)} />
             <Slider label="Cap per job" value={perJob} min={0} max={500} step={10} onChange={setPerJob} format={(v) => rupees(v)} />
             {ceiling > 1000 && <p className="rounded-xl bg-[color-mix(in_srgb,var(--warn)_12%,var(--surface))] p-2.5 text-[12.5px] text-ink-2">Above the ₹1,000 company default: Finance will see it in the budget report.</p>}
             <Button variant="primary" icon={<Save size={15} />} disabled={!changed} onClick={() => setAgentCeiling(agent.id, ceiling, perJob)} className="w-full">

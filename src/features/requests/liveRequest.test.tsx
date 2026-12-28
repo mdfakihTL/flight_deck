@@ -58,6 +58,30 @@ describe('one request on the real floor', () => {
     expect(sent[0]).toMatchObject({ path: '/gate', body: { gate: 'H1', choice: 'Close with a reason', note: 'We bought a tool for this' } });
   });
 
+  it('shows serious security findings at the review, and merges over them only with a reason', async () => {
+    const serious = [{ severity: 'critical', file: 'src/lib/auth.ts', problem: 'Anybody can sign in with a made-up token.' }];
+    const sent = await open(serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { serious }), 'farah');
+    const warning = await screen.findByRole('region', { name: 'Serious security findings' });
+    expect(warning).toHaveTextContent('1 serious security finding is not fixed');
+    expect(warning).toHaveTextContent('Critical: Anybody can sign in with a made-up token.');
+    fireEvent.click(screen.getByRole('radio', { name: 'Approve and merge' }));
+    fireEvent.change(screen.getByLabelText('Why can it be merged as it is?'), { target: { value: 'Good' } });
+    expect(await button('Confirm: Approve and merge')).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Why can it be merged as it is?'), { target: { value: 'A trial with made-up data' } });
+    fireEvent.click(await button('Confirm: Approve and merge'));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ path: '/gate', body: { gate: 'H4', choice: 'Approve and merge', note: 'A trial with made-up data' } });
+  });
+
+  it('reads a server that does not send findings yet, and then asks for no reason', async () => {
+    const request = serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] });
+    const { serious: _, ...older } = request.live as Record<string, unknown>;
+    await open({ ...request, live: older }, 'farah');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Approve and merge' }));
+    expect(await button('Confirm: Approve and merge')).toBeEnabled();
+    expect(screen.queryByRole('region', { name: 'Serious security findings' })).toBeNull();
+  });
+
   it('opens a document the server sends, as text and never as a script', async () => {
     await open(serverRequest({ artifacts: [serverDoc(7, 'tdrf_item', { title: 'Request write-up' })] }), 'rohan', { a7: { format: 'markdown', body: '# Why\n\nAlumni **forget** events. <script>window.hit = 1</script>' } });
     fireEvent.click((await screen.findAllByRole('button', { name: /Request write-up/ }))[0]);

@@ -31,10 +31,11 @@ const Doc = z.object({ id: z.string(), kind: z.enum(KINDS), title: z.string(), v
 const Approval = z.object({ signatureKey: z.string(), personaId: z.string(), role: anyRole, at: z.number(), choice: z.string(), note: z.string().optional() });
 const Need = z.object({ id: z.string(), text: z.string(), tag: z.enum(['exists', 'partly', 'requested', 'new']), evidence: z.string().default(''), picked: z.boolean(), joins: z.string().optional() });
 const Question = z.object({ fromAgentId: z.string(), toRole: role, text: z.string(), why: z.string().optional(), options: z.array(z.string()).optional(), askedAt: z.number() , fixed: z.boolean().optional() });
-const NO_EXTRAS = { jiraUrls: {}, stories: [], byHand: false, takeBack: null, canStop: false, canReopen: false, canRetry: false };
+const NO_EXTRAS = { jiraUrls: {}, stories: [], byHand: false, takeBack: null, canStop: false, canReopen: false, canRetry: false, serious: [] };
 const Extras = z.object({
   jiraUrls: z.record(z.string(), link).catch({}), pullUrl: link.optional().catch(undefined), stories: listOf(z.object({ ref: z.string(), title: z.string(), status: z.enum(['todo', 'doing', 'done']), key: z.string().optional() })),
   byHand: z.boolean().default(false), takeBack: z.object({ gate: z.string(), stage: z.string() }).nullable().default(null), canStop: z.boolean().default(false), canReopen: z.boolean().default(false), canRetry: z.boolean().default(false),
+  serious: listOf(z.object({ severity: z.enum(['critical', 'high']), file: z.string(), problem: z.string() })),
   splitFrom: z.string().optional(), duplicateOf: z.string().optional(),
 });
 

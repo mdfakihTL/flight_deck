@@ -130,7 +130,7 @@ with plain rules and no AI. The other agents on the map are designs for later ph
 | H2 | a product owner and a tech lead | Two people sign. Then the stories go to Jira. |
 | Branch | AWS DevOps | The branch and the spec pack. |
 | H3 | a developer | `/agent build`, read the plan, `/confirm`; or build it and say when the work is on the branch. |
-| H4 | a reviewer who did not build it | Merges or asks for changes. |
+| H4 | a reviewer who did not build it | Merges or asks for changes. With serious security findings a merge needs a written reason. |
 | Test, H5 | Testing, then QA and the person who asked | Evidence first, then two people accept. |
 | H6 | the developer and the manager | Release, with the way back written down first. |
 

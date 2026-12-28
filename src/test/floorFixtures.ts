@@ -8,7 +8,7 @@ type Obj = Record<string, unknown>;
 export const serverMessage = (n: number, over: Obj = {}): Obj => ({ id: `m${n}`, at: NOW - (100 - n) * MINUTE, type: 'NOTE', from: 'fc', to: 'people', text: `Message ${n}`, ...over });
 export const serverDoc = (n: number, kind: string, over: Obj = {}): Obj => ({ id: `a${n}`, kind, title: kind.toUpperCase(), version: 'v1', by: 'specs', at: NOW - 30 * MINUTE, lane: 'business', format: 'markdown', preview: `What the ${kind} says.`, ...over });
 
-const EXTRAS: Obj = { jiraUrls: {}, stories: [], byHand: false, takeBack: null, canStop: true, canReopen: false, canRetry: false };
+const EXTRAS: Obj = { jiraUrls: {}, stories: [], byHand: false, takeBack: null, canStop: true, canReopen: false, canRetry: false, serious: [] };
 
 export const serverRequest = (over: Obj = {}, live: Obj = {}): Obj => ({
   id: 'REQ-1001', key: 'REQ-1001', title: 'Event reminders for alumni', summary: 'Alumni forget the events they signed up for.', kind: 'change', dept: 'ops', requesterId: 'asha', channel: 'gchat', projects: ['alumni'], priority: 'normal',

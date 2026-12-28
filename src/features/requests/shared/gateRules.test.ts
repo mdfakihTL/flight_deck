@@ -19,6 +19,14 @@ describe('the words a decision needs', () => {
     }
   });
 
+  it('a merge over serious findings needs a sentence, sending it back does not change', () => {
+    const ask = noteFor('h4', 'Approve and merge', true, 2);
+    expect([ask?.needed, ask?.ok(''), ask?.ok('Good'), ask?.ok('A trial with made-up data')]).toEqual([true, false, false, true]);
+    expect(noteFor('h4', 'Request changes', true, 2)?.label).toBe('What should change?');
+    expect(noteFor('h4', 'Approve and merge', false, 2)?.needed).toBe(false);
+    expect(noteFor('h5', 'Accept', true, 2)?.needed).toBe(false);
+  });
+
   it('merging needs the number of the other request', () => {
     const ask = noteFor('h1', 'Merge with existing', true);
     expect([ask?.ok('the other one'), ask?.ok('REQ-1001'), ask?.ok('same as req-12, I think')]).toEqual([false, true, true]);

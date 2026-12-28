@@ -422,6 +422,13 @@ export interface AgentQuestion {
   fixed?: boolean;
 }
 
+/** Something in a change that somebody could misuse, found by the security reading. */
+export interface SeriousFinding {
+  severity: 'critical' | 'high';
+  file: string;
+  problem: string;
+}
+
 /** What only the real floor knows about a request; absent on the demo floor. */
 export interface LiveExtras {
   /** Address of each JIRA item, by its key. */
@@ -435,6 +442,8 @@ export interface LiveExtras {
   canStop: boolean;
   canReopen: boolean;
   canRetry: boolean;
+  /** While it waits for its review: what should be fixed first, or approved with a reason. */
+  serious: SeriousFinding[];
   splitFrom?: ID;
   duplicateOf?: ID;
 }

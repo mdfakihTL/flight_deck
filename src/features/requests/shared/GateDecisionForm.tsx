@@ -14,6 +14,7 @@ import { inputClass } from '../../../ui/Controls';
 import { cn } from '../../../ui/cn';
 import { noteFor, OPTION_PLAIN } from './gateNotes';
 import { personName } from './requestHelpers';
+import { SeriousFindings } from './SeriousFindings';
 
 /** Signature slots for the current gate: who has signed, who is still needed. */
 export function SignatureSlots({ request }: { request: RequestItem }) {
@@ -50,7 +51,7 @@ function Decide({ request, options, compact, onSend }: { request: RequestItem; o
   const sending = useSending(request.id);
   const group = useId();
   const go = options[0];
-  const ask = choice ? noteFor(request.stepId, choice, !DEMO_DATA) : null;
+  const ask = choice ? noteFor(request.stepId, choice, !DEMO_DATA, request.live?.serious.length) : null;
   const missing = ask !== null && ask.needed && !ask.ok(note.trim());
   return (
     <form
@@ -123,6 +124,7 @@ export function GateDecisionForm({ request, onDone, compact }: GateDecisionFormP
         <SignatureSlots request={request} />
         {step.gate === 'H6' && <LevelBadge level={3} showName />}
       </div>
+      {step.gate === 'H4' && <SeriousFindings findings={request.live?.serious ?? []} compact={compact} />}
       {/* A new visit to a gate starts with nothing chosen. */}
       {check.ok && <Decide key={`${request.stepId}-${request.stepStartedAt}-${persona.id}`} request={request} options={options} compact={compact} onSend={send} />}
       {!check.ok && check.selfBlock && (

@@ -152,9 +152,9 @@ export function createLiveFloor(h: FloorHandle): { actions: Overrides; agents: F
       showOne(r.data);
       return r.data.request.id;
     },
-    pickItems: (id, ids) => {
+    pickItems: (id, ids, together) => {
       const chosen = find(id)?.candidates?.filter((c) => ids.includes(c.id) && c.tag !== 'requested').length ?? 0;
-      void send(id, () => api.pickNeeds(id, ids), (after) => afterPick(after, chosen));
+      void send(id, () => api.pickNeeds(id, ids, together), (after) => afterPick(after, chosen, together));
     },
     decideGate: (id, choice, note) => {
       const r = find(id);

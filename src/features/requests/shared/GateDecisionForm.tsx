@@ -13,6 +13,7 @@ import { Button } from '../../../ui/Button';
 import { inputClass } from '../../../ui/Controls';
 import { cn } from '../../../ui/cn';
 import { noteFor, OPTION_PLAIN } from './gateNotes';
+import { NewPackages } from './NewPackages';
 import { personName } from './requestHelpers';
 import { SeriousFindings } from './SeriousFindings';
 
@@ -125,6 +126,7 @@ export function GateDecisionForm({ request, onDone, compact }: GateDecisionFormP
         {step.gate === 'H6' && <LevelBadge level={3} showName />}
       </div>
       {step.gate === 'H4' && <SeriousFindings findings={request.live?.serious ?? []} compact={compact} />}
+      {step.gate === 'H4' && <NewPackages packages={request.live?.packages ?? []} compact={compact} />}
       {/* A new visit to a gate starts with nothing chosen. */}
       {check.ok && <Decide key={`${request.stepId}-${request.stepStartedAt}-${persona.id}`} request={request} options={options} compact={compact} onSend={send} />}
       {!check.ok && check.selfBlock && (

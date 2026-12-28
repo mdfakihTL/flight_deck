@@ -129,9 +129,9 @@ export function CaptureResult({ requestId, onAgain }: { requestId: string; onAga
   const n = request.candidates?.length ?? 1;
   return (
     <Card>
-      <CardHeader icon={<ClipboardList size={17} />} eyebrow={`H0 · ${request.key}`} title={picking ? `We found ${n} thing${n > 1 ? 's' : ''} in your message` : 'Thanks, it’s in'} subtitle={picking ? 'Tick the ones to take up. Each picked item gets its own case file from this moment.' : undefined} />
+      <CardHeader icon={<ClipboardList size={17} />} eyebrow={`H0 · ${request.key}`} title={picking ? `We found ${n} thing${n > 1 ? 's' : ''} in your message` : 'Thanks, it’s in'} subtitle={picking ? request.live?.canKeepTogether ? 'Tick the ones to take up. Then say whether each gets its own case file, or they stay together.' : 'Tick the ones to take up. Each picked item gets its own case file from this moment.' : undefined} />
       {picking && request.candidates ? (
-        <CandidatePicker candidates={request.candidates} canPick={persona.id === request.requesterId} sending={sending} onSubmit={(ids) => pickItems(request.id, ids)} />
+        <CandidatePicker candidates={request.candidates} canPick={persona.id === request.requesterId} canKeepTogether={request.live?.canKeepTogether} sending={sending} onSubmit={(ids, together) => pickItems(request.id, ids, together)} />
       ) : (
         <PickedSummary request={request} />
       )}

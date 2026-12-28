@@ -430,6 +430,17 @@ export interface SeriousFinding {
 }
 
 /** What only the real floor knows about a request; absent on the demo floor. */
+/** A package the agents asked for, as FlightDeck found it on npm. */
+export interface NewPackage {
+  name: string;
+  /** Null: it is not added. */
+  version: string | null;
+  why: string;
+  /** Also among the serious findings. */
+  warning?: string;
+  runsAtInstall?: boolean;
+}
+
 export interface LiveExtras {
   /** Address of each JIRA item, by its key. */
   jiraUrls: Record<string, string>;
@@ -444,6 +455,10 @@ export interface LiveExtras {
   canRetry: boolean;
   /** While it waits for its review: what should be fixed first, or approved with a reason. */
   serious: SeriousFinding[];
+  /** While it waits for its review: what the approval adds to package.json. An older server does not say. */
+  packages?: NewPackage[];
+  /** At H0: the server can take several needs up as one request. */
+  canKeepTogether?: boolean;
   splitFrom?: ID;
   duplicateOf?: ID;
 }

@@ -37,7 +37,7 @@ export const raiseRequest = (m: NewMessage): Promise<ApiResult<OneRequest>> => c
 
 const act = (id: string, path: string, body: object = {}): Promise<ApiResult<OneRequest>> => checked(apiCall(`${requestUrl(id)}/${path}`, { method: 'POST', body, headers: seatHeader() }), OneRequestShape);
 
-export const pickNeeds = (id: string, ids: readonly string[]) => act(id, 'pick', { ids });
+export const pickNeeds = (id: string, ids: readonly string[], together = false) => act(id, 'pick', { ids, ...(together ? { together } : {}) });
 /** `since`: when the gate opened, as the person saw it, so nobody signs what they have not read. */
 export const signGate = (id: string, g: { gate: GateId; choice: string; note: string; since: number }) => act(id, 'gate', g);
 export const answerAgent = (id: string, text: string, askedAt: number) => act(id, 'answer', { text, askedAt });

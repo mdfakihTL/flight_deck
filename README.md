@@ -123,14 +123,14 @@ with plain rules and no AI. The other agents on the map are designs for later ph
 | Step | Who | What happens |
 |---|---|---|
 | Capture | Intake | Hides personal details, sorts the message into a change, a bug or a question, and splits it into separate needs. |
-| H0 | the person who asked | Picks what to take up. Something that exists already can still be ticked when it is not enough. |
+| H0 | the person who asked | Picks what to take up: as separate requests, or several needs kept together in one. Something that exists already can still be ticked when it is not enough. |
 | Research and file | Requirements | Writes the request up from project memory and past requests; asks when it must know something. |
 | H1 | a product owner | Opens it, merges it with another request (by its number) or closes it with a reason. |
 | Specs and mockup | Specs & Architect, UX/UI, Testing | BRD, tech spec, mockup, tests to write first, hidden tests and the test plan. |
 | H2 | a product owner and a tech lead | Two people sign. Then the stories go to Jira. |
 | Branch | AWS DevOps | The branch and the spec pack. |
 | H3 | a developer | `/agent build`, read the plan, `/confirm`; or build it and say when the work is on the branch. |
-| H4 | a reviewer who did not build it | Merges or asks for changes. With serious security findings a merge needs a written reason. |
+| H4 | a reviewer who did not build it | Merges or asks for changes. New packages are listed there, and approving adds them. With serious findings a merge needs a written reason. |
 | Test, H5 | Testing, then QA and the person who asked | Evidence first, then two people accept. |
 | H6 | the developer and the manager | Release, with the way back written down first. |
 

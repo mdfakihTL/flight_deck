@@ -66,7 +66,7 @@ export function PickCard({ item }: { item: InboxItem }) {
   if (!r?.candidates) return null;
   return (
     <CardShell accent="var(--business)" badges={<GateBadge gate="H0" />} title={item.title} detail={`${r.key} · via ${r.channel === 'gchat' ? 'Google Chat' : r.channel.replace('_', ' ')}`} link={{ to: `/requests/${r.id}`, label: 'Open the case file' }}>
-      <CandidatePicker candidates={r.candidates} canPick={persona.id === r.requesterId} sending={sending} onSubmit={(ids) => pickItems(r.id, ids)} compact />
+      <CandidatePicker candidates={r.candidates} canPick={persona.id === r.requesterId} canKeepTogether={r.live?.canKeepTogether} sending={sending} onSubmit={(ids, together) => pickItems(r.id, ids, together)} compact />
     </CardShell>
   );
 }

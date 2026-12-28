@@ -157,6 +157,34 @@ test('a question Flight Control acts on is answered in two steps, with a word if
   await expect.poll(() => server.acts.map((a) => [a.act, a.body])).toEqual([['answer', { text: 'It is live and healthy. Since 4 PM.', askedAt: 77 }]]);
 });
 
+test('several needs stay in one request, and new packages are read before the approval, on a phone too', async ({ page }) => {
+  const needs = ['Sign in with a demo account', 'Show who is signed in', 'Put it on Vercel'].map((text, n) => ({ id: `n${n}`, text, tag: 'new', evidence: 'Nothing like it was found.', picked: true }));
+  const packages = [
+    { name: 'next', version: '16.5.3', why: 'The script “dev” runs it' }, { name: '@types/react-dom', version: '19.3.0', why: 'Types for react-dom, which brings none of its own' },
+    { name: 'a-package-with-quite-a-long-name-nobody-knows', version: null, why: 'Used in src/app/(dashboard)/bookings/my-bookings/page.tsx', warning: 'npm does not know it.' },
+  ];
+  const server = await serveFloor(page, serverRequest({ stepId: 'h0', candidates: needs }, { canKeepTogether: true }), (a) => (a.act === 'pick' ? serverRequest({ stepId: 'research', stepState: 'working' }) : undefined));
+  await page.setViewportSize({ width: 390, height: 900 });
+  const errors = await openLive(page, '/requests/REQ-1001', 'asha');
+  await expect(page.getByRole('button', { name: 'Submit 3 items' })).toBeVisible();
+  await page.getByRole('radio', { name: /Keep together as one request/ }).check();
+  expect(await sideways(page)).toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Submit as one request' }).click();
+  await expect(page.getByText('Submitted as one request')).toBeVisible();
+  expect(server.acts.slice(-1)[0]).toMatchObject({ act: 'pick', body: { ids: ['n0', 'n1', 'n2'], together: true } });
+
+  server.now({ stepId: 'h4', stepState: 'waiting', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { packages, serious: [{ severity: 'high', file: 'package.json', problem: 'npm does not know it.' }] });
+  for (const [route, width] of [['/requests/REQ-1001', 390], ['/approvals', 390], ['/approvals', 1280]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await openLive(page, route, 'farah');
+    await expect(page.getByRole('region', { name: 'New packages' })).toContainText('Approving adds 2 new packages');
+    await expect(page.getByRole('region', { name: 'Serious findings' })).toBeVisible();
+    expect(await sideways(page), `${route} at ${width}px`).toBeLessThanOrEqual(1);
+  }
+  await page.screenshot({ path: test.info().outputPath('approvals.png'), fullPage: true });
+  expect(errors).toEqual([]);
+});
+
 test('without FlightDeck’s server the page says so, and comes back by itself', async ({ page }) => {
   let up = false;
   await serveFloor(page, serverRequest());

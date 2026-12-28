@@ -18,8 +18,9 @@ export function afterGate(before: RequestItem, after: RequestItem, choice: strin
   return { tone: 'good', title: `${gate} passed`, body: next ? `Next: ${next.label.toLowerCase()}.` : 'Done.' };
 }
 
-export function afterPick(after: RequestItem, picked: number): Toast {
+export function afterPick(after: RequestItem, picked: number, together = false): Toast {
   if (isOver(after)) return { tone: 'info', title: 'Nothing new to file', body: 'The case file links what already exists.' };
+  if (together) return { tone: 'good', title: 'Submitted as one request', body: `All ${picked} stay in this case file. The Requirements agent is researching.` };
   return { tone: 'good', title: `${picked} item${picked === 1 ? '' : 's'} submitted`, body: 'Each one has its own case file now. The Requirements agent is researching.' };
 }
 

@@ -52,7 +52,7 @@ function Body({ request, onOpenArtifact }: { request: RequestItem; onOpenArtifac
       const mine = persona.id === request.requesterId;
       return (
         <div className="space-y-3">
-          <CandidatePicker candidates={request.candidates} canPick={mine} sending={sending} onSubmit={(ids) => pickItems(request.id, ids)} />
+          <CandidatePicker candidates={request.candidates} canPick={mine} canKeepTogether={request.live?.canKeepTogether} sending={sending} onSubmit={(ids, together) => pickItems(request.id, ids, together)} />
           {!mine && (DEMO_DATA ? <NeedRole roles={['requester']} why="Only the person who asked picks what to take up (H0)." /> : <p className="text-[13px] text-muted">{names[request.requesterId] ?? 'The person who asked'} asked for this, so they pick what to take up.</p>)}
         </div>
       );
@@ -84,13 +84,14 @@ export function RightNowPanel({ request, onOpenArtifact }: { request: RequestIte
   const step = stepById(request.stepId);
   const w = waitingOn(request, names);
   const closed = isClosed(request);
+  const plain = request.live?.canKeepTogether ? 'The requester ticks the needs to take up, as separate requests or together as one.' : step.plain;
   return (
     <Card className="mb-4" glow accent="var(--accent)">
       <CardHeader
         icon={<Radar size={17} className="text-accent" />}
         eyebrow="Right now"
         title={titleOf(request, w)}
-        subtitle={closed ? undefined : step.plain}
+        subtitle={closed ? undefined : plain}
         actions={step.gate && !closed ? <GateBadge gate={step.gate} /> : undefined}
       />
       <motion.div key={`${request.stepId}-${request.stepState}-${request.awaitingConfirm ? 'c' : ''}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>

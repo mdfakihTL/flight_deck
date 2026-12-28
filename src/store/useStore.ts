@@ -92,7 +92,8 @@ export interface StoreActions extends FloorActions {
   capture: (input: A.CaptureInput) => string | undefined;
   /** The same for the page: the id of the new request once it is in, on the demo floor and on the real one. */
   sendMessage: (input: A.CaptureInput) => Promise<string | undefined>;
-  pickItems: (requestId: string, pickedIds: string[]) => void;
+  /** `together`: one request for all of them. Only the real floor offers that. */
+  pickItems: (requestId: string, pickedIds: string[], together?: boolean) => void;
   decideGate: (requestId: string, choice: string, note?: string) => void;
   answerQuestion: (requestId: string, answer: string) => void;
   agentBuild: (requestId: string) => void;

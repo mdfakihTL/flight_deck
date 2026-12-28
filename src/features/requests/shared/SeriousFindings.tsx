@@ -6,19 +6,19 @@ const WORD: Record<SeriousFinding['severity'], string> = { critical: 'Critical',
 /** A card on Approvals has room for a few; the rest is in the scan summary. */
 const ON_A_CARD = 2;
 
-/** What the security reading warns about, right where the review is decided. */
+/** What the security reading and the look at new packages warn about, right where the review is decided. */
 export function SeriousFindings({ findings, compact }: { findings: readonly SeriousFinding[]; compact?: boolean }) {
   if (findings.length === 0) return null;
   const shown = compact ? findings.slice(0, ON_A_CARD) : findings;
   const more = findings.length - shown.length;
   return (
     <section
-      aria-label="Serious security findings"
+      aria-label="Serious findings"
       className={cn('rounded-2xl border border-[color-mix(in_srgb,var(--bad)_45%,transparent)] bg-[color-mix(in_srgb,var(--bad)_7%,var(--surface))]', compact ? 'px-3 py-2.5' : 'px-4 py-3.5')}
     >
       <h3 className="flex items-start gap-2 text-[13.5px] font-bold text-bad-ink">
         <ShieldAlert size={17} className="mt-px shrink-0" aria-hidden="true" />
-        {findings.length === 1 ? '1 serious security finding is not fixed' : `${findings.length} serious security findings are not fixed`}
+        {findings.length === 1 ? '1 serious finding is not fixed' : `${findings.length} serious findings are not fixed`}
       </h3>
       <ul className="mt-2 space-y-2">
         {shown.map((f, n) => (

@@ -61,8 +61,8 @@ describe('one request on the real floor', () => {
   it('shows serious security findings at the review, and merges over them only with a reason', async () => {
     const serious = [{ severity: 'critical', file: 'src/lib/auth.ts', problem: 'Anybody can sign in with a made-up token.' }];
     const sent = await open(serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { serious }), 'farah');
-    const warning = await screen.findByRole('region', { name: 'Serious security findings' });
-    expect(warning).toHaveTextContent('1 serious security finding is not fixed');
+    const warning = await screen.findByRole('region', { name: 'Serious findings' });
+    expect(warning).toHaveTextContent('1 serious finding is not fixed');
     expect(warning).toHaveTextContent('Critical: Anybody can sign in with a made-up token.');
     fireEvent.click(screen.getByRole('radio', { name: 'Approve and merge' }));
     fireEvent.change(screen.getByLabelText('Why can it be merged as it is?'), { target: { value: 'Good' } });
@@ -79,7 +79,32 @@ describe('one request on the real floor', () => {
     await open({ ...request, live: older }, 'farah');
     fireEvent.click(await screen.findByRole('radio', { name: 'Approve and merge' }));
     expect(await button('Confirm: Approve and merge')).toBeEnabled();
-    expect(screen.queryByRole('region', { name: 'Serious security findings' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Serious findings' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'New packages' })).toBeNull();
+  });
+
+  it('shows the packages an approval adds, and which one it does not', async () => {
+    const packages = [
+      { name: 'next', version: '16.5.3', why: 'The pages', runsAtInstall: true },
+      { name: 'made-up-thing', version: null, why: 'Used in src/a.ts', warning: 'npm does not know “made-up-thing”, so it was not added.' },
+    ];
+    await open(serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { serious: [], packages }), 'farah');
+    const box = await screen.findByRole('region', { name: 'New packages' });
+    expect(box).toHaveTextContent('Approving adds 1 new package');
+    expect(box).toHaveTextContent('next 16.5.3');
+    expect(box).toHaveTextContent('Runs a command of its own when it is installed.');
+    expect(box).toHaveTextContent('made-up-thing not added');
+    expect(within(box).getByRole('link', { name: /next/ })).toHaveAttribute('href', 'https://www.npmjs.com/package/next');
+  });
+
+  it('keeps the needs of one message together when the person asks for it', async () => {
+    const candidates = ['a', 'b'].map((id) => ({ id, text: `Need ${id}`, tag: 'new', evidence: 'Nothing like it', picked: true }));
+    const sent = await open(serverRequest({ stepId: 'h0', candidates }, { canKeepTogether: true }), 'asha');
+    fireEvent.click(await screen.findByRole('radio', { name: /Keep together as one request/ }));
+    expect(screen.queryByText(/Each one gets its own case file/)).toBeNull();
+    fireEvent.click(await button('Submit as one request'));
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ path: '/pick', body: { ids: ['a', 'b'], together: true } });
   });
 
   it('opens a document the server sends, as text and never as a script', async () => {

@@ -441,6 +441,17 @@ export interface NewPackage {
   runsAtInstall?: boolean;
 }
 
+export type BuildState = 'passed' | 'failed' | 'running';
+/** What the repository's own checks (Vercel, GitHub Actions) say about a change. */
+export interface BuildResult {
+  /** `unknown`: it may be checked, but only where the server may not look. */
+  state: BuildState | 'unknown';
+  /** `url`: where a person reads more, eg the build log. */
+  checks: { name: string; state: BuildState; url?: string }[];
+  /** The server may not read the results of GitHub Actions here. */
+  unread?: boolean;
+}
+
 export interface LiveExtras {
   /** Address of each JIRA item, by its key. */
   jiraUrls: Record<string, string>;
@@ -457,6 +468,8 @@ export interface LiveExtras {
   serious: SeriousFinding[];
   /** While it waits for its review: what the approval adds to package.json. An older server does not say. */
   packages?: NewPackage[];
+  /** While it waits for its review: whether it builds. Null or missing: nobody checks it, or the server is older. */
+  build?: BuildResult | null;
   /** At H0: the server can take several needs up as one request. */
   canKeepTogether?: boolean;
   splitFrom?: ID;

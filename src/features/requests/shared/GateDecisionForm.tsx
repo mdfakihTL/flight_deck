@@ -12,6 +12,7 @@ import { PersonAvatar } from '../../../ui/Avatar';
 import { Button } from '../../../ui/Button';
 import { inputClass } from '../../../ui/Controls';
 import { cn } from '../../../ui/cn';
+import { BuildStrip } from './BuildStrip';
 import { noteFor, OPTION_PLAIN } from './gateNotes';
 import { NewPackages } from './NewPackages';
 import { personName } from './requestHelpers';
@@ -52,7 +53,9 @@ function Decide({ request, options, compact, onSend }: { request: RequestItem; o
   const sending = useSending(request.id);
   const group = useId();
   const go = options[0];
-  const ask = choice ? noteFor(request.stepId, choice, !DEMO_DATA, request.live?.serious.length) : null;
+  const build = request.live?.build;
+  const warnings = (request.live?.serious.length ?? 0) + (build?.state === 'failed' || build?.state === 'running' ? 1 : 0);
+  const ask = choice ? noteFor(request.stepId, choice, !DEMO_DATA, warnings) : null;
   const missing = ask !== null && ask.needed && !ask.ok(note.trim());
   return (
     <form
@@ -125,6 +128,7 @@ export function GateDecisionForm({ request, onDone, compact }: GateDecisionFormP
         <SignatureSlots request={request} />
         {step.gate === 'H6' && <LevelBadge level={3} showName />}
       </div>
+      {step.gate === 'H4' && request.live?.build && <BuildStrip build={request.live.build} compact={compact} />}
       {step.gate === 'H4' && <SeriousFindings findings={request.live?.serious ?? []} compact={compact} />}
       {step.gate === 'H4' && <NewPackages packages={request.live?.packages ?? []} compact={compact} />}
       {/* A new visit to a gate starts with nothing chosen. */}

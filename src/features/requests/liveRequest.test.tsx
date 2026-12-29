@@ -73,6 +73,28 @@ describe('one request on the real floor', () => {
     expect(sent[0]).toMatchObject({ path: '/gate', body: { gate: 'H4', choice: 'Approve and merge', note: 'A trial with made-up data' } });
   });
 
+  it('shows at the review that the change does not build, and merges it only with a reason', async () => {
+    const build = { state: 'failed', checks: [{ name: 'Vercel', state: 'failed', url: 'https://vercel.com/tle/desk-flow/1' }, { name: 'tests', state: 'passed' }, { name: 'odd', state: 'failed', url: 'javascript:alert(1)' }] };
+    await open(serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { build }), 'farah');
+    const box = await screen.findByRole('region', { name: 'Build result' });
+    expect(box).toHaveTextContent('This change does not build');
+    expect(within(box).getByRole('link', { name: /Vercel/ })).toHaveAttribute('href', 'https://vercel.com/tle/desk-flow/1');
+    expect(within(box).getAllByRole('link')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('radio', { name: 'Approve and merge' }));
+    expect(await button('Confirm: Approve and merge')).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Why can it be merged as it is?'), { target: { value: 'A trial with made-up data' } });
+    expect(await button('Confirm: Approve and merge')).toBeEnabled();
+  });
+
+  it.each([['running', 'The build is still running', true], ['passed', 'This change builds', false], ['unknown', 'Nobody can say here whether this change builds', false]])('a build that is %s: “%s”', async (state, words, needsReason) => {
+    await open(serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { build: { state, checks: state === 'unknown' ? [] : [{ name: 'Vercel', state }], ...(needsReason ? {} : { unread: true }) } }), 'farah');
+    const box = await screen.findByRole('region', { name: 'Build result' });
+    expect(box).toHaveTextContent(words);
+    expect(/may not read the results of GitHub Actions/.test(box.textContent ?? '')).toBe(!needsReason);
+    fireEvent.click(screen.getByRole('radio', { name: 'Approve and merge' }));
+    expect(screen.queryByLabelText('Why can it be merged as it is?') !== null).toBe(needsReason);
+  });
+
   it('reads a server that does not send findings yet, and then asks for no reason', async () => {
     const request = serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] });
     const { serious: _, ...older } = request.live as Record<string, unknown>;
@@ -81,6 +103,7 @@ describe('one request on the real floor', () => {
     expect(await button('Confirm: Approve and merge')).toBeEnabled();
     expect(screen.queryByRole('region', { name: 'Serious findings' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'New packages' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Build result' })).toBeNull();
   });
 
   it('shows the packages an approval adds, and which one it does not', async () => {

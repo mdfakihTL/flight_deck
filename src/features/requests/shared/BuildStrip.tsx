@@ -19,11 +19,21 @@ const LOOK: Readonly<Record<BuildResult['state'], Look>> = {
   unknown: { icon: CircleHelp, title: 'Nobody can say here whether this change builds', hint: '', box: 'border-line bg-surface', text: 'text-ink' },
   passed: { icon: CheckCircle2, title: 'This change builds', hint: '', box: 'border-line bg-surface', text: 'text-ink' },
 };
+/** FlightDeck’s own run of the code: installed, its database set up, tested, built and started. */
+const OWN_RUN = 'FlightDeck run';
+const RUN_FAILED: Look = {
+  ...LOOK.failed, title: 'This change goes wrong when it is run',
+  hint: `Open the log of ${OWN_RUN} to see which step failed, then request changes and paste the error. Approving it as it is needs a reason.`,
+};
+const lookOf = (build: BuildResult): Look => {
+  const failed = build.checks.filter((c) => c.state === 'failed');
+  return build.state === 'failed' && failed.length > 0 && failed.every((c) => c.name.startsWith(OWN_RUN)) ? RUN_FAILED : LOOK[build.state];
+};
 const WORD: Readonly<Record<BuildState, string>> = { failed: 'failed', running: 'running', passed: 'passed' };
 
 /** Whether the change builds, by the repository's own checks, right where the review is decided. */
 export function BuildStrip({ build, compact }: { build: BuildResult; compact?: boolean }) {
-  const { icon: Icon, title, hint, box, text } = LOOK[build.state];
+  const { icon: Icon, title, hint, box, text } = lookOf(build);
   return (
     <section aria-label="Build result" className={cn('rounded-2xl border', box, compact ? 'px-3 py-2.5' : 'px-4 py-3.5')}>
       <h3 className={cn('flex items-start gap-2 text-[13.5px] font-bold', text)}>

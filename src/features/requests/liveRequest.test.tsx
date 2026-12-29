@@ -86,6 +86,17 @@ describe('one request on the real floor', () => {
     expect(await button('Confirm: Approve and merge')).toBeEnabled();
   });
 
+  it('says that the change goes wrong when only FlightDeck’s own run of it failed', async () => {
+    const at = (checks: object[]) => serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { build: { state: 'failed', checks } });
+    await open(at([{ name: 'Vercel', state: 'passed' }, { name: 'FlightDeck run', state: 'failed', url: 'https://github.com/tle/desk-flow/actions/runs/1' }]), 'farah');
+    const box = await screen.findByRole('region', { name: 'Build result' });
+    expect(box).toHaveTextContent('This change goes wrong when it is run');
+    expect(box).not.toHaveTextContent('does not build');
+    expect(box).toHaveTextContent('Open the log of FlightDeck run');
+    fireEvent.click(screen.getByRole('radio', { name: 'Approve and merge' }));
+    expect(await button('Confirm: Approve and merge')).toBeDisabled();
+  });
+
   it.each([['running', 'The build is still running', true], ['passed', 'This change builds', false], ['unknown', 'Nobody can say here whether this change builds', false]])('a build that is %s: “%s”', async (state, words, needsReason) => {
     await open(serverRequest({ stepId: 'h4', status: 'in_review', builderId: 'kabir', buildWay: 'B', touchedBy: ['asha', 'kabir'] }, { build: { state, checks: state === 'unknown' ? [] : [{ name: 'Vercel', state }], ...(needsReason ? {} : { unread: true }) } }), 'farah');
     const box = await screen.findByRole('region', { name: 'Build result' });
